@@ -20,29 +20,37 @@ func _build() -> void:
 	var xforms := []
 	var colours := []
 	var steel := CityKit.dark(Color(0.07, 0.08, 0.09), 0.7, 0.4)
-	var stacks := []    # [local centre, height in containers]
+	var stacks := {}        # Vector2i(col, row) -> [local centre, height in containers]
+	var tight_row := {}     # row index -> true if it sits close behind the previous row
 	var row := -radius
+	var ri := 0
 	while row < radius:
+		# One body per row of stacks (many shapes): far fewer nodes than one each.
+		var body := StaticBody3D.new()
+		body.name = "Row%d" % ri
+		add_child(body)
 		var col := -radius
+		var ci := 0
 		while col < radius:
 			var c := Vector3(col, 0, row)
-			if c.length() < radius and is_clear(c, 20.0) and r() < 0.7:
+			if c.length() < radius and r() < 0.6 and is_clear(c, 20.0):
 				var stack := 1 + int(pow(r(), 0.8) * 5.0)
-				# One collider per stack; one coloured box per container.
-				var body := StaticBody3D.new()
-				body.position = c + Vector3(0, stack * CONTAINER.y * 0.5, 0)
 				var cs := CollisionShape3D.new()
 				var box := BoxShape3D.new()
 				box.size = Vector3(CONTAINER.x, stack * CONTAINER.y, CONTAINER.z)
 				cs.shape = box
+				cs.position = c + Vector3(0, stack * CONTAINER.y * 0.5, 0)
 				body.add_child(cs)
-				add_child(body)
-				stacks.append([c, stack])
+				stacks[Vector2i(ci, ri)] = [c, stack]
 				for k in stack:
 					xforms.append(Transform3D(Basis(), c + Vector3(0, CONTAINER.y * (k + 0.5), 0)))
 					colours.append(COLOURS[int(r() * COLOURS.size()) % COLOURS.size()])
 			col += CONTAINER.x + 1.5
-		row += CONTAINER.z + (1.2 if r() < 0.6 else 8.0)
+			ci += 1
+		var tight := r() < 0.6
+		row += CONTAINER.z + (1.2 if tight else 8.0)
+		ri += 1
+		tight_row[ri] = tight
 	mm.instance_count = xforms.size()
 	for i in xforms.size():
 		mm.set_instance_transform(i, xforms[i])
@@ -53,7 +61,7 @@ func _build() -> void:
 	mat.shader = preload("res://shaders/container.gdshader")
 	mmi.material_override = mat
 	add_child(mmi)
-	_climbable_caches(stacks)
+	_climbable_caches(stacks, tight_row)
 	_cranes(steel)
 	_floodlights(steel)
 	_sea()
@@ -63,32 +71,33 @@ func _build() -> void:
 
 
 ## Caches on the highest stacks you can climb to: from the ground you can get
-## onto a one-high stack, and from any stack onto a neighbour at most one
-## container higher.
-func _climbable_caches(stacks: Array) -> void:
+## onto a one-high stack, and from any stack onto a neighbour (same row, or the
+## row just behind when it's close) at most one container higher.
+func _climbable_caches(stacks: Dictionary, tight_row: Dictionary) -> void:
 	var reach := {}
-	var frontier := []
-	for i in stacks.size():
-		if stacks[i][1] <= 1:
-			reach[i] = true
-			frontier.append(i)
+	var frontier: Array[Vector2i] = []
+	for key in stacks:
+		if int(stacks[key][1]) <= 1:
+			reach[key] = true
+			frontier.append(key)
 	while not frontier.is_empty():
-		var i: int = frontier.pop_back()
-		var a: Vector3 = stacks[i][0]
-		for j in stacks.size():
-			if reach.has(j):
-				continue
-			var b: Vector3 = stacks[j][0]
-			if absf(a.x - b.x) <= CONTAINER.x + 1.6 and absf(a.z - b.z) <= CONTAINER.z + 1.3 \
-					and int(stacks[j][1]) <= int(stacks[i][1]) + 1:
-				reach[j] = true
-				frontier.append(j)
+		var k: Vector2i = frontier.pop_back()
+		var h := int(stacks[k][1])
+		var around: Array[Vector2i] = [k + Vector2i(1, 0), k + Vector2i(-1, 0)]
+		if tight_row.get(k.y + 1, false):
+			around.append(k + Vector2i(0, 1))
+		if tight_row.get(k.y, false):
+			around.append(k + Vector2i(0, -1))
+		for n in around:
+			if stacks.has(n) and not reach.has(n) and int(stacks[n][1]) <= h + 1:
+				reach[n] = true
+				frontier.append(n)
 	var best := reach.keys()
 	best.sort_custom(func(x, y): return stacks[x][1] > stacks[y][1])
-	for k in mini(3, best.size()):
-		var s: Array = stacks[best[k]]
-		if int(s[1]) >= 2:
-			cache_points.append((s[0] as Vector3) + Vector3(0, int(s[1]) * CONTAINER.y + 1.2, 0))
+	for i in mini(3, best.size()):
+		var st: Array = stacks[best[i]]
+		if int(st[1]) >= 2:
+			cache_points.append((st[0] as Vector3) + Vector3(0, int(st[1]) * CONTAINER.y + 1.2, 0))
 
 
 func _cranes(steel: Material) -> void:

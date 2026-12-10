@@ -39,6 +39,8 @@ var node_panel: NodePanel
 var director: BattleDirector
 var city_hud: CityHud
 var hud_pay_line := ""
+var grid_menu: PanelContainer
+var _hurt_warned := false
 
 
 func _ready() -> void:
@@ -68,7 +70,7 @@ func _clear() -> void:
 	if is_instance_valid(creator):
 		creator.queue_free()
 		creator = null
-	for n in [hud, ops_menu, dice_log, encounter_panel, pause_menu, grid_message, net_map_screen, node_panel, director, city_hud]:
+	for n in [hud, ops_menu, dice_log, encounter_panel, pause_menu, grid_message, net_map_screen, node_panel, director, city_hud, grid_menu]:
 		if is_instance_valid(n):
 			n.queue_free()
 	if is_instance_valid(flood):
@@ -143,11 +145,11 @@ func show_decker_creator() -> void:
 	var dc := DeckerCreator.new()
 	dc.finished.connect(func(c: Career):
 		career = c
-		look = c.look
+		c.look = look.copy()      # start from the look you already have (milestone 2 saves too)
 		show_creator(func():
 			career.look = look
-			if career.hardcore:
-				SaveGame.save(career, maxi(SaveGame.first_free(), 0))
+			if career.hardcore and SaveGame.first_free() >= 0:
+				SaveGame.save(career, SaveGame.first_free())
 			enter_deepnet()))
 	dc.cancelled.connect(show_title)
 	ui.add_child(dc)
@@ -172,7 +174,17 @@ func load_career(slot: int) -> void:
 	var c := SaveGame.load_slot(slot)
 	if c == null:
 		show_title()
+		var note := ThemeUtil.label("That save couldn't be loaded (damaged, or from a newer version).", 15, Color(1.0, 0.5, 0.4))
+		note.name = "LoadError"
+		(screen.get_child(-1).get_child(0) as Container).add_child(note)
 		return
+	if c.flags.get("in_run", false):
+		# A hardcore run that was quit part-way: treat it as being dumpshocked.
+		c.flags.erase("in_run")
+		c.body_damage = mini(10, c.body_damage + 3)
+		c.reputation = maxi(0, c.reputation + CareerRules.REP_DUMPSHOCK)
+		c.flags["last_outcome"] = "dumpshocked"
+		SaveGame.save(c, slot)
 	career = c
 	look = c.look
 	enter_deepnet()
@@ -257,7 +269,14 @@ func show_grid() -> void:
 		g.career = career
 	else:
 		g.setup(job, net_discovered)
-	g.host_chosen.connect(func(_h): start_run())
+	g.host_chosen.connect(func(_h):
+		# Badly hurt? Warn once; pressing E again goes in anyway.
+		if career and (career.body_damage >= 7 or career.persona_damage >= 7) and not _hurt_warned:
+			_hurt_warned = true
+			grid_message.text = "You're badly hurt (body %d/10, persona %d/10). Heal at the safe house, or press E again to go in anyway." % [career.body_damage, career.persona_damage]
+			return
+		_hurt_warned = false
+		start_run())
 	world = g
 	add_child(g)
 	g.persona.apply_look(look, career.deck if career else deck)
@@ -319,6 +338,8 @@ func open_node_panel(nid: StringName) -> void:
 	node_panel.closed.connect(close_node_panel)
 	node_panel.changed.connect(func():
 		g.persona.apply_look(look, career.deck)
+		if career.hardcore and career.slot >= 0:
+			SaveGame.save(career, career.slot)      # hardcore keeps every purchase
 		_refresh_grid_hint())
 	node_panel.job_taken.connect(func(j: JobDef):
 		current_job = j
@@ -340,6 +361,50 @@ func close_node_panel() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+## Esc on the grid: resume, settings, or quit to the title (confirm twice in a
+## career, since anything since your last save is lost).
+func toggle_grid_menu() -> void:
+	if is_instance_valid(grid_menu):
+		close_grid_menu()
+		return
+	if is_instance_valid(node_panel) or is_instance_valid(net_map_screen):
+		return
+	grid_menu = PanelContainer.new()
+	grid_menu.name = "GridMenu"
+	grid_menu.theme = ThemeUtil.theme()
+	ThemeUtil.place(grid_menu, Control.PRESET_CENTER, Vector2(-170, -200))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	grid_menu.add_child(box)
+	box.add_child(ThemeUtil.label("Paused", 22, ThemeUtil.INK, true))
+	var resume := ThemeUtil.button("Resume", close_grid_menu)
+	resume.name = "Resume"
+	box.add_child(resume)
+	box.add_child(SettingsPanel.new())
+	var quit := ThemeUtil.button("Quit to title", func(): pass)
+	quit.name = "QuitToTitle"
+	quit.pressed.connect(func():
+		if career and not quit.has_meta("armed"):
+			quit.set_meta("armed", true)
+			quit.text = "Really quit? Anything since your last save is lost" if not career.hardcore else "Really quit? Hardcore saved after your last run"
+			return
+		show_title())
+	box.add_child(quit)
+	ui.add_child(grid_menu)
+	if world is Grid:
+		(world as Grid).persona.input_enabled = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func close_grid_menu() -> void:
+	if is_instance_valid(grid_menu):
+		grid_menu.queue_free()
+	grid_menu = null
+	if state == &"grid" and world is Grid:
+		(world as Grid).persona.input_enabled = true
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
 ## The DeepNet map over the grid. Travel rides you to a node you've found.
 func open_map() -> void:
 	if state != &"grid" or world == null or is_instance_valid(net_map_screen) or is_instance_valid(node_panel):
@@ -349,7 +414,7 @@ func open_map() -> void:
 		return
 	var g: Grid = world
 	net_map_screen = NetMapScreen.new()
-	net_map_screen.setup(g.map, net_discovered, g.persona.global_position)
+	net_map_screen.setup(g.map, g.discovered, g.persona.global_position)
 	ui.add_child(net_map_screen)
 	g.persona.input_enabled = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -395,6 +460,10 @@ func start_run() -> void:
 		run.body.filled = career.body_damage
 		run.bonus_dice = career.bonus_dice(current_job.host.id)
 		run.analyzed = career.has_intel(current_job.host.id)
+		if career.hardcore and career.slot >= 0:
+			# Quitting mid-run can't dodge a flatline: on load it counts as a dumpshock.
+			career.flags["in_run"] = true
+			SaveGame.save(career, career.slot)
 		if career.host_on_alert(current_job.host.id):
 			run.tally.value = Career.ALERT_START_TALLY   # still twitchy after your last heist
 	hud_pay_line = ""
@@ -407,7 +476,7 @@ func start_run() -> void:
 	world = hs
 	add_child(hs)
 	hs.setup(run)
-	hs.persona.apply_look(look, deck)
+	hs.persona.apply_look(look, career.deck if career else deck)
 	flood = FloodLayer.new()
 	add_child(flood)
 	flood.setup(run)
@@ -552,7 +621,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if state == &"grid" and event.is_action_pressed("map"):
 			open_map()
 		elif state == &"grid" and event.is_action_pressed("menu"):
-			show_title()
+			toggle_grid_menu()
 		return
 	if event.is_action_pressed("menu"):
 		if ops_menu.visible:

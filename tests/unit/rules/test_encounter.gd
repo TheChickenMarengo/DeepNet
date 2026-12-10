@@ -175,3 +175,15 @@ func test_resolved_events_describe_each_action():
 	var theirs := events.filter(func(ev): return ev.actor is ICInstance)
 	for ev in theirs:
 		assert_eq(ev.action, &"strike")
+
+func test_a_miss_never_crashes_a_full_persona():
+	var p := ConditionTrack.new(10)
+	p.apply(10)
+	var w := ICInstance.new(load("res://data/ic_shredder.tres"), 1, &"entry")
+	var d := Dice.new(1)
+	var e := Encounter.new(d, load("res://data/decker_premade.tres"), load("res://data/deck_premade.tres"),
+		load("res://data/host_kessler_mori.tres"), SecurityTally.new(load("res://data/host_kessler_mori.tres").tally_sheet),
+		p, ConditionTrack.new(10), [w] as Array[ICInstance])
+	d.force_next([1] as Array[int])      # rating-1 IC rolls a 1: a miss
+	e._ic_attack(w)
+	assert_ne(e.outcome, &"persona_crashed")

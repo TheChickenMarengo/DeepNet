@@ -13,3 +13,5 @@ file_label = "Halvorsen ledger"
 file_node = &"vault"
 file_size = 3
 encrypted = true
+id = &"halvorsen_ledger"
+story = true

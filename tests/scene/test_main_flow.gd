@@ -199,3 +199,39 @@ func test_a_heist_puts_the_host_on_alert():
 	main.current_job = JobBoard.side_job(load("res://data/host_redline.tres"), Dice.new(2))
 	main.start_run()
 	assert_eq(main.run.tally.value, Career.ALERT_START_TALLY)
+
+func test_career_map_uses_the_careers_found_nodes():
+	main.career = Career.create("Vex", CareerRules.recommended_decker(), &"balanced")
+	main.career.discovered[&"harbour_market"] = true
+	main.enter_deepnet()
+	main.open_map()
+	main.net_map_screen.select(&"harbour_market")
+	assert_false(main.net_map_screen.travel_button.disabled)
+	main.net_map_screen._on_travel()
+	assert_eq((main.world as Grid).current_district, &"harbour")
+
+func test_esc_on_the_grid_opens_a_menu_and_quitting_needs_confirming():
+	main.career = Career.create("Vex", CareerRules.recommended_decker(), &"balanced")
+	main.enter_deepnet()
+	main.toggle_grid_menu()
+	assert_not_null(main.grid_menu)
+	var quit := main.grid_menu.find_child("QuitToTitle", true, false) as Button
+	quit.pressed.emit()
+	assert_eq(main.state, &"grid", "first press only arms it")
+	quit.pressed.emit()
+	assert_eq(main.state, &"title")
+
+func test_quitting_a_hardcore_run_counts_as_dumpshock():
+	var c := Career.create("Vex", CareerRules.recommended_decker(), &"balanced")
+	c.hardcore = true
+	c.reputation = 6
+	SaveGame.save(c, 0)
+	main.career = c
+	main.current_job = JobBoard.side_job(load("res://data/host_redline.tres"), Dice.new(2))
+	main.start_run()
+	main.free()
+	_new_main()
+	main.load_career(0)
+	assert_eq(main.career.reputation, 3)
+	assert_eq(main.career.body_damage, 3)
+	assert_false(main.career.flags.has("in_run"))

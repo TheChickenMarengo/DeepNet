@@ -86,6 +86,9 @@ func _ready() -> void:
 	hardcore = CheckButton.new()
 	hardcore.name = "Hardcore"
 	hardcore.text = "Hardcore: one save, saved after every run; flatline and the career is over"
+	if SaveGame.first_free() < 0:
+		hardcore.disabled = true
+		hardcore.text += " (all save slots are full: free one first)"
 	box.add_child(hardcore)
 	errors_label = ThemeUtil.label("", 14, Color(1.0, 0.45, 0.4))
 	box.add_child(errors_label)

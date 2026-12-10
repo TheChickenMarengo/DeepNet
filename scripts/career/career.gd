@@ -174,6 +174,8 @@ func add_item(key: String, item: String) -> bool:
 
 
 func add_lead(lead: Dictionary) -> bool:
+	if has_item("heists_done", String(lead.get("id", ""))):
+		return false      # already pulled off; the tip is stale
 	for l in leads:
 		if l.get("id") == lead.get("id"):
 			return false

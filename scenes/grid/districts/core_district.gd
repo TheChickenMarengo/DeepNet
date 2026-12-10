@@ -4,7 +4,7 @@ extends District
 ## neon signs, kept clear of the avenue to Kessler-Mori and every gate.
 
 const SIGNS := ["ORBITAL LOANS", "KOBA NOODLE 24H", "SYNAPSE+", "DREAMS ON CREDIT", "VOLT",
-	"NINE LIVES INSURANCE", "BLACK LOTUS", "MEMORY CLINIC", "SODA-9", "NO REFUNDS", "HALVA TEK"]
+	"NINE LIVES INSURANCE", "BLACK ORCHID", "MEMORY CLINIC", "SODA-9", "NO REFUNDS", "HALVA TEK"]
 
 
 func _build() -> void:

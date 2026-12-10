@@ -54,6 +54,11 @@ static func all_jobs(career: Career) -> Array[JobDef]:
 	return out
 
 
+## An even pick from 0..n-1 (two d6 give 36 outcomes).
+static func _pick(dice: Dice, n: int) -> int:
+	return ((dice.d6() - 1) * 6 + dice.d6() - 1) % n
+
+
 ## Your own heist from a lead: same run, no client; the data goes to the fence.
 static func heist_job(lead: Dictionary) -> JobDef:
 	var m := NetMap.load_default()
@@ -77,7 +82,7 @@ static func heist_job(lead: Dictionary) -> JobDef:
 
 
 static func side_job(h: HostDef, dice: Dice) -> JobDef:
-	var f: Array = FILES[dice.d6() % FILES.size()]
+	var f: Array = FILES[_pick(dice, FILES.size())]
 	var j := JobDef.new()
 	j.host = h
 	j.id = StringName("side_%s_%d" % [h.display_name.to_snake_case(), dice.d6()])
@@ -89,7 +94,7 @@ static func side_job(h: HostDef, dice: Dice) -> JobDef:
 	j.encrypted = dice.d6() >= 4
 	j.anonymous = dice.d6() >= 4
 	j.title = "%s: %s" % [h.display_name, f[0]]
-	var client: String = CLIENTS[dice.d6() % CLIENTS.size()]
+	var client: String = CLIENTS[_pick(dice, CLIENTS.size())]
 	j.briefing = "%s wants the %s out of %s.%s" % [client, f[0], h.display_name, " It's encrypted." if j.encrypted else ""]
 	j.complication = COMPLICATIONS[(dice.d6() + dice.d6()) % COMPLICATIONS.size()]
 	return j

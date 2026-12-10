@@ -47,6 +47,10 @@ func end() -> void:
 	busy = false
 	Engine.time_scale = 1.0
 	_shake = 0.0
+	# Drop anything still scheduled from the fight (hit-stops, slow motion...).
+	for c in get_children():
+		if c is Timer:
+			c.queue_free()
 
 
 func speed() -> float:
@@ -200,8 +204,6 @@ func _evade(ev: Dictionary, s: float) -> float:
 		BattleFX.afterimages(host, host.persona.rig, col, 4, 0.06 / s)
 		_slowmo(0.3, 0.45, s)
 		BattleFX.glyphs(host, _me() + Vector3(0, 2.0, 0), "%s  EVADED" % _dice(ev.get("roll")), col, true)
-		if av:
-			_later(0.3 / s, func(): av.visible = false)
 	else:
 		BattleFX.glyphs(host, _me() + Vector3(0, 2.0, 0), "%s  CAUGHT" % _dice(ev.get("roll")), Color(1.0, 0.5, 0.4))
 	return 1.0
@@ -220,8 +222,6 @@ func _deceive(ev: Dictionary, s: float) -> float:
 	BattleFX.code_burst(host, _me() + Vector3(0, 1.2, 0), host_col, 10)
 	var ok: bool = ev.get("hit", false)
 	BattleFX.glyphs(host, _me() + Vector3(0, 2.0, 0), "%s  %s" % [_dice(ev.get("roll")), String(ev.get("text", ""))], host_col if ok else Color(1.0, 0.5, 0.4), ok)
-	if ok and av:
-		_later(0.5 / s, func(): av.visible = false)
 	return 0.9
 
 
@@ -333,6 +333,8 @@ func _shot_on_ic(av: ICAvatar, s: float) -> void:
 
 ## Hold everything for a moment on contact (real time).
 func _hitstop(seconds: float, s: float) -> void:
+	if encounter == null:
+		return
 	Engine.time_scale = 0.05
 	get_tree().create_timer(seconds / s, true, false, true).timeout.connect(func():
 		if Engine.time_scale < 0.5:
@@ -340,6 +342,8 @@ func _hitstop(seconds: float, s: float) -> void:
 
 
 func _slowmo(scale: float, seconds: float, s: float) -> void:
+	if encounter == null:
+		return
 	Engine.time_scale = scale
 	get_tree().create_timer(seconds / s, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
 

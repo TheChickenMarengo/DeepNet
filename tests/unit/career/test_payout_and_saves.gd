@@ -79,3 +79,25 @@ func test_job_board_respects_reputation_and_has_side_jobs():
 	var sj := JobBoard.side_job(load("res://data/host_kessler_mori.tres"), dice)
 	assert_eq(sj.file_node, &"vault")
 	assert_ne(sj.title, "")
+
+func test_finished_heist_leads_cannot_come_back():
+	var lead := {"id": "lead_x", "gate": "gate_redline", "title": "x", "data": "trial data", "size": 2}
+	c.add_lead(lead)
+	var j := JobBoard.heist_job(lead)
+	var rs := RunState.new(j, c.decker, c.deck, Dice.new(1))
+	rs.has_file = true
+	Payout.apply(c, j, rs, &"success")
+	assert_false(c.add_lead(lead))
+	assert_eq(c.leads.size(), 0)
+
+func test_failed_heist_costs_reputation():
+	c.reputation = 5
+	var j := JobBoard.heist_job({"id": "lead_y", "gate": "gate_redline", "data": "d", "size": 1})
+	Payout.apply(c, j, RunState.new(j, c.decker, c.deck, Dice.new(1)), &"failed")
+	assert_eq(c.reputation, 3)
+
+func test_a_crash_spends_the_persona_track():
+	var rs := _run(5, false)
+	rs.persona.apply(10)
+	Payout.apply(c, job, rs, &"dumpshocked")
+	assert_eq(c.persona_damage, 0)

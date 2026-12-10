@@ -22,12 +22,15 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 	career.runs += 1
 	career.flags["last_outcome"] = String(p_outcome)
 	career.body_damage = run.body.filled
-	career.persona_damage = run.persona.filled
+	# A crash spends the persona track (the dumpshock hit your body instead).
+	career.persona_damage = 0 if run.persona.is_full() else run.persona.filled
+	career.flags.erase("in_run")
 	var got_it := p_outcome == &"success" and run.has_file
 	if job != null and job.heist:
 		if got_it:
 			career.add_loot(job.file_label, host.grade, job.file_size)
 			career.remove_lead(String(job.id))
+			career.add_item("heists_done", String(job.id))
 			career.mark_heist(host, job.file_label)
 			p.karma = host.grade
 			p.reputation = host.grade
@@ -37,6 +40,7 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 			p.reputation = CareerRules.REP_DUMPSHOCK
 			p.lines.append("Dumpshocked, and the data is gone. The lead is still good.")
 		else:
+			p.reputation = CareerRules.REP_FAILED
 			p.lines.append("You got out without the data. The lead is still good.")
 	elif job != null:
 		if got_it:

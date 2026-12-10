@@ -273,6 +273,8 @@ func _ic_attack(who: ICInstance) -> void:
 	resolved.emit({"actor": who, "action": &"lethal" if lethal else &"strike", "target": null, "hit": r.boxes > 0,
 		"level": r.final_level, "boxes": r.boxes, "crit": r.final_level >= Damage.Level.SERIOUS,
 		"crashed": persona.is_full() or body.is_full(), "roll": r.attack_roll, "text": Damage.NAMES[r.final_level]})
+	if r.boxes <= 0:
+		return       # a miss never crashes you, however hurt you are
 	if body.is_full():
 		_end(&"flatlined")
 	elif persona.is_full():
