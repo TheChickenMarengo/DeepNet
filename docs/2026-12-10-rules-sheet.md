@@ -1,4 +1,4 @@
-# DeepNet: rules sheet v1.0 (approved 2026-12-10)
+# DeepNet: rules sheet v1.1 (v1.0 approved 2026-12-10; v1.1 additions in §3a and §7 are a draft for the owner to confirm)
 
 Our own rules, written fresh. They keep the structure of the 3rd-edition
 Matrix (dice pools vs target numbers, a hidden security tally, escalating IC,
@@ -57,6 +57,35 @@ for playtesting.
 | Breach | Decrypt | 3 |
 | Siphon | Locate and download files | 4 |
 | Spike | Attack IC | 4 |
+
+## 3a. Movement programs (v1.1 draft)
+
+The owner decided (2026-12-10) that programs can change how you move, tied to
+the rules, and that loud moves alert IC. Numbers below are a first proposal.
+
+**Memory**: a deck holds at most **Core** programs (hacking and movement
+together). The pre-made deck (Core 6) carries its 5 hacking programs and has
+room for 1 movement program; loading more means leaving hacking programs
+behind.
+
+**Running one**: press its key (1–4). Roll the program's rating vs
+TN = host Control − floor(rating ÷ 2) + wound penalty + alert modifier
+(at least 2). The host does not roll.
+
+- 1+ successes: it runs quietly.
+- 0 successes: it runs, but the host notices: **+2 tally**.
+- Critical failure (every die a 1): it **fizzles** and the host notices: **+2 tally**.
+
+Each program then has a cooldown before it can run again.
+
+| Program | Effect (r = rating) | Lasts | Cooldown | Loud |
+|---|---|---|---|---|
+| Blink | Teleport 3 + r m forward, through thin barriers | instant | 6 s | yes |
+| Overclock | Run speed × (1.2 + 0.05 r), dashes recharge twice as fast | 2 + 0.5 r s | 12 s | yes |
+| Gravity Hack | Jumps × (1.2 + 0.05 r) higher, a third jump, slow fall | 4 + r s | 12 s | no |
+| Wallwalker | Wall runs don't run out, and you can run straight up walls | 3 + r s | 12 s | no |
+| Tether | Zip to an anchor point within 10 + 2 r m | instant | 5 s | no |
+| Rail Rider | Ride data highways 50% faster and jump between them | 5 + r s | 10 s | yes |
 
 ## 4. Hosts
 
@@ -153,6 +182,12 @@ Every 2 seconds you're inside it, the IC rolls its rating vs your Detection.
 Any success → encounter. When a tally event launches IC, it is created at
 the host's entry node and heads for you. Once there is an active alert, every
 IC moves toward you.
+
+**Loud moves (v1.1 draft)**: an air dash, a Blink, starting Overclock or Rail
+Rider, riding a data highway, or landing from higher than 6 m is loud. For
+1.5 seconds afterwards every IC's detection radius is **doubled**, and any IC
+that has you inside its radius rolls at once instead of waiting for its next
+2-second roll.
 
 ## 8. Encounters (turn-based)
 

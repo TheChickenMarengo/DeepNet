@@ -14,10 +14,13 @@ signal encounter_ended(outcome: StringName)
 signal shutdown_countdown(seconds_left: float)
 signal run_ended(outcome: StringName, has_file: bool)   # &"success", &"failed", &"dumpshocked", &"flatlined"
 signal dice_log(text: String)
+signal move_program_ran(program: StringName, result: MoveResult)
 
 const IC_STEP_SECONDS := 4.0
 const DETECTION_INTERVAL := 2.0
 const LOST_TRACK_SECONDS := 10.0
+## Loud moves (rules sheet §7): detection radius doubles for this long.
+const LOUD_SECONDS := 1.5
 
 var job: JobDef
 var host: HostDef
@@ -39,6 +42,7 @@ var encounter: Encounter = null
 var paused := false
 var ended := false
 var elapsed := 0.0
+var loud_until := -1.0
 
 var operation: StringName = &""
 var operation_time_left := 0.0
@@ -63,7 +67,41 @@ func _init(p_job: JobDef, p_decker: DeckerDef, p_deck: DeckDef, p_dice: Dice) ->
 
 
 func detection_radius() -> float:
-	return maxf(4.0, 12.0 - deck.sensors)
+	var r := maxf(4.0, 12.0 - deck.sensors)
+	return r * 2.0 if is_loud() else r
+
+
+func is_loud() -> bool:
+	return elapsed < loud_until
+
+
+## A loud move (dash, blink, highway riding, a hard landing): IC hear it.
+## Radius doubles for a moment, and IC that have you in range roll at once.
+func make_noise() -> void:
+	if ended:
+		return
+	loud_until = elapsed + LOUD_SECONDS
+	for who in ic:
+		if _in_radius.get(who, false):
+			_detect_timers[who] = DETECTION_INTERVAL
+
+
+## Runs a loaded movement program (rules sheet §3a). The scene applies the
+## effect when `ran` is true; cooldowns are the scene's job.
+func run_move_program(id: StringName) -> MoveResult:
+	if ended or paused or encounter != null:
+		var none := MoveResult.new()
+		none.program = id
+		return none
+	var r := MovePrograms.resolve(id, dice, deck, host, wound_penalty(), tally.alert_modifier())
+	if r.roll != null:
+		dice_log.emit("%s: %s%s" % [MovePrograms.label(id), r.roll.describe(),
+			"" if r.tally_added == 0 else " (the host noticed)"])
+		_add_tally(r.tally_added)
+		if r.ran and MovePrograms.is_loud(id):
+			make_noise()
+		move_program_ran.emit(id, r)
+	return r
 
 
 func hacking_pool() -> int:

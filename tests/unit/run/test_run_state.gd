@@ -200,3 +200,51 @@ func test_encounter_does_not_leak_run_state():
 	var ref: WeakRef = weakref(rs)
 	rs = null
 	assert_null(ref.get_ref(), "RunState freed while an encounter is open")
+
+func _with_blink():
+	var p := ProgramDef.new()
+	p.id = &"blink"
+	p.rating = 4
+	var d: DeckDef = deck.duplicate(true)
+	d.programs.append(p)
+	rs = RunState.new(job, decker, d, dice)
+
+func test_move_program_failure_raises_tally():
+	_with_blink()
+	_log_on()
+	watch_signals(rs)
+	var before := rs.tally.value
+	dice.force_next([2, 3, 2, 3] as Array[int])
+	var r := rs.run_move_program(&"blink")
+	assert_true(r.ran)
+	assert_eq(rs.tally.value, before + 2)
+	assert_signal_emitted(rs, "move_program_ran")
+
+func test_move_program_not_loaded():
+	_log_on()
+	assert_false(rs.run_move_program(&"blink").ran)
+
+func test_move_program_refused_while_paused():
+	_with_blink()
+	_log_on()
+	rs.paused = true
+	dice.force_next([5, 5, 5, 5] as Array[int])
+	assert_false(rs.run_move_program(&"blink").ran)
+
+func test_loud_move_doubles_detection_radius_briefly():
+	rs.make_noise()
+	assert_eq(rs.detection_radius(), 18.0)
+	rs.tick(1.6)
+	assert_eq(rs.detection_radius(), 9.0)
+
+func test_loud_move_makes_ic_roll_at_once():
+	_log_on()
+	rs.tally.add(5)
+	var w: ICInstance = rs.ic[0]
+	rs.report_proximity(w, true)
+	rs.tick(0.5)                              # not yet 2 s: no roll
+	assert_null(rs.encounter)
+	dice.force_next([5, 1, 1, 1, 1] as Array[int])
+	rs.make_noise()
+	rs.tick(0.01)
+	assert_not_null(rs.encounter)

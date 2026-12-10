@@ -36,6 +36,8 @@ func validate() -> PackedStringArray:
 		errors.append("Armor + Evasion + Mask + Sensors must be at most Core × 3")
 	if response_boost < 0 or response_boost > 3:
 		errors.append("Response boost must be 0–3")
+	if programs.size() > core:
+		errors.append("A deck holds at most Core programs")
 	for p in programs:
 		if p.rating < 1 or p.rating > core:
 			errors.append("Program %s must be rated 1–Core" % p.id)
