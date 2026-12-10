@@ -1,0 +1,34 @@
+class_name DiceLog
+extends PanelContainer
+## Scrolling roll log, shown when Settings.show_dice is on.
+
+const MAX_LINES := 60
+
+var text: RichTextLabel
+var _lines: PackedStringArray = []
+
+
+func _ready() -> void:
+	theme = ThemeUtil.theme()
+	set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	position = Vector2(16, -140)
+	custom_minimum_size = Vector2(420, 280)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text = RichTextLabel.new()
+	text.scroll_following = true
+	text.add_theme_font_size_override("normal_font_size", 13)
+	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(text)
+	_apply_setting()
+	Settings.changed.connect(_apply_setting)
+
+
+func add_line(line: String) -> void:
+	_lines.append(line)
+	if _lines.size() > MAX_LINES:
+		_lines = _lines.slice(_lines.size() - MAX_LINES)
+	text.text = "\n".join(_lines)
+
+
+func _apply_setting() -> void:
+	visible = Settings.show_dice
