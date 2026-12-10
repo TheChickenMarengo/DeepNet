@@ -12,19 +12,33 @@ var pool_spin: SpinBox
 var readout: Label
 var actions: HBoxContainer
 var _targets: Array[ICInstance] = []
+var cards: HBoxContainer
+var tray: HBoxContainer
+var log_label: Label
+var _lines: Array[String] = []
+var _damage := 0
+
+## An action was chosen (the scene animates it). target is null for jack out.
+signal action_taken(action: StringName, target: ICInstance)
+## Your persona or body took damage during the IC's turn.
+signal took_hit
 
 
 func _ready() -> void:
 	theme = ThemeUtil.theme()
-	ThemeUtil.place(self, Control.PRESET_CENTER_BOTTOM, Vector2(-320, -250))
-	custom_minimum_size = Vector2(640, 0)
+	ThemeUtil.place(self, Control.PRESET_CENTER_BOTTOM, Vector2(-360, -330))
+	custom_minimum_size = Vector2(720, 0)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	add_child(box)
-	turn_label = ThemeUtil.label("", 18, ThemeUtil.PINK, true)
+	turn_label = ThemeUtil.label("", 20, ThemeUtil.PINK, true)
 	box.add_child(turn_label)
-	strip = ThemeUtil.label("", 14, ThemeUtil.INK)
+	strip = ThemeUtil.mono("", 14, ThemeUtil.AMBER)
 	box.add_child(strip)
+	# Loaded programs as chunky deck cards.
+	cards = HBoxContainer.new()
+	cards.add_theme_constant_override("separation", 6)
+	box.add_child(cards)
 	var row := HBoxContainer.new()
 	row.add_child(ThemeUtil.label("Target", 14))
 	target_box = OptionButton.new()
@@ -45,8 +59,25 @@ func _ready() -> void:
 	box.add_child(actions)
 	readout = ThemeUtil.label("", 13, ThemeUtil.DIM)
 	readout.autowrap_mode = TextServer.AUTOWRAP_WORD
-	readout.custom_minimum_size = Vector2(600, 0)
+	readout.custom_minimum_size = Vector2(680, 0)
+	readout.visible = false
 	box.add_child(readout)
+	# The dice tray: your last roll, die by die (sixes explode and stack).
+	tray = HBoxContainer.new()
+	tray.add_theme_constant_override("separation", 4)
+	box.add_child(tray)
+	# Green phosphor log.
+	var term := PanelContainer.new()
+	var ts := StyleBoxFlat.new()
+	ts.bg_color = Color(0.01, 0.04, 0.02, 0.92)
+	ts.border_color = Color(0.12, 0.48, 0.23)
+	ts.set_border_width_all(2)
+	ts.set_content_margin_all(8)
+	term.add_theme_stylebox_override("panel", ts)
+	log_label = ThemeUtil.terminal("", 19)
+	log_label.custom_minimum_size = Vector2(680, 100)
+	term.add_child(log_label)
+	box.add_child(term)
 	visible = false
 
 
@@ -60,7 +91,10 @@ func setup(p_run: RunState, p_persona: Persona) -> void:
 func begin(enc: Encounter) -> void:
 	encounter = enc
 	enc.actor_turn.connect(_on_actor_turn)
-	enc.log.connect(func(t): readout.text = t)
+	enc.log.connect(_on_log)
+	_lines.clear()
+	_damage = _total_damage()
+	_build_cards()
 	enc.turn_started.connect(func(_t): _refresh())
 	visible = true
 	if persona:
@@ -83,9 +117,70 @@ func act_pressed(action: StringName) -> void:
 	var target: ICInstance = null
 	if target_box.selected >= 0 and target_box.selected < _targets.size():
 		target = _targets[target_box.selected]
+	action_taken.emit(action, target)
 	encounter.player_action(action, target, int(pool_spin.value))
 	if encounter:
 		_refresh()
+	_show_dice()
+	var dmg := _total_damage()
+	if dmg > _damage:
+		took_hit.emit()
+	_damage = dmg
+
+
+func _total_damage() -> int:
+	return (run.persona.filled + run.body.filled) if run else 0
+
+
+func _on_log(t: String) -> void:
+	readout.text = t
+	_lines.append("> " + t.to_upper())
+	while _lines.size() > 4:
+		_lines.pop_front()
+	log_label.text = "\n".join(_lines)
+
+
+func _build_cards() -> void:
+	for c in cards.get_children():
+		c.queue_free()
+	for p in run.deck.programs:
+		var card := PanelContainer.new()
+		var st := StyleBoxFlat.new()
+		var hot: bool = p.id == &"spike"
+		st.bg_color = Color(0.05, 0.1, 0.18) if not hot else Color(0.05, 0.16, 0.22)
+		st.border_color = ThemeUtil.CYAN if hot else Color(0.17, 0.29, 0.42)
+		st.set_border_width_all(2 if hot else 1)
+		st.border_width_bottom = 4
+		st.set_content_margin_all(6)
+		card.add_theme_stylebox_override("panel", st)
+		var row := HBoxContainer.new()
+		row.add_child(ThemeUtil.label(String(p.id).to_upper(), 14, ThemeUtil.INK, true))
+		row.add_child(ThemeUtil.terminal(" %d" % p.rating, 22, ThemeUtil.CYAN))
+		card.add_child(row)
+		cards.add_child(card)
+
+
+func _show_dice() -> void:
+	for c in tray.get_children():
+		c.queue_free()
+	if encounter == null or encounter.last_decker_roll == null:
+		return
+	var r: RollResult = encounter.last_decker_roll
+	for v in r.dice:
+		var die := PanelContainer.new()
+		var st := StyleBoxFlat.new()
+		var hit: bool = v >= r.tn
+		st.bg_color = Color(0.9, 0.95, 1.0) if v <= 6 else ThemeUtil.GOLD
+		st.border_color = ThemeUtil.PHOSPHOR if hit else Color(0.5, 0.5, 0.6)
+		st.set_border_width_all(3 if hit else 1)
+		st.set_content_margin_all(4)
+		die.add_theme_stylebox_override("panel", st)
+		var l := ThemeUtil.terminal(str(v), 24, Color(0.05, 0.05, 0.08))
+		l.custom_minimum_size = Vector2(22, 0)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		die.add_child(l)
+		tray.add_child(die)
+	tray.add_child(ThemeUtil.mono("  vs TN %d → %d hit%s" % [r.tn, r.successes, "" if r.successes == 1 else "s"], 15, ThemeUtil.AMBER))
 
 
 func _on_actor_turn(actor) -> void:

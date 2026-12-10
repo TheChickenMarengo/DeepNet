@@ -15,6 +15,8 @@ var _streak_cd := 0.0
 var _base_fov := 72.0
 ## Blend-time and playback multipliers from the look's motion style.
 var blend_scale := 1.0
+var _hold := 0.0          # a one-shot action is playing: locomotion waits
+var _glitch := 0.0
 var play_scale := 1.0
 
 
@@ -50,8 +52,80 @@ func _play(clip: String, blend := 0.15, speed := 1.0) -> void:
 	ap.speed_scale = speed * play_scale
 
 
+func current_clip() -> String:
+	return _current
+
+
+## Encounter moves: attack (cast + beam), evade (roll), deceive (glitch), jack out (dissolve).
+func play_action(action: StringName, target: Vector3) -> void:
+	match action:
+		&"attack":
+			_play("Spell_Simple_Shoot", 0.05)
+			_hold = 1.2
+			_beam(target)
+		&"evade":
+			_play("Roll", 0.05)
+			_hold = 1.0
+		&"deceive":
+			_play("Spell_Simple_Idle_Loop", 0.1)
+			_hold = 0.8
+			_glitch = 0.6
+		&"jack_out":
+			_play("Death01", 0.1)
+			_hold = 2.0
+			var tw := rig.create_tween()
+			tw.tween_property(rig, "scale", rig.scale * Vector3(0.05, 1.6, 0.05), 0.9).set_delay(0.3)
+	if action != &"jack_out" and runner:
+		var to := target - runner.global_position
+		if Vector2(to.x, to.z).length() > 0.1:
+			runner.facing = Vector3(to.x, 0, to.z).normalized()
+
+
+func play_hit() -> void:
+	_play("Hit_Chest", 0.05)
+	_hold = 0.7
+
+
+func _beam(target: Vector3) -> void:
+	if runner == null or runner.get_parent() == null:
+		return
+	var from := runner.global_position + Vector3.UP * 1.4
+	var d := target - from
+	if d.length() < 0.1:
+		return
+	var b := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.06
+	cm.bottom_radius = 0.06
+	cm.height = d.length()
+	b.mesh = cm
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.4, 1.0, 1.0, 0.9)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	b.material_override = m
+	runner.get_parent().add_child(b)
+	b.global_position = from + d * 0.5
+	b.look_at(target, Vector3.UP if absf(d.normalized().y) < 0.95 else Vector3.RIGHT)
+	b.rotate_object_local(Vector3.RIGHT, PI * 0.5)
+	var tw := b.create_tween()
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.5).set_delay(0.25)
+	tw.tween_callback(b.queue_free)
+
+
 func _process(delta: float) -> void:
 	if runner == null or not is_instance_valid(rig):
+		return
+	if _glitch > 0.0:
+		_glitch = maxf(0.0, _glitch - delta)
+		rig.visible = _glitch <= 0.0 or fmod(_glitch, 0.12) > 0.05
+	if _hold > 0.0:
+		_hold = maxf(0.0, _hold - delta)
+		_face(delta)
+		return
+	if not runner.input_enabled and runner.is_on_floor():
+		_play("Spell_Simple_Idle_Loop", 0.25)     # combat stance while the world is frozen
+		_face(delta)
 		return
 	var st := runner.move_state
 	var spd := runner.horizontal_speed()
@@ -108,8 +182,7 @@ func _process(delta: float) -> void:
 	if _flip > 0.0:
 		_flip = maxf(0.0, _flip - delta)
 		pitch += TAU * (1.0 - _flip / 0.45)
-	var target_yaw := atan2(runner.facing.x, runner.facing.z) + yaw_off
-	rig.rotation.y = lerp_angle(rig.rotation.y, target_yaw, clampf(delta * 14.0, 0, 1))
+	_face(delta, yaw_off)
 	rig.rotation.x = lerp_angle(rig.rotation.x, pitch, clampf(delta * (30.0 if _flip > 0.0 else 10.0), 0, 1))
 	rig.rotation.z = lerp_angle(rig.rotation.z, roll, clampf(delta * 10.0, 0, 1))
 	rig.position.y = lerpf(rig.position.y, -drop, clampf(delta * 12.0, 0, 1))
@@ -118,6 +191,11 @@ func _process(delta: float) -> void:
 		var kick := clampf((spd - Runner.RUN_SPEED) / 12.0, 0.0, 1.0) * 14.0 + (10.0 if st == &"dash" else 0.0)
 		runner.camera.fov = lerpf(runner.camera.fov, _base_fov + kick, clampf(delta * 6.0, 0, 1))
 	_streak_cd = maxf(0.0, _streak_cd - delta)
+
+
+func _face(delta: float, yaw_off := 0.0) -> void:
+	var target_yaw := atan2(runner.facing.x, runner.facing.z) + yaw_off
+	rig.rotation.y = lerp_angle(rig.rotation.y, target_yaw, clampf(delta * 14.0, 0, 1))
 
 
 func _on_double_jump() -> void:

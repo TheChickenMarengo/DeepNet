@@ -8,6 +8,7 @@ extends CanvasLayer
 const SHADER := preload("res://shaders/retro_screen.gdshader")
 
 var rect: ColorRect
+var freeze := 0.0
 var _mat: ShaderMaterial
 
 
@@ -33,7 +34,8 @@ func configure(enabled: bool, strength: float, reduce_flashes: bool, web: bool) 
 
 ## 0 = full colour, 1 = the drained look of a frozen encounter.
 func set_freeze(amount: float) -> void:
-	_mat.set_shader_parameter("desaturate", clampf(amount, 0.0, 1.0))
+	freeze = clampf(amount, 0.0, 1.0)
+	_mat.set_shader_parameter("desaturate", freeze)
 
 
 ## Reads the Settings autoload (when there is one) and keeps following it.

@@ -15,7 +15,9 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text = RichTextLabel.new()
 	text.scroll_following = true
-	text.add_theme_font_size_override("normal_font_size", 13)
+	text.add_theme_font_override("normal_font", load(ThemeUtil.TERMINAL_FONT))
+	text.add_theme_font_size_override("normal_font_size", 19)
+	text.add_theme_color_override("default_color", ThemeUtil.PHOSPHOR)
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(text)
 	_apply_setting()

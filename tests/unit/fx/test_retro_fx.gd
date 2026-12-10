@@ -37,3 +37,7 @@ func test_freeze_desaturates():
 	fx.configure(true, 1.0, false, false)
 	fx.set_freeze(1.0)
 	assert_almost_eq(_param("desaturate"), 1.0, 0.001)
+
+func test_freeze_is_readable():
+	fx.set_freeze(1.0)
+	assert_eq(fx.freeze, 1.0)

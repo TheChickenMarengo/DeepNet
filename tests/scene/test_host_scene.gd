@@ -106,3 +106,12 @@ func test_movement_programs_on_the_deck_are_loaded():
 	hs2.setup(rs2)
 	assert_eq(hs2.persona.programs.size(), 1)
 	assert_eq(hs2.persona.programs[0].id, &"blink")
+
+func test_freeze_frames_you_and_the_ic():
+	_log_on()
+	rs.tally.add(5)
+	var who: ICInstance = rs.ic[0]
+	hs.begin_freeze([who])
+	assert_true(hs.freeze_camera.current)
+	hs.end_freeze()
+	assert_true(hs.persona.camera.current)

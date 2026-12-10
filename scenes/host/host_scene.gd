@@ -12,6 +12,7 @@ const HUNT_STANDOFF := 2.5
 
 var avatars := {}          # ICInstance -> ICAvatar
 var _last_good_position := Vector3.ZERO
+var freeze_camera: Camera3D
 var _kinds := {}             # node id -> room kind
 var _lowest := 0.0
 const FALL_LIMIT := 25.0     # metres below the lowest floor before you're put back
@@ -109,6 +110,42 @@ func _physics_process(_delta: float) -> void:
 			av.move_to_point(persona.global_position + to_av.normalized() * HUNT_STANDOFF)
 		av.set_detection_radius(radius)
 		run.report_proximity(who, who.is_active() and av.global_position.distance_to(persona.global_position) <= radius)
+
+
+## The encounter freeze: a camera framing you against the IC, persona facing it.
+func begin_freeze(fighters: Array) -> void:
+	if persona == null:
+		return
+	var focus := persona.global_position + Vector3.UP * 1.2
+	var other := focus + Vector3(0, 0.5, -6)
+	for who in fighters:
+		if avatars.has(who):
+			other = (avatars[who] as Node3D).global_position
+			break
+	var to := other - focus
+	var flat := Vector3(to.x, 0, to.z)
+	if flat.length() < 0.5:
+		flat = Vector3(0, 0, -1)
+	persona.facing = flat.normalized()
+	var side := Vector3(-flat.z, 0, flat.x).normalized()
+	if freeze_camera == null:
+		freeze_camera = Camera3D.new()
+		freeze_camera.name = "FreezeCamera"
+		freeze_camera.fov = 55.0
+		add_child(freeze_camera)
+	var mid := (focus + other) * 0.5
+	var cam_pos := focus - flat.normalized() * 3.5 + side * 3.0 + Vector3.UP * 1.0
+	freeze_camera.look_at_from_position(cam_pos, mid)
+	freeze_camera.make_current()
+
+
+func end_freeze() -> void:
+	if persona and persona.camera:
+		persona.camera.make_current()
+
+
+func ic_position(who: ICInstance) -> Vector3:
+	return (avatars[who] as Node3D).global_position if avatars.has(who) else persona.global_position + Vector3(0, 1, -5)
 
 
 func _on_ic_spawned(who: ICInstance) -> void:

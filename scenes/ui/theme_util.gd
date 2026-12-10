@@ -1,6 +1,8 @@
 class_name ThemeUtil
 extends RefCounted
-## Shared look for all UI: Chakra Petch, deep panels, cyan/pink accents.
+## Shared look for all UI, styled like a 1990s cyberdeck: hard bevelled
+## panels, amber and phosphor-green readouts, Chakra Petch for headings,
+## Share Tech Mono for data, VT323 for terminal logs.
 
 const INK := Color(0.85, 0.96, 1.0)
 const DIM := Color(0.5, 0.85, 0.93)
@@ -9,6 +11,10 @@ const PINK := Color(1.0, 0.24, 0.55)
 const GOLD := Color(1.0, 0.84, 0.42)
 const PANEL := Color(0.03, 0.04, 0.1, 0.78)
 const EMPTY_BOX := Color(0.14, 0.2, 0.31)
+const AMBER := Color(1.0, 0.69, 0.18)
+const PHOSPHOR := Color(0.36, 1.0, 0.56)
+const MONO_FONT := "res://assets/fonts/share-tech-mono-latin-400-normal.woff2"
+const TERMINAL_FONT := "res://assets/fonts/vt323-latin-400-normal.woff2"
 
 static var _theme: Theme
 
@@ -27,14 +33,19 @@ static func theme() -> Theme:
 	_theme.set_color("font_color", "Button", INK)
 	var panel := StyleBoxFlat.new()
 	panel.bg_color = PANEL
-	panel.set_corner_radius_all(8)
+	panel.border_color = Color(AMBER, 0.55)
+	panel.set_border_width_all(1)
+	panel.border_width_top = 2
+	panel.shadow_color = Color(0, 0, 0, 0.6)
+	panel.shadow_offset = Vector2(4, 4)
 	panel.set_content_margin_all(12)
 	_theme.set_stylebox("panel", "PanelContainer", panel)
 	var btn := StyleBoxFlat.new()
 	btn.bg_color = Color(0.04, 0.1, 0.18)
 	btn.border_color = CYAN
 	btn.set_border_width_all(1)
-	btn.set_corner_radius_all(6)
+	btn.border_width_bottom = 4          # a chunky bevel, like a deck key
+	btn.border_width_right = 2
 	btn.set_content_margin_all(10)
 	var hover := btn.duplicate()
 	hover.bg_color = Color(0.07, 0.2, 0.3)
@@ -59,6 +70,20 @@ static func label(text: String, size := 16, color := INK, bold := false) -> Labe
 	l.add_theme_color_override("font_color", color)
 	if bold:
 		l.add_theme_font_override("font", load("res://assets/fonts/chakra-petch-latin-700-normal.woff2"))
+	return l
+
+
+## Data readouts in the mono font.
+static func mono(text: String, size := 14, color := AMBER) -> Label:
+	var l := label(text, size, color)
+	l.add_theme_font_override("font", load(MONO_FONT))
+	return l
+
+
+## Green-phosphor terminal text (logs).
+static func terminal(text: String, size := 20, color := PHOSPHOR) -> Label:
+	var l := label(text, size, color)
+	l.add_theme_font_override("font", load(TERMINAL_FONT))
 	return l
 
 

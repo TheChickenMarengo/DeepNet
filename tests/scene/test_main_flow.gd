@@ -91,3 +91,10 @@ func test_pause_freezes_world_and_run_ui():
 	assert_true(main.pause_menu.can_process())
 	main.set_paused(false)
 	assert_true(main.world.can_process())
+
+func test_encounter_freezes_the_screen():
+	main.start_run()
+	main.run.encounter_started.emit(null if false else Encounter.new(Dice.new(1), main.decker, main.deck, main.job.host, main.run.tally, main.run.persona, main.run.body, [] as Array[ICInstance]))
+	assert_gt(main.retro.freeze, 0.5)
+	main.run.encounter_ended.emit(&"cleared")
+	assert_eq(main.retro.freeze, 0.0)

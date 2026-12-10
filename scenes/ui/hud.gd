@@ -12,6 +12,8 @@ var tally_value: Label
 var persona_row: HBoxContainer
 var body_row: HBoxContainer
 var programs_label: Label
+var moves_label: Label
+var persona: Runner
 var progress: ProgressBar
 var progress_label: Label
 var _centre: Control
@@ -33,7 +35,7 @@ func _ready() -> void:
 	tl.add_child(ThemeUtil.label("Host", 13, ThemeUtil.DIM))
 	host_label = ThemeUtil.label("", 22, ThemeUtil.INK, true)
 	tl.add_child(host_label)
-	alert_label = ThemeUtil.label("", 14, ThemeUtil.PINK)
+	alert_label = ThemeUtil.mono("", 14, ThemeUtil.PINK)
 	tl.add_child(alert_label)
 	node_label = ThemeUtil.label("", 14, ThemeUtil.GOLD)
 	tl.add_child(node_label)
@@ -52,7 +54,7 @@ func _ready() -> void:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	trow.add_child(sp)
-	tally_value = ThemeUtil.label("", 13)
+	tally_value = ThemeUtil.mono("", 14, ThemeUtil.AMBER)
 	trow.add_child(tally_value)
 	tally_box.add_child(trow)
 	tally_bar = ProgressBar.new()
@@ -70,11 +72,13 @@ func _ready() -> void:
 	tr.add_child(shutdown_label)
 	# Bottom left: programs and hint.
 	var bl := VBoxContainer.new()
-	ThemeUtil.place(bl, Control.PRESET_BOTTOM_LEFT, Vector2(24, -96))
+	ThemeUtil.place(bl, Control.PRESET_BOTTOM_LEFT, Vector2(24, -150))
 	add_child(bl)
-	programs_label = ThemeUtil.label("", 14, ThemeUtil.INK)
+	moves_label = ThemeUtil.mono("", 14, ThemeUtil.PHOSPHOR)
+	bl.add_child(moves_label)
+	programs_label = ThemeUtil.mono("", 14, ThemeUtil.AMBER)
 	bl.add_child(programs_label)
-	bl.add_child(ThemeUtil.label("E: operations   Q: analyze   Esc: menu   J: jack out", 13, ThemeUtil.DIM))
+	bl.add_child(ThemeUtil.mono("E OPS · Q ANALYZE · SPACE JUMP · SHIFT SPRINT · F DASH · C SLIDE · J JACK OUT · ESC MENU", 12, ThemeUtil.DIM))
 	# Centre bottom: operation progress.
 	var cb := VBoxContainer.new()
 	ThemeUtil.place(cb, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -140))
@@ -138,7 +142,28 @@ func _process(delta: float) -> void:
 	refresh()
 
 
+## Shows the persona's movement programs and their cooldowns.
+func set_persona(p: Runner) -> void:
+	persona = p
+
+
+func _moves_text() -> String:
+	if persona == null or persona.programs.is_empty():
+		return ""
+	var parts: Array[String] = []
+	var i := 1
+	for pr in persona.programs:
+		var act := persona.active_left(pr.id)
+		var cd := persona.cooldown_left(pr.id)
+		var st := ("ON %ds" % ceili(act)) if act > 0.0 else (("%ds" % ceili(cd)) if cd > 0.0 else "READY")
+		parts.append("[%d] %s %d %s" % [i, MovePrograms.label(pr.id).to_upper(), pr.rating, st])
+		i += 1
+	return "   ".join(parts)
+
+
 func refresh() -> void:
+	if moves_label:
+		moves_label.text = _moves_text()
 	var alerts := {&"none": "No alert", &"passive": "Passive alert", &"active": "Active alert"}
 	alert_label.text = "Grade %d · %s" % [run.host.grade, alerts[run.tally.alert]]
 	var node: Dictionary = run.host.node_def(run.current_node)

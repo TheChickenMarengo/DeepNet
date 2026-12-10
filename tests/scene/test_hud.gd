@@ -37,3 +37,16 @@ func test_condition_boxes_show_remaining():
 		if (r as ColorRect).color != ThemeUtil.EMPTY_BOX:
 			lit += 1
 	assert_eq(lit, 7)
+
+func test_movement_programs_show_on_the_hud():
+	var r := Runner.new()
+	r.use_player_input = false
+	add_child_autofree(r)
+	r.load_program(&"blink", 4)
+	hud.set_persona(r)
+	hud.refresh()
+	assert_string_contains(hud.moves_label.text, "BLINK 4 READY")
+
+func test_fonts_load():
+	assert_not_null(load(ThemeUtil.MONO_FONT))
+	assert_not_null(load(ThemeUtil.TERMINAL_FONT))

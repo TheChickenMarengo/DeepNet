@@ -42,3 +42,20 @@ func test_jack_out_button_ends_encounter_and_restores_input():
 	assert_false(panel.visible)
 	assert_true(persona.input_enabled)
 	assert_true(rs.ended)
+
+func test_actions_are_announced_for_animation():
+	_start_encounter()
+	watch_signals(panel)
+	panel.act_pressed(&"evade")
+	assert_signal_emitted(panel, "action_taken")
+
+func test_deck_cards_and_terminal_log():
+	_start_encounter()
+	assert_eq(panel.cards.get_child_count(), rs.deck.programs.size())
+	assert_ne(panel.log_label.text, "")
+
+func test_dice_tray_shows_the_last_roll():
+	_start_encounter()
+	panel.act_pressed(&"attack")
+	if rs.encounter != null:
+		assert_gt(panel.tray.get_child_count(), 0)

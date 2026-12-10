@@ -60,16 +60,18 @@ func _clear() -> void:
 	if is_instance_valid(flood):
 		flood.queue_free()
 	run = null
+	if retro:
+		retro.set_freeze(0.0)
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func _menu_screen(title: String, subtitle: String) -> VBoxContainer:
+func _menu_screen(title: String, subtitle: String, see_through := false) -> VBoxContainer:
 	screen = Control.new()
 	screen.theme = ThemeUtil.theme()
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
-	bg.color = Color(0.015, 0.02, 0.045)
+	bg.color = Color(0.015, 0.02, 0.045, 0.55 if see_through else 1.0)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.add_child(bg)
 	var center := CenterContainer.new()
@@ -91,7 +93,8 @@ func _menu_screen(title: String, subtitle: String) -> VBoxContainer:
 func show_title() -> void:
 	_clear()
 	state = &"title"
-	var box := _menu_screen("DeepNet", "A decker, a deck, and a network that dreams back.")
+	_title_backdrop()
+	var box := _menu_screen("DeepNet", "A decker, a deck, and a network that dreams back.", true)
 	var go := ThemeUtil.button("Jack in", _jack_in)
 	go.name = "JackIn"
 	box.add_child(go)
@@ -101,6 +104,33 @@ func show_title() -> void:
 	box.add_child(SettingsPanel.new())
 	box.add_child(ThemeUtil.button("Quit", func(): get_tree().quit()))
 	go.grab_focus()
+
+
+## Behind the title: a slow camera drift over the grid city.
+func _title_backdrop() -> void:
+	var g: Grid = preload("res://scenes/grid/grid.tscn").instantiate()
+	g.setup(job)
+	world = g
+	add_child(g)
+	g.persona.visible = false
+	g.persona.input_enabled = false
+	g.persona.use_player_input = false
+	var cam := Camera3D.new()
+	cam.name = "TitleCamera"
+	cam.far = 3000.0
+	g.add_child(cam)
+	cam.make_current()
+	cam.set_meta("drift", true)
+
+
+func _drift_title_camera(delta: float) -> void:
+	if state != &"title" or world == null:
+		return
+	var cam := world.get_node_or_null("TitleCamera") as Camera3D
+	if cam == null:
+		return
+	var t := float(Time.get_ticks_msec()) / 1000.0 * 0.05
+	cam.look_at_from_position(Vector3(sin(t) * 120.0, 60.0 + sin(t * 1.7) * 10.0, 80.0 + cos(t) * 40.0), Vector3(0, 30, -260))
 
 
 func _jack_in() -> void:
@@ -151,13 +181,13 @@ func show_grid() -> void:
 	add_child(g)
 	g.persona.apply_look(look, deck)
 	# Your mark floats above you on the grid.
-	var mark := RigBuilder.sigil(look, 6.0)
+	var mark := RigBuilder.sigil(look, 2.2)
 	mark.name = "GridSigil"
 	# On the camera pivot, so it always faces the camera as you look around.
-	mark.position = Vector3(0, 1.0, 0)
+	mark.position = Vector3(0, 1.1, 0.6)
 	mark.rotation_degrees.y = 180.0
 	g.persona.pivot.add_child(mark)
-	grid_message = ThemeUtil.label("Fly to the gold cube and press E to enter Kessler-Mori Financial.", 16, ThemeUtil.INK)
+	grid_message = ThemeUtil.label("Run to Kessler-Mori's gold ziggurat and press E at its gate. Jump up at a launch pad to ride a data highway.", 16, ThemeUtil.INK)
 	grid_message.position = Vector2(24, 20)
 	grid_message.theme = ThemeUtil.theme()
 	ui.add_child(grid_message)
@@ -180,6 +210,7 @@ func start_run() -> void:
 	hud = Hud.new()
 	ui.add_child(hud)
 	hud.setup(run)
+	hud.set_persona(hs.persona)
 	hs.move_refused.connect(func(_id): hud.show_message("The way is sealed. Finish what you're doing, or log on first."))
 	dice_log = DiceLog.new()
 	ui.add_child(dice_log)
@@ -190,6 +221,16 @@ func start_run() -> void:
 	encounter_panel = EncounterPanel.new()
 	ui.add_child(encounter_panel)
 	encounter_panel.setup(run, hs.persona)
+	# The freeze: drain the colour, frame the fight, animate each action.
+	run.encounter_started.connect(func(enc: Encounter):
+		retro.set_freeze(0.85)
+		hs.begin_freeze(enc.ic))
+	run.encounter_ended.connect(func(_o):
+		retro.set_freeze(0.0)
+		hs.end_freeze())
+	encounter_panel.action_taken.connect(func(action, target):
+		hs.persona.animator.play_action(action, hs.ic_position(target) if target else hs.persona.global_position))
+	encounter_panel.took_hit.connect(func(): hs.persona.animator.play_hit())
 	_build_pause_menu()
 	# Main runs while paused (for Esc); the world and run UI must not.
 	for n in [hs, flood, hud, dice_log, ops_menu, encounter_panel]:
@@ -263,6 +304,7 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
+	_drift_title_camera(delta)
 	if run and not get_tree().paused:
 		run.tick(delta)
 

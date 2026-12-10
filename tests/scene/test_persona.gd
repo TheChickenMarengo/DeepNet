@@ -47,3 +47,11 @@ func test_trail_only_when_chosen():
 	persona.apply_look(l)
 	assert_not_null(persona.trail)
 	assert_eq(persona.trail.kind, &"ribbon")
+
+func test_encounter_actions_play_moves():
+	persona.animator.play_action(&"evade", Vector3(0, 1, -5))
+	assert_eq(persona.animator.current_clip(), "Roll")
+	persona.animator.play_action(&"attack", Vector3(0, 1, -5))
+	assert_eq(persona.animator.current_clip(), "Spell_Simple_Shoot")
+	persona.animator.play_hit()
+	assert_eq(persona.animator.current_clip(), "Hit_Chest")
