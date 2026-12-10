@@ -11,6 +11,7 @@
 - The money is called **Credits** for now.
 - **Every host gets its own look and its own layout.**
 - **The grid is an interactive city you can explore as well as do jobs in.**
+- **Better, more interesting enemy (IC) designs and battle animations** (Task 5a).
 - Already decided earlier: short character creation with point-buy, karma for skills and money for the deck (§6.3a); several save slots plus optional hardcore (§6.7); save between runs, never mid-run.
 
 **Architecture:**
@@ -99,6 +100,33 @@ Start with three hosts (see question 1). Proposal:
 - [ ] Each host has its own tally sheet and IC set, and the mixes are checked in `balance_sim.gd`.
 - Later milestones: Civic Transit (rings, a moving train-yard maze) and Halberd Security (grade 5, a fortress) as end-game targets.
 
+### Task 5a: Enemy designs and battle animations
+
+Today's IC are simple shapes that bob, and a fight is the persona playing one
+casting clip with a beam. The owner wants more interesting enemies and
+battles.
+
+**Files:** `scenes/host/ic/*.gd` (one scene per IC design), `scenes/fx/battle/*.gd`, `scenes/host/battle_director.gd`, `scenes/persona/persona_animator.gd`, shaders, tests
+
+- [ ] **Step 1: Mockups first.** A design canvas of IC concepts and battle moments for the owner to pick from before anything is built (as with the visual overhaul). Proposed direction, original designs only:
+  - **Each IC family has a clear silhouette** that reads from across a room: nuisance IC (Watchers) are spindly, many-eyed sentries and drones; harmful IC (Shredders) are bladed, predatory constructs; lethal IC (Neuroburn) are tall, wrong-looking figures that crackle with red feedback.
+  - **Each host theme dresses its IC:** in the cathedral, gilded saint-statues and censer drones; in the clinic, surgical arms and gurney-hounds; in the gang server, junk-built dogs and a graffiti golem. Same rules, different bodies.
+  - **IC behave like creatures:** idle (scanning, twitching), patrol, notice you (a tell before they roll), hunt, attack, flinch, and a distinct death for each (shatter, burn out into glyphs, collapse into code).
+- [ ] **Step 2: IC rigs.** Built from our own low-poly parts and procedural motion (bone chains, springy limbs, inverse kinematics for legs), so no outside art is needed. Any CC0 creature pack used is listed in CREDITS.
+- [ ] **Step 3: Battle director.** When an encounter freezes, a director stages each action like an anime fight:
+  - a camera move per action (close-up on the IC's tell, a sweep around your persona on Attack, a slow-motion dodge on Evade);
+  - short cut-ins for big moments (a critical hit, a crash, an IC destroyed);
+  - dice results shown in the scene as glowing glyphs, not just in the panel.
+- [ ] **Step 4: Your moves get their own animations and effects:**
+  - **Attack:** a Spike program forms in your hand and is thrown, slashed or fired depending on your persona style.
+  - **Evade:** a dash with afterimages.
+  - **Deceive:** your persona glitches into the host's colours.
+  - **Jack out:** a burst of code as you tear free.
+  - Each of these has hit, miss and critical versions.
+- [ ] **Step 5: IC moves:** each IC design gets its own attack (Watcher scan beam that paints you, Shredder lunge and slash, Neuroburn neural lance with a red screen flood), plus hit reactions on your persona scaled to the damage (Light flinch, Serious stagger, a crash collapse).
+- [ ] **Step 6:** Keep fights snappy: every animation can be sped up or skipped (setting: battle speed 1×/2×/skip), and "reduce flashing" tones down cut-ins and floods.
+- [ ] **Step 7:** Video for the owner of a full fight against each IC.
+
 ### Task 6: Paydata and free roaming in hosts
 
 **Files:** `scripts/run/run_state.gd`, host kits, tests
@@ -125,7 +153,7 @@ Start with three hosts (see question 1). Proposal:
 
 ## Order of work
 
-0 (owner approves the numbers) → 4 (city prototype and video) → 1 → 2 → 3 → 5 (one host at a time, each with a short video) → 6 → 7 → 8 → 9.
+0 (owner approves the numbers) → 4 (city prototype and video) and 5a Step 1 (IC mockups) → 1 → 2 → 3 → 5a (battle director and the first IC set) → 5 (one host at a time, each with its IC and a short video) → 6 → 7 → 8 → 9.
 
 ## Questions for the owner
 
@@ -133,4 +161,5 @@ Start with three hosts (see question 1). Proposal:
 2. **What should the city have?** Proposed: districts, safe house, job board, warez market, info broker, hidden data caches, graffiti collectibles, courier runs, ambient traffic. Anything to add or drop?
 3. **Should the open city be dangerous?** Proposed: GridWatch patrols that fine you or chase you off for loud moves near corporate districts, but never kill you. The other options are completely safe, or as dangerous as a host.
 4. **Other deckers in the city:** just scenery for now (proposed), or people you can talk to and get jobs from? Talking characters fit milestone 4 (hub and story) better.
-5. **Rent and days:** should time pass (rent due weekly, body damage heals with rest), or keep it simple with no rent for now?
+5. **Enemies and battles:** what would you most like fights to feel like? Proposed: anime-style staging (camera moves, cut-ins, slow-motion dodges), with a speed and skip setting so they never drag. Mockups come first either way.
+6. **Rent and days:** should time pass (rent due weekly, body damage heals with rest), or keep it simple with no rent for now?
