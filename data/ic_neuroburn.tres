@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ICDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/rules/types/ic_def.gd" id="1_16c6r"]
+
+[resource]
+script = ExtResource("1_16c6r")
+id = &"neuroburn"
+display_name = "Neuroburn"
+family = &"lethal"

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="DeckerDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/rules/types/decker_def.gd" id="1_eokff"]
+
+[resource]
+script = ExtResource("1_eokff")
+computer = 5
+reaction = 4
+intelligence = 5
+willpower = 4

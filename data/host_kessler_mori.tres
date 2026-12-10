@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="HostDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/rules/types/host_def.gd" id="1_2ytar"]
+[ext_resource type="Script" path="res://scripts/rules/types/tally_event.gd" id="2_5pnqu"]
+[ext_resource type="Resource" path="res://data/ic_watcher.tres" id="3_3lfhb"]
+[ext_resource type="Resource" path="res://data/ic_shredder.tres" id="4_60hrt"]
+[ext_resource type="Resource" path="res://data/ic_neuroburn.tres" id="5_05th8"]
+
+[sub_resource type="Resource" id="Resource_xlhtv"]
+script = ExtResource("2_5pnqu")
+at = 5
+ic = ExtResource("3_3lfhb")
+
+[sub_resource type="Resource" id="Resource_2eijw"]
+script = ExtResource("2_5pnqu")
+at = 10
+ic = ExtResource("4_60hrt")
+
+[sub_resource type="Resource" id="Resource_npsle"]
+script = ExtResource("2_5pnqu")
+at = 15
+kind = &"passive_alert"
+
+[sub_resource type="Resource" id="Resource_e4107"]
+script = ExtResource("2_5pnqu")
+at = 20
+ic = ExtResource("5_05th8")
+
+[sub_resource type="Resource" id="Resource_q3wku"]
+script = ExtResource("2_5pnqu")
+at = 25
+kind = &"active_alert"
+
+[sub_resource type="Resource" id="Resource_d406p"]
+script = ExtResource("2_5pnqu")
+at = 30
+kind = &"shutdown"
+
+[resource]
+script = ExtResource("1_2ytar")
+display_name = "Kessler-Mori Financial"
+grade = 3
+gate = 6
+control = 6
+index = 5
+vault = 7
+relay = 5
+tally_sheet = Array[ExtResource("2_5pnqu")]([SubResource("Resource_xlhtv"), SubResource("Resource_2eijw"), SubResource("Resource_npsle"), SubResource("Resource_e4107"), SubResource("Resource_q3wku"), SubResource("Resource_d406p")])
+nodes = Array[Dictionary]([{
+"id": &"entry",
+"kind": &"narthex",
+"label": "Narthex",
+"links": [&"nave"]
+}, {
+"id": &"nave",
+"kind": &"nave",
+"label": "Nave",
+"links": [&"index", &"control", &"vault"]
+}, {
+"id": &"index",
+"kind": &"chapel",
+"label": "Index Chapel",
+"links": []
+}, {
+"id": &"control",
+"kind": &"choir",
+"label": "Choir Loft",
+"links": []
+}, {
+"id": &"vault",
+"kind": &"crypt",
+"label": "Crypt",
+"links": []
+}])

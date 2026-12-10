@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="JobDef" format=3]
+
+[ext_resource type="Resource" path="res://data/host_kessler_mori.tres" id="1_5clup"]
+[ext_resource type="Script" path="res://scripts/rules/types/job_def.gd" id="2_vggeb"]
+
+[resource]
+script = ExtResource("2_vggeb")
+title = "The Halvorsen ledger"
+briefing = "Pull the Halvorsen ledger from Kessler-Mori's branch office. It's encrypted and sitting in their vault. Get in, get it, get out."
+host = ExtResource("1_5clup")
+file_id = &"halvorsen_ledger"
+file_label = "Halvorsen ledger"
+file_node = &"vault"
+file_size = 3
+encrypted = true

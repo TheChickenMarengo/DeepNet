@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="DeckDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/rules/types/program_def.gd" id="1_fcnyd"]
+[ext_resource type="Script" path="res://scripts/rules/types/deck_def.gd" id="2_65uys"]
+
+[sub_resource type="Resource" id="Resource_vwadq"]
+script = ExtResource("1_fcnyd")
+id = &"probe"
+rating = 4
+
+[sub_resource type="Resource" id="Resource_1salp"]
+script = ExtResource("1_fcnyd")
+id = &"spoof"
+rating = 4
+
+[sub_resource type="Resource" id="Resource_iqr6e"]
+script = ExtResource("1_fcnyd")
+id = &"breach"
+rating = 3
+
+[sub_resource type="Resource" id="Resource_p444e"]
+script = ExtResource("1_fcnyd")
+id = &"siphon"
+rating = 4
+
+[sub_resource type="Resource" id="Resource_w200c"]
+script = ExtResource("1_fcnyd")
+id = &"spike"
+rating = 4
+
+[resource]
+script = ExtResource("2_65uys")
+core = 6
+armor = 3
+evasion = 4
+mask = 4
+sensors = 3
+response_boost = 1
+programs = Array[ExtResource("1_fcnyd")]([SubResource("Resource_vwadq"), SubResource("Resource_1salp"), SubResource("Resource_iqr6e"), SubResource("Resource_p444e"), SubResource("Resource_w200c")])

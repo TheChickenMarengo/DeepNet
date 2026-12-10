@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="ICDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/rules/types/ic_def.gd" id="1_x2jkg"]
+
+[resource]
+script = ExtResource("1_x2jkg")
+id = &"shredder"
+display_name = "Shredder"
+family = &"harmful"
