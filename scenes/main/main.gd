@@ -149,9 +149,10 @@ func show_grid() -> void:
 	# Your mark floats above you on the grid.
 	var mark := PersonaBuilder.build_sigil(look, 3.0)
 	mark.name = "GridSigil"
-	mark.position = Vector3(0, 2.2, 0)
-	mark.rotation_degrees.y = 180.0   # face the camera behind you
-	g.persona.add_child(mark)
+	# On the camera pivot, so it always faces the camera as you look around.
+	mark.position = Vector3(0, 1.0, 0)
+	mark.rotation_degrees.y = 180.0
+	g.persona.pivot.add_child(mark)
 	grid_message = ThemeUtil.label("Fly to the gold cube and press E to enter Kessler-Mori Financial.", 16, ThemeUtil.INK)
 	grid_message.position = Vector2(24, 20)
 	grid_message.theme = ThemeUtil.theme()

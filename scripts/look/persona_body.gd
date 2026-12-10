@@ -9,6 +9,9 @@ var _t := 0.0
 func _process(delta: float) -> void:
 	_t += delta
 	var f := pulse_factor(pulse, _t)
+	var settings := get_node_or_null("/root/Settings")
+	if settings != null and settings.reduce_flashes:
+		f = lerpf(1.0, f, 0.35)   # a gentler pulse, no hard drops
 	for m in materials:
 		var base: float = m.get_meta("base_energy", 1.0)
 		if m is StandardMaterial3D:

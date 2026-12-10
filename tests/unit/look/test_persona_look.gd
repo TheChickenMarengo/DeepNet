@@ -46,3 +46,16 @@ func test_unknown_keys_and_bad_types_ignored():
 	assert_eq(back.motion, &"smooth")
 	assert_eq(back.parts[&"head"], &"head_orb")
 	assert_false(back.parts.has(&"tail"))
+
+func test_bad_part_ids_fall_back_to_defaults():
+	var l := PersonaLook.default_look()
+	l.parts[&"head"] = &"arms_ring"     # wrong slot
+	l.parts[&"legs"] = &"no_such_part"
+	var c := l.clamped()
+	assert_eq(c.parts[&"head"], PersonaLook.DEFAULT_PARTS[&"head"])
+	assert_eq(c.parts[&"legs"], PersonaLook.DEFAULT_PARTS[&"legs"])
+
+func test_whole_numbers_load_as_floats():
+	var back := PersonaLook.from_dict({"height": 1, "glow_strength": 3})
+	assert_eq(back.height, 1.0)
+	assert_eq(back.glow_strength, 3.0)

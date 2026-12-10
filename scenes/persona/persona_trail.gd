@@ -5,6 +5,7 @@ extends Node3D
 
 const RIBBON_POINTS := 40
 const RIBBON_WIDTH := 0.16
+const JUMP := 3.0
 
 var kind: StringName = &"particles"
 var color := Color(0.5, 1.0, 1.0)
@@ -13,6 +14,7 @@ var target: Node3D
 var _points: Array[Vector3] = []
 var _mesh: ImmediateMesh
 var _particles: GPUParticles3D
+var _fade := 0.0
 
 
 func setup(p_kind: StringName, p_color: Color, p_target: Node3D) -> void:
@@ -77,10 +79,20 @@ func _process(_delta: float) -> void:
 		global_position = p
 		return
 	global_transform = Transform3D.IDENTITY
+	if not _points.is_empty() and _points[0].distance_to(p) > JUMP:
+		_points.clear()   # teleported (e.g. pushed back at a sealed door): no long streak
 	if _points.is_empty() or _points[0].distance_to(p) > 0.05:
 		_points.push_front(p)
 		if _points.size() > RIBBON_POINTS:
 			_points.pop_back()
+	else:
+		# Standing still: the tail shrinks away.
+		_fade += _delta
+		while _fade > 0.03 and _points.size() > 1:
+			_fade -= 0.03
+			_points.pop_back()
+	if _points.size() <= 1:
+		_fade = 0.0
 	_draw_ribbon()
 
 

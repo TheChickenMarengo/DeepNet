@@ -71,6 +71,10 @@ func copy() -> PersonaLook:
 func clamped() -> PersonaLook:
 	var c := copy()
 	c.height = clampf(c.height, HEIGHT_MIN, HEIGHT_MAX)
+	for slot in SLOTS:
+		var part := PartCatalog.get_part(c.parts.get(slot, &""))
+		if part == null or part.slot != slot:
+			c.parts[slot] = DEFAULT_PARTS[slot]
 	c.glow_strength = clampf(c.glow_strength, 0.0, GLOW_MAX)
 	for slot in SLOTS:
 		var s: Vector3 = c.scale.get(slot, Vector3.ONE)
@@ -109,8 +113,8 @@ func to_dict() -> Dictionary:
 static func from_dict(d: Dictionary) -> PersonaLook:
 	var l := default_look()
 	l.archetype = _typed(d, "archetype", TYPE_STRING_NAME, l.archetype)
-	l.height = _typed(d, "height", TYPE_FLOAT, l.height)
-	l.glow_strength = _typed(d, "glow_strength", TYPE_FLOAT, l.glow_strength)
+	l.height = _number(d, "height", l.height)
+	l.glow_strength = _number(d, "glow_strength", l.glow_strength)
 	l.primary = _typed(d, "primary", TYPE_COLOR, l.primary)
 	l.accent = _typed(d, "accent", TYPE_COLOR, l.accent)
 	l.glow = _typed(d, "glow", TYPE_COLOR, l.glow)
@@ -144,6 +148,13 @@ static func from_dict(d: Dictionary) -> PersonaLook:
 					if sg[i].has(k) and typeof(sg[i][k]) == typeof(l.sigil[i][k]):
 						l.sigil[i][k] = sg[i][k]
 	return l
+
+
+## Accepts whole numbers too (a hand-edited "height: 1").
+static func _number(d: Dictionary, key: String, fallback: float) -> float:
+	if d.has(key) and (typeof(d[key]) == TYPE_FLOAT or typeof(d[key]) == TYPE_INT):
+		return float(d[key])
+	return fallback
 
 
 static func _typed(d: Dictionary, key: String, type: int, fallback):

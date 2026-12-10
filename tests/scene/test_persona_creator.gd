@@ -38,6 +38,7 @@ func test_part_picker_changes_part():
 
 func test_undo_and_redo():
 	(_find("Height") as Range).value = 1.1
+	creator.end_drag()   # let go of the slider: the next change is a new step
 	(_find("Height") as Range).value = 0.9
 	creator.undo()
 	assert_almost_eq(creator.look.height, 1.1, 0.001)
@@ -82,3 +83,18 @@ func test_done_saves_and_emits():
 	(_find("Done") as BaseButton).pressed.emit()
 	assert_signal_emitted(creator, "finished")
 	assert_almost_eq(LookStore.load_current().height, 1.05, 0.001)
+
+func test_one_drag_is_one_undo_step():
+	(_find("Height") as Range).value = 1.1
+	var s := _find("ArmsLength") as Range
+	for v in [1.05, 1.1, 1.15, 1.2, 1.25]:
+		s.value = v
+	creator.end_drag()
+	creator.undo()
+	assert_eq((creator.look.scale[&"arms"] as Vector3).y, 1.0)
+	assert_almost_eq(creator.look.height, 1.1, 0.001)
+
+func test_presets_differing_by_case_are_separate():
+	assert_true(LookStore.save_preset("Mine", creator.look))
+	assert_true(LookStore.save_preset("mine", creator.look))
+	assert_eq(LookStore.list_presets().size(), 2)

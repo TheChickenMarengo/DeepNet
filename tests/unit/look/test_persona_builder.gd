@@ -121,3 +121,17 @@ func test_every_extra_option_builds():
 			l.extras[&"wings"] = w
 			l.extras[&"halo"] = h
 			assert_not_null(autofree(PersonaBuilder.build(l)))
+
+func test_steady_pulse_keeps_built_brightness():
+	var l := PersonaLook.default_look()
+	l.surfaces[&"torso"] = &"glass"
+	l.surfaces[&"head"] = &"chrome"
+	var b: Node3D = PersonaBuilder.build(l)
+	add_child_autofree(b)
+	var before := {}
+	for m in b.materials:
+		if m is StandardMaterial3D:
+			before[m] = m.emission_energy_multiplier
+	b._process(0.1)
+	for m in before:
+		assert_almost_eq(m.emission_energy_multiplier, before[m], 0.001)

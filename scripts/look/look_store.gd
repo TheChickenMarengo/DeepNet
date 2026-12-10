@@ -68,7 +68,8 @@ static func clear_all() -> void:
 
 
 static func _preset_path(name: String) -> String:
-	return dir.path_join("preset_%s.cfg" % name.to_lower().validate_filename())
+	# The hash keeps names that differ only in case or punctuation apart.
+	return dir.path_join("preset_%s_%08x.cfg" % [name.validate_filename(), name.hash()])
 
 
 static func _write(path: String, name: String, look: PersonaLook) -> void:

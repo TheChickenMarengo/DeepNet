@@ -26,6 +26,9 @@ var _undo: Array[Dictionary] = []
 var _redo: Array[Dictionary] = []
 var _controls := {}       # key -> control, for syncing values back after undo etc.
 var _syncing := false
+## Slider and colour drags fire many changes; they share one undo step.
+var _drag_key := ""
+var _last_key := ""
 var _preset_name: LineEdit
 var _preset_list: OptionButton
 var _status: Label
@@ -133,14 +136,23 @@ func _edit(change: Callable) -> void:
 	var next := look.copy()
 	change.call(next)
 	next = next.clamped()
+	var merge := _drag_key != "" and _drag_key == _last_key
+	_last_key = _drag_key
+	_drag_key = ""
 	if next.to_dict() == before:
 		return
-	_undo.append(before)
-	if _undo.size() > UNDO_LIMIT:
-		_undo.pop_front()
+	if not merge:
+		_undo.append(before)
+		if _undo.size() > UNDO_LIMIT:
+			_undo.pop_front()
 	_redo.clear()
 	look = next
 	_refresh()
+
+
+## Ends a slider or colour drag, so the next change starts a new undo step.
+func end_drag() -> void:
+	_last_key = ""
 
 
 func undo() -> void:
@@ -292,7 +304,10 @@ func _tab_colour(box: VBoxContainer) -> void:
 		pick.name = "Colour" + c[0]
 		pick.custom_minimum_size = Vector2(160, 34)
 		pick.edit_alpha = false
-		pick.color_changed.connect(func(col): _edit(func(l: PersonaLook): l.set(c[1], col)))
+		pick.color_changed.connect(func(col):
+			_drag_key = pick.name
+			_edit(func(l: PersonaLook): l.set(c[1], col)))
+		pick.popup_closed.connect(end_drag)
 		_controls["colour/" + c[1]] = pick
 		box.add_child(_labelled(c[0], pick))
 	var g := _slider("GlowStrength", 0.0, PersonaLook.GLOW_MAX, 0.05,
@@ -355,7 +370,10 @@ func _tab_sigil(box: VBoxContainer) -> void:
 		col.name = "SigilColour%d" % i
 		col.custom_minimum_size = Vector2(160, 34)
 		col.edit_alpha = false
-		col.color_changed.connect(func(c): _edit(func(l: PersonaLook): l.sigil[i]["color"] = c))
+		col.color_changed.connect(func(c):
+			_drag_key = col.name
+			_edit(func(l: PersonaLook): l.sigil[i]["color"] = c))
+		col.popup_closed.connect(end_drag)
 		_controls["sigil/%d/color" % i] = col
 		box.add_child(_labelled("Colour", col))
 
@@ -486,7 +504,10 @@ func _slider(node_name: String, lo: float, hi: float, step: float, on_change: Ca
 	s.step = step
 	s.custom_minimum_size = Vector2(200, 28)
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	s.value_changed.connect(on_change)
+	s.value_changed.connect(func(v):
+		_drag_key = node_name
+		on_change.call(v))
+	s.drag_ended.connect(func(_changed): end_drag())
 	return s
 
 

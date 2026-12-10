@@ -41,11 +41,11 @@ func test_saved_look_skips_creator_and_is_worn():
 	_press("Go")
 	var g: Grid = main.world
 	assert_eq(g.persona.look.parts[&"head"], &"head_helm")
-	assert_not_null(g.persona.get_node_or_null("GridSigil"))
+	assert_not_null(g.persona.pivot.get_node_or_null("GridSigil"))
 	main.start_run()
 	var hs: HostScene = main.world
 	assert_eq(hs.persona.look.parts[&"head"], &"head_helm")
-	assert_null(hs.persona.get_node_or_null("GridSigil"))
+	assert_null(hs.persona.pivot.get_node_or_null("GridSigil"))
 
 func test_persona_button_edits_and_returns_to_title():
 	_press("Persona")

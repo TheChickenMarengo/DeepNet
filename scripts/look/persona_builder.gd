@@ -201,7 +201,8 @@ func _material(role: StringName, surface: StringName) -> Material:
 				m = _shader(SMOKE_SHADER, color, energy)
 		_:
 			m = _standard(color, energy, 1.0)
-	m.set_meta("base_energy", energy * (1.5 if surface == &"glow" else 1.0))
+	# The pulse scales from what was actually built (glass and chrome are dimmer).
+	m.set_meta("base_energy", m.emission_energy_multiplier if m is StandardMaterial3D else m.get_shader_parameter("energy"))
 	_materials[key] = m
 	return m
 
