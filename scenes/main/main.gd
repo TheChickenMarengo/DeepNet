@@ -151,7 +151,7 @@ func show_grid() -> void:
 	add_child(g)
 	g.persona.apply_look(look, deck)
 	# Your mark floats above you on the grid.
-	var mark := PersonaBuilder.build_sigil(look, 3.0)
+	var mark := RigBuilder.sigil(look, 6.0)
 	mark.name = "GridSigil"
 	# On the camera pivot, so it always faces the camera as you look around.
 	mark.position = Vector3(0, 1.0, 0)

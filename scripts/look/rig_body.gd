@@ -1,5 +1,5 @@
 extends Node3D
-## Runtime life for a built persona body: the glow pulse and spinning orbiters.
+## Runtime life for a built persona rig: the glow pulse (gentler with reduced flashing).
 
 var materials: Array = []
 var pulse: StringName = &"steady"
@@ -18,9 +18,6 @@ func _process(delta: float) -> void:
 			m.emission_energy_multiplier = base * f
 		elif m is ShaderMaterial:
 			m.set_shader_parameter("energy", base * f)
-	var orb := get_node_or_null("Extras/Orbiters") as Node3D
-	if orb:
-		orb.rotation.y += delta * 1.2
 
 
 ## Glow multiplier over time. Deterministic (no random numbers).

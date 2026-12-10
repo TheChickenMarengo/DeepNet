@@ -7,13 +7,16 @@ signal finished(look: PersonaLook)
 
 const UNDO_LIMIT := 50
 const TABS := [
-	[&"parts", "Parts"], [&"shape", "Shape"], [&"surface", "Surface"], [&"colour", "Colour"],
-	[&"extras", "Extras"], [&"trail", "Trail"], [&"sigil", "Sigil"], [&"motion", "Motion"],
+	[&"style", "Style"], [&"gear", "Gear"], [&"colour", "Colour"],
+	[&"trail", "Trail"], [&"sigil", "Sigil"], [&"motion", "Motion"],
 ]
 const NICE := {
-	&"wire": "Wireframe", &"chrome": "Liquid chrome", &"neon": "Neon", &"glass": "Glass",
-	&"smoke": "Smoke", &"none": "None", &"glyphs": "Data glyphs", &"ribbon": "Ribbon",
-	&"particles": "Particles",
+	&"none": "None", &"glyphs": "Data glyphs", &"ribbon": "Ribbon", &"particles": "Particles",
+	&"deck": "Deck pack", &"studded": "Studded jacket", &"vest": "Plain vest",
+}
+const KIT_BLURB := {
+	&"ghost": "Dark bodysuit with glowing circuit lines, a long data-coat and a visor.",
+	&"punk": "Hard-edged body drawn in glowing outlines, a spiked crest and a studded jacket.",
 }
 
 var look: PersonaLook
@@ -97,7 +100,7 @@ func _ready() -> void:
 	col.add_child(_row([
 		_button("Undo", "Undo", undo),
 		_button("Redo", "Redo", redo),
-		_button("Fly test", "FlyTest", func(): preview.fly_test()),
+		_button("Move test", "MoveTest", func(): preview.move_test()),
 	]))
 	_preset_name = LineEdit.new()
 	_preset_name.placeholder_text = "Preset name"
@@ -118,13 +121,6 @@ func _ready() -> void:
 
 func current_tab() -> StringName:
 	return TABS[tabs.current_tab][0]
-
-
-func part_ids(slot: StringName) -> Array[StringName]:
-	var out: Array[StringName] = []
-	for p in PartCatalog.parts_for(slot):
-		out.append(p.id)
-	return out
 
 
 # --- editing -----------------------------------------------------------------
@@ -182,21 +178,22 @@ func randomize_look(tab: StringName) -> void:
 
 func _copy_tab(src: PersonaLook, dst: PersonaLook, tab: StringName) -> void:
 	match tab:
-		&"parts": dst.parts = src.parts.duplicate()
-		&"shape":
+		&"style":
+			dst.kit = src.kit
+			dst.options = src.options.duplicate()
 			dst.height = src.height
-			dst.scale = src.scale.duplicate()
-		&"surface": dst.surfaces = src.surfaces.duplicate()
+		&"gear":
+			if src.kit == dst.kit:
+				dst.options = src.options.duplicate()
+			else:
+				dst.options = PersonaLook.default_options(dst.kit)
+			dst.show_gear = src.show_gear
 		&"colour":
 			dst.primary = src.primary
 			dst.accent = src.accent
 			dst.glow = src.glow
 			dst.glow_strength = src.glow_strength
 			dst.pulse = src.pulse
-		&"extras":
-			var keep: bool = dst.show_gear
-			dst.extras = src.extras.duplicate()
-			dst.show_gear = keep
 		&"trail": dst.trail = src.trail
 		&"sigil": dst.sigil = src.sigil.duplicate(true)
 		&"motion": dst.motion = src.motion
@@ -204,16 +201,17 @@ func _copy_tab(src: PersonaLook, dst: PersonaLook, tab: StringName) -> void:
 
 func _randomize_into(l: PersonaLook, tab: StringName) -> void:
 	var all := tab == &"all"
-	if all or tab == &"parts":
-		for slot in PersonaLook.SLOTS:
-			l.parts[slot] = _pick(part_ids(slot))
-	if all or tab == &"shape":
-		l.height = lerpf(0.9, 1.1, _rand01())
-		for slot in PersonaLook.SLOTS:
-			l.scale[slot] = Vector3(lerpf(0.8, 1.25, _rand01()), lerpf(0.8, 1.25, _rand01()), lerpf(0.8, 1.25, _rand01()))
-	if all or tab == &"surface":
-		for slot in PersonaLook.SLOTS:
-			l.surfaces[slot] = _pick(PersonaLook.SURFACES)
+	if all or tab == &"style":
+		l.kit = _pick(PersonaLook.KITS)
+		l.options = PersonaLook.default_options(l.kit)
+		l.height = lerpf(PersonaLook.HEIGHT_MIN, PersonaLook.HEIGHT_MAX, _rand01())
+	if all or tab == &"gear" or tab == &"style":
+		for name in PersonaLook.KIT_OPTIONS[l.kit]:
+			var spec: Dictionary = PersonaLook.KIT_OPTIONS[l.kit][name]
+			match spec.type:
+				"enum": l.options[name] = _pick(spec.values)
+				"bool": l.options[name] = _rand01() < 0.6
+				"float": l.options[name] = lerpf(spec.min, spec.max, _rand01())
 	if all or tab == &"colour":
 		var hue := _rand01()
 		l.primary = Color.from_hsv(hue, lerpf(0.5, 1.0, _rand01()), 1.0)
@@ -221,12 +219,6 @@ func _randomize_into(l: PersonaLook, tab: StringName) -> void:
 		l.glow = Color.from_hsv(fposmod(hue + lerpf(-0.1, 0.1, _rand01()), 1.0), 0.5, 1.0)
 		l.glow_strength = lerpf(1.0, 3.5, _rand01())
 		l.pulse = _pick(PersonaLook.PULSES)
-	if all or tab == &"extras":
-		l.extras[&"wings"] = _pick(PersonaLook.WINGS)
-		l.extras[&"halo"] = _pick(PersonaLook.HALOS)
-		l.extras[&"orbiters"] = _rand_int(PersonaLook.ORBITERS_MAX + 1)
-		l.extras[&"orbiter_shape"] = _pick(PersonaLook.ORBITER_SHAPES)
-		l.extras[&"aura"] = _rand01() < 0.3
 	if all or tab == &"trail":
 		l.trail = _pick(PersonaLook.TRAILS)
 	if all or tab == &"sigil":
@@ -238,7 +230,6 @@ func _randomize_into(l: PersonaLook, tab: StringName) -> void:
 		l.motion = _pick(PersonaLook.MOTIONS)
 
 
-## A number from 0 to n-1, from four dice (all randomness goes through Dice).
 func _rand_int(n: int) -> int:
 	var v := 0
 	for i in 4:
@@ -256,46 +247,64 @@ func _pick(options: Array):
 
 # --- tabs --------------------------------------------------------------------
 
-func _tab_parts(box: VBoxContainer) -> void:
-	box.add_child(ThemeUtil.label("Pick each part of your body.", 13, ThemeUtil.DIM))
-	for slot in PersonaLook.SLOTS:
-		var ids := part_ids(slot)
-		var labels: Array[String] = []
-		for id in ids:
-			var p := PartCatalog.get_part(id)
-			labels.append(p.label + ("  (locked)" if p.unlock != &"" and not _all_unlocked() else ""))
-		var opt := _option("Part" + String(slot).capitalize(), labels,
-			func(i): _edit(func(l: PersonaLook): l.parts[slot] = ids[i]))
-		_controls["part/" + slot] = opt
-		box.add_child(_labelled(String(slot).capitalize(), opt))
-
-
-func _tab_shape(box: VBoxContainer) -> void:
+func _tab_style(box: VBoxContainer) -> void:
+	box.add_child(ThemeUtil.label("Pick your style. Your choices on the other tabs carry over.", 13, ThemeUtil.DIM))
+	for k in PersonaLook.KITS:
+		var b := Button.new()
+		b.name = "Kit" + String(k).capitalize()
+		b.toggle_mode = true
+		b.text = PersonaLook.KIT_NAMES[k]
+		b.custom_minimum_size = Vector2(0, 52)
+		b.add_theme_font_size_override("font_size", 20)
+		b.pressed.connect(func(): _edit(func(l: PersonaLook):
+			if l.kit != k:
+				l.kit = k
+				l.options = PersonaLook.default_options(k)))
+		_controls["kit/" + k] = b
+		box.add_child(b)
+		var blurb := ThemeUtil.label(KIT_BLURB[k], 13, ThemeUtil.DIM)
+		blurb.autowrap_mode = TextServer.AUTOWRAP_WORD
+		box.add_child(blurb)
 	var h := _slider("Height", PersonaLook.HEIGHT_MIN, PersonaLook.HEIGHT_MAX, 0.01,
 		func(v): _edit(func(l: PersonaLook): l.height = v))
 	_controls["height"] = h
 	box.add_child(_labelled("Height", h))
-	for slot in PersonaLook.SLOTS:
-		box.add_child(ThemeUtil.label(String(slot).capitalize(), 15, ThemeUtil.CYAN, true))
-		for axis in [["Length", 1], ["Width", 0], ["Thickness", 2]]:
-			var s := _slider("%s%s" % [String(slot).capitalize(), axis[0]], PersonaLook.SCALE_MIN, PersonaLook.SCALE_MAX, 0.01,
-				func(v): _edit(func(l: PersonaLook):
-					var vec: Vector3 = l.scale[slot]
-					vec[axis[1]] = v
-					l.scale[slot] = vec))
-			_controls["scale/%s/%d" % [slot, axis[1]]] = s
-			box.add_child(_labelled(axis[0], s))
 
 
-func _tab_surface(box: VBoxContainer) -> void:
-	box.add_child(ThemeUtil.label("What each part is made of.", 13, ThemeUtil.DIM))
-	if OS.has_feature("web"):
-		box.add_child(ThemeUtil.label("The web version shows wireframe and smoke more simply.", 12, ThemeUtil.DIM))
-	for slot in PersonaLook.SLOTS:
-		var opt := _option("Surface" + String(slot).capitalize(), _nice_all(PersonaLook.SURFACES),
-			func(i): _edit(func(l: PersonaLook): l.surfaces[slot] = PersonaLook.SURFACES[i]))
-		_controls["surface/" + slot] = opt
-		box.add_child(_labelled(String(slot).capitalize(), opt))
+func _tab_gear(box: VBoxContainer) -> void:
+	for k in PersonaLook.KITS:
+		var kbox := VBoxContainer.new()
+		kbox.name = "Gear" + String(k).capitalize()
+		kbox.add_theme_constant_override("separation", 8)
+		_controls["gearbox/" + k] = kbox
+		box.add_child(kbox)
+		kbox.add_child(ThemeUtil.label(PersonaLook.KIT_NAMES[k], 15, ThemeUtil.CYAN, true))
+		for name in PersonaLook.KIT_OPTIONS[k]:
+			var spec: Dictionary = PersonaLook.KIT_OPTIONS[k][name]
+			var node_name := "Opt%s%s" % [String(k).capitalize(), String(name).capitalize().replace(" ", "")]
+			var key := "opt/%s/%s" % [k, name]
+			match spec.type:
+				"enum":
+					var values: Array = spec.values
+					var labels: Array[String] = []
+					for v in values:
+						labels.append(NICE.get(v, String(v).capitalize()))
+					var o := _option(node_name, labels, func(i): _edit(func(l: PersonaLook): l.options[name] = values[i]))
+					_controls[key] = o
+					kbox.add_child(_labelled(spec.label, o))
+				"bool":
+					var c := _check(node_name, spec.label, func(on): _edit(func(l: PersonaLook): l.options[name] = on))
+					_controls[key] = c
+					kbox.add_child(c)
+				"float":
+					var sl := _slider(node_name, spec.min, spec.max, 0.05, func(v): _edit(func(l: PersonaLook): l.options[name] = v))
+					_controls[key] = sl
+					kbox.add_child(_labelled(spec.label, sl))
+	box.add_child(ThemeUtil.label("Your deck", 15, ThemeUtil.CYAN, true))
+	var gear := _check("ShowGear", "Show gear on persona", func(on): _edit(func(l: PersonaLook): l.show_gear = on))
+	_controls["show_gear"] = gear
+	box.add_child(gear)
+	box.add_child(ThemeUtil.label("Armour plating, a disguise shimmer and a flicker on a risky connection.", 12, ThemeUtil.DIM))
 
 
 func _tab_colour(box: VBoxContainer) -> void:
@@ -318,32 +327,6 @@ func _tab_colour(box: VBoxContainer) -> void:
 		func(i): _edit(func(l: PersonaLook): l.pulse = PersonaLook.PULSES[i]))
 	_controls["pulse"] = pulse
 	box.add_child(_labelled("Pulse", pulse))
-
-
-func _tab_extras(box: VBoxContainer) -> void:
-	var specs := [["Wings", &"wings", PersonaLook.WINGS], ["Halo", &"halo", PersonaLook.HALOS],
-		["Orbiter shape", &"orbiter_shape", PersonaLook.ORBITER_SHAPES]]
-	for spec in specs:
-		var options: Array[StringName] = spec[2]
-		var opt := _option(String(spec[0]).replace(" ", ""), _nice_all(options),
-			func(i): _edit(func(l: PersonaLook): l.extras[spec[1]] = options[i]))
-		_controls["extras/" + spec[1]] = opt
-		box.add_child(_labelled(spec[0], opt))
-	var orbs := SpinBox.new()
-	orbs.name = "Orbiters"
-	orbs.min_value = 0
-	orbs.max_value = PersonaLook.ORBITERS_MAX
-	orbs.value_changed.connect(func(v): _edit(func(l: PersonaLook): l.extras[&"orbiters"] = int(v)))
-	_controls["extras/orbiters"] = orbs
-	box.add_child(_labelled("Orbiters", orbs))
-	var aura := _check("Aura", "Aura", func(on): _edit(func(l: PersonaLook): l.extras[&"aura"] = on))
-	_controls["extras/aura"] = aura
-	box.add_child(aura)
-	box.add_child(ThemeUtil.label("Gear", 15, ThemeUtil.CYAN, true))
-	var gear := _check("ShowGear", "Show gear on persona", func(on): _edit(func(l: PersonaLook): l.show_gear = on))
-	_controls["show_gear"] = gear
-	box.add_child(gear)
-	box.add_child(ThemeUtil.label("Armour plates, a disguise shimmer and a flicker on a risky connection.", 12, ThemeUtil.DIM))
 
 
 func _tab_trail(box: VBoxContainer) -> void:
@@ -393,22 +376,21 @@ func _refresh() -> void:
 		return
 	preview.show_look(look, deck)
 	_syncing = true
-	for slot in PersonaLook.SLOTS:
-		_select("part/" + slot, part_ids(slot).find(look.parts[slot]))
-		_select("surface/" + slot, PersonaLook.SURFACES.find(look.surfaces[slot]))
-		var s: Vector3 = look.scale[slot]
-		for axis in 3:
-			_set_range("scale/%s/%d" % [slot, axis], s[axis])
+	for k in PersonaLook.KITS:
+		(_controls["kit/" + k] as BaseButton).set_pressed_no_signal(look.kit == k)
+		(_controls["gearbox/" + k] as Control).visible = look.kit == k
+	for name in look.options:
+		var key := "opt/%s/%s" % [look.kit, name]
+		var spec: Dictionary = PersonaLook.KIT_OPTIONS[look.kit][name]
+		match spec.type:
+			"enum": _select(key, (spec.values as Array).find(look.options[name]))
+			"bool": (_controls[key] as BaseButton).set_pressed_no_signal(look.options[name])
+			"float": _set_range(key, look.options[name])
 	_set_range("height", look.height)
 	_set_range("glow_strength", look.glow_strength)
 	for k in ["primary", "accent", "glow"]:
 		(_controls["colour/" + k] as ColorPickerButton).color = look.get(k)
 	_select("pulse", PersonaLook.PULSES.find(look.pulse))
-	_select("extras/wings", PersonaLook.WINGS.find(look.extras[&"wings"]))
-	_select("extras/halo", PersonaLook.HALOS.find(look.extras[&"halo"]))
-	_select("extras/orbiter_shape", PersonaLook.ORBITER_SHAPES.find(look.extras[&"orbiter_shape"]))
-	_set_range("extras/orbiters", look.extras[&"orbiters"])
-	(_controls["extras/aura"] as BaseButton).set_pressed_no_signal(look.extras[&"aura"])
 	(_controls["show_gear"] as BaseButton).set_pressed_no_signal(look.show_gear)
 	_select("trail", PersonaLook.TRAILS.find(look.trail))
 	_select("motion", PersonaLook.MOTIONS.find(look.motion))
@@ -465,7 +447,6 @@ func _load_preset() -> void:
 func _copy_all(src: PersonaLook, dst: PersonaLook) -> void:
 	for t in TABS:
 		_copy_tab(src, dst, t[0])
-	dst.show_gear = src.show_gear
 
 
 func _done() -> void:

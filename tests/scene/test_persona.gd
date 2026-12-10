@@ -1,92 +1,49 @@
 extends GutTest
+## The persona: Runner movement wearing a PersonaLook.
 
 var persona: Persona
 
 func before_each():
 	persona = preload("res://scenes/persona/persona.tscn").instantiate()
+	persona.use_player_input = false
 	add_child_autofree(persona)
 
-func after_each():
-	Input.action_release("move_forward")
-
-func _fly(seconds: float):
-	var frames := int(seconds * 60.0)
-	for i in frames:
-		persona._physics_process(1.0 / 60.0)
-
-func test_flies_forward():
-	var start := persona.global_position
-	Input.action_press("move_forward")
-	_fly(1.0)
-	assert_gt(start.distance_to(persona.global_position), 5.0)
-	assert_lt(persona.global_position.z, start.z)
-
-func test_speed_capped():
-	Input.action_press("move_forward")
-	_fly(3.0)
-	assert_almost_eq(persona.velocity.length(), Persona.MAX_SPEED, 0.01)
-
-func test_no_input_when_disabled():
-	persona.input_enabled = false
-	var start := persona.global_position
-	Input.action_press("move_forward")
-	_fly(1.0)
-	assert_eq(persona.global_position, start)
-
-func test_drifts_to_stop():
-	Input.action_press("move_forward")
-	_fly(1.0)
-	Input.action_release("move_forward")
-	_fly(2.0)
-	assert_lt(persona.velocity.length(), 0.5)
-
-func test_has_camera():
+func test_is_a_runner_with_a_camera():
+	assert_true(persona is Runner)
 	assert_not_null(persona.camera)
 
-func test_apply_look_replaces_body():
-	var old := persona.visual
-	var l := PersonaLook.default_look()
-	l.parts[&"head"] = &"head_helm"
-	persona.apply_look(l)
-	assert_ne(persona.visual, old)
-	assert_not_null(persona.visual.get_node_or_null("Head"))
-	assert_eq(persona.look.parts[&"head"], &"head_helm")
+func test_starts_with_the_default_look():
+	assert_not_null(persona.rig)
+	assert_eq(persona.look.kit, &"ghost")
+	assert_not_null(RigBuilder.animation_player(persona.rig))
 
-func test_gear_follows_deck():
+func test_apply_look_replaces_the_rig():
+	var old := persona.rig
+	var l := PersonaLook.default_look()
+	l.kit = &"punk"
+	persona.apply_look(l)
+	assert_ne(persona.rig, old)
+	assert_not_null(persona.rig.find_child("Crest", true, false))
+
+func test_gear_follows_the_deck():
 	var d: DeckDef = (load("res://data/deck_premade.tres") as DeckDef).duplicate(true)
 	d.armor = 2
 	persona.apply_look(PersonaLook.default_look(), d)
-	assert_eq(persona.visual.get_node("Gear/Plates").get_child_count(), 2)
+	assert_eq(persona.rig.find_child("Plating", true, false).get_child_count(), 2)
 
-func test_motion_styles_do_not_change_speed():
-	var distances := []
-	persona.position = Vector3(0, -500, 0)   # keep the shared persona out of the way
-	var x := 0.0
-	for style in PersonaLook.MOTIONS:
-		var p: Persona = preload("res://scenes/persona/persona.tscn").instantiate()
-		x += 100.0   # far apart, so the test personas never collide
-		p.position = Vector3(x, 0, 0)
-		add_child_autofree(p)
-		var l := PersonaLook.default_look()
-		l.motion = style
-		p.apply_look(l)
-		var start := p.global_position
-		Input.action_press("move_forward")
-		for i in 60:
-			p._physics_process(1.0 / 60.0)
-			p._process(1.0 / 60.0)
-		Input.action_release("move_forward")
-		distances.append(start.distance_to(p.global_position))
-	assert_almost_eq(distances[1], distances[0], 0.001)
-	assert_almost_eq(distances[2], distances[0], 0.001)
+func test_motion_style_changes_blending_not_speed():
+	var l := PersonaLook.default_look()
+	l.motion = &"twitchy"
+	persona.apply_look(l)
+	assert_lt(persona.animator.blend_scale, 1.0)
+	assert_eq(Runner.RUN_SPEED, 9.0)
 
 func test_trail_only_when_chosen():
 	var l := PersonaLook.default_look()
 	l.trail = &"none"
 	persona.apply_look(l)
-	assert_null(persona.get_node_or_null("Trail"))
+	assert_null(persona.trail)
 	l.trail = &"ribbon"
 	persona.apply_look(l)
-	var t := persona.get_node_or_null("Trail")
-	assert_not_null(t)
-	assert_eq(t.kind, &"ribbon")
+	assert_not_null(persona.trail)
+	assert_eq(persona.trail.kind, &"ribbon")

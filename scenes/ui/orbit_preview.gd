@@ -8,8 +8,8 @@ var camera: Camera3D
 var body: Node3D
 var yaw := 0.6
 var pitch := -0.15
-var distance := 4.2
-var _flying := 0.0
+var distance := 3.4
+
 
 
 func _init() -> void:
@@ -60,28 +60,40 @@ func show_look(look: PersonaLook, deck: DeckDef) -> void:
 	if body:
 		body.queue_free()
 		stage.remove_child(body)
-	body = PersonaBuilder.build(look, deck, OS.has_feature("web"))
+	body = RigBuilder.build(look, deck, OS.has_feature("web"))
 	body.rotation.y = rot
+	body.position.y = -1.3
 	stage.add_child(body)
+	_seq = []
+	_play("Idle")
 
 
-## A short show-off spin and swoop.
-func fly_test() -> void:
-	_flying = 2.0
+## A short show of the moves: jog, jump, roll, cast, back to idle.
+func move_test() -> void:
+	_seq = [["Jog_Fwd", 1.2], ["Jump_Start", 0.5], ["Jump", 0.4], ["Roll", 1.0], ["Spell_Simple_Shoot", 1.3], ["Idle", 0.0]]
+	_seq_t = 0.0
+	_play(_seq[0][0])
+
+
+var _seq: Array = []
+var _seq_t := 0.0
+
+
+func _play(clip: String) -> void:
+	var ap := RigBuilder.animation_player(body) if body else null
+	if ap and ap.has_animation(clip):
+		ap.play(clip, 0.2)
 
 
 func _process(delta: float) -> void:
-	if body == null:
+	if body == null or _seq.is_empty():
 		return
-	if _flying > 0.0:
-		_flying = maxf(_flying - delta, 0.0)
-		var p := 1.0 - _flying / 2.0
-		body.rotation.y += delta * 6.0
-		body.position = Vector3(sin(p * TAU) * 0.6, sin(p * PI) * 0.5, 0)
-		body.rotation.z = sin(p * TAU) * 0.4
-	else:
-		body.position = body.position.lerp(Vector3.ZERO, clampf(delta * 4.0, 0, 1))
-		body.rotation.z = lerpf(body.rotation.z, 0.0, clampf(delta * 4.0, 0, 1))
+	_seq_t += delta
+	if _seq_t >= _seq[0][1] and _seq[0][1] > 0.0:
+		_seq.pop_front()
+		_seq_t = 0.0
+		if not _seq.is_empty():
+			_play(_seq[0][0])
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -100,6 +112,6 @@ func _gui_input(event: InputEvent) -> void:
 
 func _place_camera() -> void:
 	var dir := Vector3(sin(yaw) * cos(pitch), -sin(pitch), cos(yaw) * cos(pitch))
-	var target := Vector3(0, 0.1, 0)
+	var target := Vector3(0, -0.4, 0)
 	var pos := dir * distance + target
 	camera.transform = Transform3D(Basis.looking_at(target - pos), pos)

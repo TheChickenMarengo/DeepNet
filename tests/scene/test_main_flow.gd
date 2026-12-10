@@ -32,7 +32,7 @@ func test_first_jack_in_goes_through_the_creator():
 
 func test_saved_look_skips_creator_and_is_worn():
 	var l := PersonaLook.default_look()
-	l.parts[&"head"] = &"head_helm"
+	l.kit = &"punk"
 	LookStore.save_current(l)
 	main.free()
 	_new_main()
@@ -40,11 +40,11 @@ func test_saved_look_skips_creator_and_is_worn():
 	assert_eq(main.state, &"briefing")
 	_press("Go")
 	var g: Grid = main.world
-	assert_eq(g.persona.look.parts[&"head"], &"head_helm")
+	assert_eq(g.persona.look.kit, &"punk")
 	assert_not_null(g.persona.pivot.get_node_or_null("GridSigil"))
 	main.start_run()
 	var hs: HostScene = main.world
-	assert_eq(hs.persona.look.parts[&"head"], &"head_helm")
+	assert_eq(hs.persona.look.kit, &"punk")
 	assert_null(hs.persona.pivot.get_node_or_null("GridSigil"))
 
 func test_persona_button_edits_and_returns_to_title():
@@ -58,7 +58,7 @@ func test_hot_deck_shows_on_the_run_persona():
 	main.deck.hot = true
 	main.start_run()
 	var hs: HostScene = main.world
-	assert_not_null(hs.persona.visual.get_node_or_null("Gear/HotFlicker"))
+	assert_not_null(hs.persona.rig.find_child("HotFlicker", true, false))
 
 func test_hot_toggle_sets_deck():
 	_press("JackIn")
