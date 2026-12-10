@@ -1,0 +1,252 @@
+class_name Encounter
+extends RefCounted
+## Turn-based fight with initiative passes (rules sheet §8). Real time is frozen while one runs.
+
+signal turn_started(turn: int)
+signal pass_started(pass_index: int)
+signal actor_turn(actor: Variant)   # &"decker" or an ICInstance
+signal log(text: String)
+signal ended(outcome: StringName)   # &"cleared", &"jacked_out", &"persona_crashed", &"flatlined"
+
+var dice: Dice
+var decker: DeckerDef
+var deck: DeckDef
+var host: HostDef
+var tally: SecurityTally
+var persona: ConditionTrack
+var body: ConditionTrack
+var ic: Array[ICInstance] = []
+var turn: int = 0
+var pass_index: int = 0
+var last_decker_roll: RollResult
+var outcome: StringName = &""
+var decker_score: int = 0
+var ic_scores: Array[int] = []
+
+var _pool: int = 0
+var _sequence: Array = []
+var _waiting_for_decker := false
+
+
+func _init(p_dice: Dice, p_decker: DeckerDef, p_deck: DeckDef, p_host: HostDef, p_tally: SecurityTally,
+		p_persona: ConditionTrack, p_body: ConditionTrack, p_ic: Array[ICInstance]) -> void:
+	dice = p_dice
+	decker = p_decker
+	deck = p_deck
+	host = p_host
+	tally = p_tally
+	persona = p_persona
+	body = p_body
+	ic = p_ic
+	for i in ic:
+		if i.is_active():
+			i.state = &"engaged"
+
+
+static func decker_initiative(d: Dice, p_decker: DeckerDef, p_deck: DeckDef) -> int:
+	var n := 1 + p_deck.response_boost + (1 if p_deck.hot else 0)
+	var total := p_decker.reaction
+	for i in n:
+		total += d.d6()
+	return total
+
+
+static func ic_initiative(d: Dice, rating: int, grade: int) -> int:
+	var total := rating * 2
+	for i in 1 + int(floor(grade / 2.0)):
+		total += d.d6()
+	return total
+
+
+## Who acts, in order, over one turn. &"decker" or the IC's index. Decker wins ties.
+static func action_sequence(p_decker_score: int, p_ic_scores: Array) -> Array:
+	var seq := []
+	var offset := 0
+	while true:
+		var acted := false
+		var actors := []
+		if p_decker_score - offset > 0:
+			actors.append([p_decker_score - offset, 1, &"decker"])
+		for i in p_ic_scores.size():
+			if p_ic_scores[i] - offset > 0:
+				actors.append([p_ic_scores[i] - offset, 0, i])
+		if actors.is_empty():
+			break
+		actors.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and a[1] > b[1]))
+		for a in actors:
+			seq.append(a[2])
+		offset += 10
+	return seq
+
+
+func pool_remaining() -> int:
+	return _pool
+
+
+func is_over() -> bool:
+	return outcome != &""
+
+
+func wound_penalty() -> int:
+	return persona.wound_penalty() + body.wound_penalty()
+
+
+func engaged_ic() -> Array[ICInstance]:
+	var out: Array[ICInstance] = []
+	for i in ic:
+		if i.is_engaged():
+			out.append(i)
+	return out
+
+
+func start() -> void:
+	_new_turn()
+	_advance()
+
+
+## One decker action per pass: &"attack", &"evade", &"deceive", &"jack_out".
+func player_action(action: StringName, target: ICInstance, pool_spent: int) -> void:
+	if is_over() or not _waiting_for_decker:
+		return
+	_waiting_for_decker = false
+	var spent := Dice.clamp_pool_spend(pool_spent, _pool)
+	_pool -= spent
+	match action:
+		&"attack":
+			_attack(target, spent)
+		&"evade":
+			_evade(target, spent)
+		&"deceive":
+			_deceive(target, spent)
+		&"jack_out":
+			_jack_out()
+		_:
+			push_error("Unknown encounter action %s" % action)
+	if not is_over():
+		_check_cleared()
+	if not is_over():
+		_advance()
+
+
+func _new_turn() -> void:
+	turn += 1
+	_pool = Operations.hacking_pool(decker, deck)
+	decker_score = decker_initiative(dice, decker, deck)
+	ic_scores.clear()
+	for i in ic:
+		ic_scores.append(ic_initiative(dice, i.rating, host.grade))
+	_sequence = action_sequence(decker_score, ic_scores)
+	pass_index = 0
+	log.emit("Turn %d: initiative decker %d, IC %s" % [turn, decker_score, str(ic_scores)])
+	turn_started.emit(turn)
+
+
+func _advance() -> void:
+	var guard := 0
+	while not is_over():
+		guard += 1
+		if guard > 1000:
+			push_error("Encounter loop guard hit")
+			return
+		if _sequence.is_empty():
+			_new_turn()
+			if _sequence.is_empty():
+				continue
+		var actor = _sequence.pop_front()
+		if actor is StringName and actor == &"decker":
+			_waiting_for_decker = true
+			actor_turn.emit(&"decker")
+			return
+		var who: ICInstance = ic[actor]
+		if who.is_engaged():
+			actor_turn.emit(who)
+			_ic_act(who)
+
+
+func _check_cleared() -> void:
+	if engaged_ic().is_empty():
+		_end(&"cleared")
+
+
+func _end(p_outcome: StringName) -> void:
+	if is_over():
+		return
+	outcome = p_outcome
+	ended.emit(p_outcome)
+
+
+func _decker_roll(pool: int, base_tn: int) -> RollResult:
+	last_decker_roll = dice.roll(pool, base_tn + wound_penalty())
+	return last_decker_roll
+
+
+func _attack(target: ICInstance, spent: int) -> void:
+	if target == null or not target.is_engaged():
+		return
+	var tn := target.rating + wound_penalty()
+	var r := Damage.resolve_attack(dice, decker.computer + spent, tn, deck.program_rating(&"spike"),
+		Damage.Level.MODERATE, 0, target.rating)
+	last_decker_roll = r.attack_roll
+	log.emit("Attack %s: %s → %s" % [target.def.display_name, r.attack_roll.describe(), Damage.NAMES[r.final_level]])
+	target.track.apply(r.boxes)
+	if target.track.is_full():
+		target.state = &"destroyed"
+		log.emit("%s destroyed" % target.def.display_name)
+
+
+func _evade(target: ICInstance, spent: int) -> void:
+	if target == null or not target.is_engaged():
+		return
+	var mine := _decker_roll(deck.evasion + spent, target.rating)
+	var theirs := dice.roll(target.rating, deck.evasion)
+	log.emit("Evade %s: %s vs %s" % [target.def.display_name, mine.describe(), theirs.describe()])
+	if mine.successes - theirs.successes >= 1:
+		target.state = &"lost_track"
+
+
+func _deceive(target: ICInstance, spent: int) -> void:
+	if target == null or not target.is_engaged():
+		return
+	var r := _decker_roll(decker.computer + spent, target.rating)
+	log.emit("Deceive %s: %s" % [target.def.display_name, r.describe()])
+	if r.critical_failure:
+		tally.add(3)
+	elif r.successes >= 1:
+		target.state = &"deceived"
+		tally.add(1)
+
+
+func _jack_out() -> void:
+	for i in engaged_ic():
+		if i.def.family == &"lethal":
+			log.emit("%s strikes as you jack out" % i.def.display_name)
+			_ic_attack(i)
+			if is_over():
+				return
+	_end(&"jacked_out")
+
+
+func _ic_act(who: ICInstance) -> void:
+	match who.def.family:
+		&"nuisance":
+			var r := dice.roll(who.rating, deck.detection())
+			log.emit("%s scans: %s" % [who.def.display_name, r.describe()])
+			tally.add(r.successes)
+		_:
+			_ic_attack(who)
+
+
+func _ic_attack(who: ICInstance) -> void:
+	var lethal := who.def.family == &"lethal"
+	var base := Damage.Level.MODERATE
+	if lethal:
+		base = Damage.Level.MODERATE if deck.hot else Damage.Level.LIGHT
+	var resist := decker.willpower if lethal else deck.armor
+	var r := Damage.resolve_attack(dice, who.rating, deck.evasion, who.rating, base, deck.evasion, resist)
+	log.emit("%s attacks: %s → %s" % [who.def.display_name, r.attack_roll.describe(), Damage.NAMES[r.final_level]])
+	var track := body if lethal else persona
+	track.apply(r.boxes)
+	if body.is_full():
+		_end(&"flatlined")
+	elif persona.is_full():
+		_end(&"persona_crashed")
