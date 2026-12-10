@@ -36,13 +36,21 @@ flashing, show dice rolls.
 
 ## Playing a build
 
-Builds go in `builds/` (not committed). Download the one for your system:
+`tools/export.sh` writes the builds to `builds/` (not committed). Download the
+one for your system:
 
-- **Windows:** `builds/windows/DeepNet.exe`
-- **macOS:** `builds/macos/DeepNet.zip` (unsigned: right-click → Open the first time)
-- **Linux:** `builds/linux/DeepNet.x86_64`
+- **Windows:** `DeepNet.exe`. Windows SmartScreen may warn because the game
+  isn't signed: click "More info", then "Run anyway".
+- **macOS:** `DeepNet.zip`, unzip it. It's not notarized: the first time,
+  right-click (or Control-click) DeepNet.app and choose Open, then Open again.
+  If macOS still refuses, go to System Settings → Privacy & Security and click
+  "Open Anyway".
+- **Linux:** `DeepNet.x86_64`. Make it executable (`chmod +x`) and run it.
 - **Web preview:** upload the contents of `builds/web/` to any static host
-  (itch.io HTML5 game works). The web version has reduced effects.
+  (an itch.io "HTML" project works: zip the folder's contents and upload with
+  "This file will be played in the browser"). Threads are off, so no special
+  server headers are needed. The web version uses the simpler renderer and
+  has reduced effects.
 
 ## Development
 
