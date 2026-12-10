@@ -36,6 +36,7 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		try_interact()
+		get_viewport().set_input_as_handled()   # don't let Main open the ops menu with the same press
 
 
 ## Returns true if a host was chosen.

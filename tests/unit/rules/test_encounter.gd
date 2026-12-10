@@ -143,3 +143,13 @@ func test_wound_penalty_raises_tns():
 	e.start()
 	e.player_action(&"attack", w, 0)
 	assert_eq(e.last_decker_roll.tn, 7)
+
+func test_invalid_target_keeps_turn_and_pool():
+	# Initiative: you 4 + [6, 6] = 16, Shredder 10 + [1, 1] = 12, so you act first.
+	var enc := _enc([_ic("shredder")] as Array[ICInstance], [6, 6, 1, 1] as Array[int])
+	enc.start()
+	assert_true(enc._waiting_for_decker)
+	var before := enc.pool_remaining()
+	enc.player_action(&"attack", null, 2)
+	assert_eq(enc.pool_remaining(), before)
+	assert_true(enc._waiting_for_decker)

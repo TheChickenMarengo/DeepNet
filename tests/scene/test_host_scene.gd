@@ -47,3 +47,15 @@ func test_ic_spawn_creates_avatar_in_entry_room():
 func test_data_store_in_file_room():
 	var store := hs.get_node("DataStore") as Node3D
 	assert_eq(store.position, hs.room_center(&"vault"))
+
+func test_hunting_ic_closes_in_within_your_room():
+	_log_on()
+	rs.tally.add(5)   # Watcher spawns hunting in the entry room, where you are
+	var who: ICInstance = rs.ic[0]
+	var av: ICAvatar = hs.avatars[who]
+	hs.persona.global_position = hs.room_center(&"entry") + Vector3(10, 0, 10)
+	var start := av.global_position.distance_to(hs.persona.global_position)
+	for i in 120:
+		hs._physics_process(1.0 / 60.0)
+		av._process(1.0 / 60.0)
+	assert_lt(av.global_position.distance_to(hs.persona.global_position), minf(start, rs.detection_radius()))

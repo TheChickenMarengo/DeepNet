@@ -8,6 +8,8 @@ var run: RunState
 var persona: Persona
 var rooms := {}            # StringName -> Node3D (room root)
 var room_areas := {}       # StringName -> Area3D
+const HUNT_STANDOFF := 2.5
+
 var avatars := {}          # ICInstance -> ICAvatar
 var _last_good_position := Vector3.ZERO
 
@@ -85,6 +87,10 @@ func _physics_process(_delta: float) -> void:
 	var radius := run.detection_radius()
 	for who in avatars:
 		var av: ICAvatar = avatars[who]
+		if who.state == &"hunting" and who.node == run.current_node:
+			# Inside your room it heads for you, stopping just short.
+			var to_av := av.global_position - persona.global_position
+			av.move_to_point(persona.global_position + to_av.normalized() * HUNT_STANDOFF)
 		run.report_proximity(who, who.is_active() and av.global_position.distance_to(persona.global_position) <= radius)
 
 

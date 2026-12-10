@@ -88,7 +88,7 @@ func available_operations() -> Array[StringName]:
 
 
 func move_to(node_id: StringName) -> bool:
-	if ended or not logged_on or is_operating() or encounter != null:
+	if ended or paused or not logged_on or is_operating() or encounter != null:
 		return false
 	if node_id == current_node:
 		return true
@@ -155,7 +155,7 @@ func tick(delta: float) -> void:
 # --- internals -------------------------------------------------------------
 
 func _can_start(op: StringName) -> bool:
-	if ended or is_operating() or encounter != null or not Operations.DEFS.has(op):
+	if ended or paused or is_operating() or encounter != null or not Operations.DEFS.has(op):
 		return false
 	var in_file_node := current_node == job.file_node
 	match op:
@@ -266,7 +266,7 @@ func _start_encounter(trigger: ICInstance) -> void:
 		if who != trigger and who.state == &"hunting" and _in_radius.get(who, false):
 			fighters.append(who)
 	encounter = Encounter.new(dice, decker, deck, host, tally, persona, body, fighters)
-	encounter.log.connect(func(t): dice_log.emit(t))
+	encounter.log.connect(dice_log.emit)   # a lambda here would capture self and leak the run
 	encounter.ended.connect(_on_encounter_ended)
 	encounter_started.emit(encounter)
 	encounter.start()

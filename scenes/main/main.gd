@@ -148,6 +148,9 @@ func start_run() -> void:
 	ui.add_child(encounter_panel)
 	encounter_panel.setup(run, hs.persona)
 	_build_pause_menu()
+	# Main runs while paused (for Esc); the world and run UI must not.
+	for n in [hs, flood, hud, dice_log, ops_menu, encounter_panel]:
+		n.process_mode = Node.PROCESS_MODE_PAUSABLE
 	run.run_ended.connect(func(o, f): show_result(o, f))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	hud.show_message("Press E and log on.")

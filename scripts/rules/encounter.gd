@@ -108,6 +108,9 @@ func start() -> void:
 func player_action(action: StringName, target: ICInstance, pool_spent: int) -> void:
 	if is_over() or not _waiting_for_decker:
 		return
+	if action != &"jack_out" and not engaged_ic().has(target):
+		log.emit("Pick a target that's still in the fight.")
+		return   # still your turn; no pool spent
 	_waiting_for_decker = false
 	var spent := Dice.clamp_pool_spend(pool_spent, _pool)
 	_pool -= spent

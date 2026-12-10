@@ -185,3 +185,18 @@ func test_shutdown_countdown_dumpshocks():
 	rs.tick(0.2)
 	assert_eq(rs.body.filled, 3)
 	assert_signal_emitted_with_parameters(rs, "run_ended", [&"dumpshocked", false])
+
+func test_no_moves_or_operations_while_paused():
+	_log_on()
+	rs.paused = true
+	dice.force_next(_rep(1, 4))
+	assert_false(rs.move_to(&"nave"))
+	assert_eq(rs.current_node, &"entry")
+	assert_false(rs.start_operation(&"analyze", 0))
+
+func test_encounter_does_not_leak_run_state():
+	_start_encounter_during_slow_locate()
+	assert_not_null(rs.encounter)
+	var ref: WeakRef = weakref(rs)
+	rs = null
+	assert_null(ref.get_ref(), "RunState freed while an encounter is open")

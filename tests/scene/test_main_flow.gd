@@ -42,3 +42,12 @@ func test_focus_loss_pauses_run():
 	assert_true(main.run.paused)
 	main.set_paused(false)
 	assert_false(main.run.paused)
+
+func test_pause_freezes_world_and_run_ui():
+	main.start_run()
+	main.set_paused(true)
+	assert_false(main.world.can_process())
+	assert_false(main.encounter_panel.can_process())
+	assert_true(main.pause_menu.can_process())
+	main.set_paused(false)
+	assert_true(main.world.can_process())

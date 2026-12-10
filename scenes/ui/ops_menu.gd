@@ -34,6 +34,7 @@ func _ready() -> void:
 
 func setup(p_run: RunState) -> void:
 	run = p_run
+	run.encounter_started.connect(func(_e): if visible: close())
 
 
 func open() -> void:
@@ -66,5 +67,6 @@ func choose(op: StringName) -> void:
 
 func close() -> void:
 	visible = false
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if run == null or run.encounter == null:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	closed.emit()
