@@ -45,7 +45,12 @@ func _setup() -> void:
 		func(): return _go(Vector3(0, 0, -210)),
 		func(): main.world.set_near("Kessler-Mori Financial"); main.world.try_interact(); return true,
 		_wait(1.0),
-		func(): main.run.dice = Dice.new(seed_value); return true,
+		func():
+			main.run.dice = Dice.new(seed_value)
+			if debug:
+				main.run.dice_log.connect(func(l): print("  [%.1f] %s" % [t, l]))
+				main.run.tally_changed.connect(func(v): print("  [%.1f] tally %d" % [t, v]))
+			return true,
 		_wait(1.0),
 		func(): main.ops_menu.open(); return true,
 		_wait(1.2),
