@@ -28,3 +28,22 @@ func test_other_icons_have_no_contract():
 
 func test_interact_far_from_icons_does_nothing():
 	assert_false(grid.try_interact())
+
+func test_you_stand_on_the_street():
+	await wait_physics_frames(3)
+	for i in 30:
+		grid.persona.step(1.0 / 60.0)
+	assert_true(grid.persona.is_on_floor())
+	assert_almost_eq(grid.persona.global_position.y, 0.0, 0.2)
+
+func test_highways_can_be_ridden():
+	assert_gte(grid.highways.size(), 3)
+	for h in grid.highways:
+		assert_true(h.is_in_group(Runner.RAIL_GROUP))
+
+func test_the_avenue_to_kessler_mori_is_open():
+	var space := grid.get_world_3d().direct_space_state
+	await wait_physics_frames(2)
+	var q := PhysicsRayQueryParameters3D.create(Vector3(0, 1.0, 15), Vector3(0, 1.0, -205))
+	q.exclude = [grid.persona.get_rid()]
+	assert_true(space.intersect_ray(q).is_empty(), "nothing blocks the street")
