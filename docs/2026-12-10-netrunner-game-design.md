@@ -118,9 +118,12 @@ https://claude.ai/artifact/5zA9LqrAtsrbHb4oQomTms).
   grid floor, geometric nodes joined by glowing data lines. Clean and
   readable. The player picks a destination system here.
   - **Owner decided (2026-12-10): the grid is an interactive city you can
-    explore as well as do jobs in**, not just a lobby between jobs. Things
-    to find, people to meet and places to visit live in it (milestone 3
-    plan).
+    explore as well as do jobs in**, not just a lobby between jobs. It is a
+    vast information matrix that lives and breathes, with a map of nodes you
+    travel between, things to interact with (information nodes left by
+    runners, chat rooms with runners) and your own heists if you want.
+    Safe for now; other runners are scenery for now. See the milestone 3
+    plan.
 - **Inside a host**: each host is its own themed place reflecting what it
   is and who owns it. Corporate bank = glass cathedral; gang server =
   graffiti junkyard; research lab = sterile hospital maze. **Owner decided
