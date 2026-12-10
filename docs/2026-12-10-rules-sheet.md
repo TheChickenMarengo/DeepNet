@@ -229,3 +229,60 @@ shutdown countdowns and traces all stop.
 encrypted, 3 size units, in the vault node. To succeed: locate, decrypt,
 download, then log off or jack out with the file. Leaving without it is a
 failed job. Getting forced out loses it.
+
+## 10. Career (v1.3 DRAFT, waiting for the owner's approval)
+
+Nothing here is coded until the owner says OK. Numbers will be checked with
+a career simulation (`tools/balance_sim.gd`) once the career code exists.
+
+**Character creation**
+- Attributes (Reaction, Intelligence, Willpower) start at 1. Spend **10
+  points**, each attribute at most 6.
+- Skills start at 0. Spend **10 points**, each skill at most 6 at creation:
+  - **Computer:** base dice for every DeepNet test.
+  - **Electronics:** each point takes 10% off repairs and deck upgrades.
+  - **Data Brokerage:** each point adds 5% to what the fence pays, and opens
+    better leads at 3+.
+- The milestone 1 decker (Computer 5, Reaction 4, Intelligence 5,
+  Willpower 4) is the "recommended" build.
+- Choose a starting deck, all Core 6 with the same five hacking programs and
+  one movement program:
+  - **Balanced:** Armor 3, Evasion 4, Mask 4, Sensors 3. This is today's
+    pre-made deck.
+  - **Ghost:** Armor 2, Evasion 3, Mask 6, Sensors 4. Hard to notice,
+    fragile in a fight.
+  - **Bruiser:** Armor 5, Evasion 5, Mask 2, Sensors 3. Easy to notice,
+    tough in a fight.
+- You start with **500 Credits** and reputation 0.
+
+**Jobs**
+- Pay = **600 × host grade** Credits. A clean run (tally never reached the
+  first threshold) pays **+25%**.
+- Karma = **host grade + 1**, +1 for a clean run.
+- Reputation: **+ host grade** for a success, −2 for a failed job, −3 for
+  being dumpshocked.
+- A job needs reputation of at least **(grade − 1) × 5**: grade 1 needs 0,
+  grade 2 needs 5, grade 3 needs 10.
+
+**Heists (your own)**
+- Stolen data is worth **500 × host grade × size** (small 1, medium 2,
+  large 3). The fence pays **60%** of that, plus Data Brokerage.
+- Paydata found in side rooms: **150 × host grade** per unit.
+- Karma = host grade. Reputation as for jobs.
+
+**Costs**
+- Raise a skill to rating N: **N × 2 karma**. Raise an attribute to N:
+  **N × 3 karma**.
+- A program at rating R costs **R² × 100 Credits**. For example, rating 3
+  is 900, rating 4 is 1,600 and rating 6 is 3,600. Upgrading costs the
+  difference.
+- Deck upgrades: raise Core to C for **C² × 150 Credits** (Core 7 is
+  7,350). Raise one deck stat to N for **N × 500 Credits**.
+- Heal body damage for **100 Credits a box**. Repair persona damage for
+  **50 Credits a box**. Both take effect at once.
+- No rent.
+
+**What that feels like:** a grade 1 job pays 600–750 Credits and 2–3
+karma. After two or three jobs you can buy a rating 4 movement program or
+raise Spike. A grade 3 job like the Halvorsen ledger (1,800–2,250 Credits)
+opens after about four grade 1–2 jobs.
