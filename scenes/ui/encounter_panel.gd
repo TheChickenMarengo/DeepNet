@@ -212,4 +212,4 @@ func _refresh() -> void:
 	if _targets.size() > 0:
 		target_box.select(0)
 	pool_spin.max_value = encounter.pool_remaining()
-	pool_spin.value = mini(int(pool_spin.value), encounter.pool_remaining())
+	pool_spin.value = encounter.pool_remaining()   # default to everything you have left this turn

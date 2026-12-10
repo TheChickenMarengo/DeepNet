@@ -60,3 +60,11 @@ func test_dice_tray_shows_the_last_roll():
 	panel.act_pressed(&"attack")
 	if rs.encounter != null:
 		assert_gt(panel.tray.get_child_count(), 0)
+
+func test_pool_dice_default_to_everything_left():
+	_start_encounter()
+	if rs.encounter == null:
+		pass_test("encounter already over")
+		return
+	assert_gt(rs.encounter.pool_remaining(), 0)
+	assert_eq(int(panel.pool_spin.value), rs.encounter.pool_remaining())

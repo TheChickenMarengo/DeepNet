@@ -41,7 +41,7 @@ func open() -> void:
 	if run == null:
 		return
 	pool_spin.max_value = run.hacking_pool()
-	pool_spin.value = mini(int(pool_spin.value), run.hacking_pool())
+	pool_spin.value = run.hacking_pool()   # it refreshes after every operation: default to all of it
 	for c in list.get_children():
 		c.queue_free()
 	for op in operation_ids():
