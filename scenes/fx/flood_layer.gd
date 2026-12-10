@@ -12,7 +12,7 @@ var _last_damage := 0
 func _ready() -> void:
 	layer = 5
 	rect = ColorRect.new()
-	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_mat = ShaderMaterial.new()
 	_mat.shader = preload("res://shaders/flood_post.gdshader")

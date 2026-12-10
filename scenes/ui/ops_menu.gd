@@ -12,9 +12,8 @@ var title: Label
 
 func _ready() -> void:
 	theme = ThemeUtil.theme()
-	set_anchors_preset(Control.PRESET_CENTER)
+	ThemeUtil.place(self, Control.PRESET_CENTER, Vector2(-170, -160))
 	custom_minimum_size = Vector2(340, 0)
-	position = Vector2(-170, -160)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	add_child(box)

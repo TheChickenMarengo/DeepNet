@@ -10,8 +10,7 @@ var _lines: PackedStringArray = []
 
 func _ready() -> void:
 	theme = ThemeUtil.theme()
-	set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	position = Vector2(16, -140)
+	ThemeUtil.place(self, Control.PRESET_CENTER_LEFT, Vector2(16, -140))
 	custom_minimum_size = Vector2(420, 280)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text = RichTextLabel.new()

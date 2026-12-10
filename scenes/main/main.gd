@@ -56,13 +56,13 @@ func _clear() -> void:
 func _menu_screen(title: String, subtitle: String) -> VBoxContainer:
 	screen = Control.new()
 	screen.theme = ThemeUtil.theme()
-	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
+	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var bg := ColorRect.new()
 	bg.color = Color(0.015, 0.02, 0.045)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.add_child(bg)
 	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	screen.add_child(center)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
@@ -185,8 +185,7 @@ func result_title() -> String:
 func _build_pause_menu() -> void:
 	pause_menu = PanelContainer.new()
 	pause_menu.theme = ThemeUtil.theme()
-	pause_menu.set_anchors_preset(Control.PRESET_CENTER)
-	pause_menu.position = Vector2(-170, -180)
+	ThemeUtil.place(pause_menu, Control.PRESET_CENTER, Vector2(-170, -180))
 	pause_menu.process_mode = Node.PROCESS_MODE_ALWAYS
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)

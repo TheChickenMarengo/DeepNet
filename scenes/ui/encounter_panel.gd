@@ -16,9 +16,8 @@ var _targets: Array[ICInstance] = []
 
 func _ready() -> void:
 	theme = ThemeUtil.theme()
-	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	ThemeUtil.place(self, Control.PRESET_CENTER_BOTTOM, Vector2(-320, -250))
 	custom_minimum_size = Vector2(640, 0)
-	position = Vector2(-320, -250)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	add_child(box)

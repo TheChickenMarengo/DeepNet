@@ -87,3 +87,16 @@ static func set_boxes(row: HBoxContainer, filled: int) -> void:
 	for i in row.get_child_count():
 		var r: ColorRect = row.get_child(i)
 		r.color = r.get_meta("fill") if i < filled else EMPTY_BOX
+
+
+## Anchor `c` to `preset` and put its top-left corner at `corner` from the
+## anchor point; it grows right and down to its minimum size. (Setting
+## `position` after anchoring adds the parent size and can push it off-screen.)
+static func place(c: Control, preset: Control.LayoutPreset, corner: Vector2) -> void:
+	c.set_anchors_preset(preset)
+	c.grow_horizontal = Control.GROW_DIRECTION_END
+	c.grow_vertical = Control.GROW_DIRECTION_END
+	c.offset_left = corner.x
+	c.offset_top = corner.y
+	c.offset_right = corner.x
+	c.offset_bottom = corner.y

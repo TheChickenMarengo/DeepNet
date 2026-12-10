@@ -14,6 +14,7 @@ var body_row: HBoxContainer
 var programs_label: Label
 var progress: ProgressBar
 var progress_label: Label
+var _centre: Control
 var message_label: Label
 var shutdown_label: Label
 var objective_label: Label
@@ -23,7 +24,7 @@ var _message_time := 0.0
 
 func _ready() -> void:
 	theme = ThemeUtil.theme()
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Top left: host block.
 	var tl := VBoxContainer.new()
@@ -40,8 +41,7 @@ func _ready() -> void:
 	tl.add_child(objective_label)
 	# Top right: tally and tracks.
 	var tr_panel := PanelContainer.new()
-	tr_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	tr_panel.position = Vector2(-284, 20)
+	ThemeUtil.place(tr_panel, Control.PRESET_TOP_RIGHT, Vector2(-284, 20))
 	tr_panel.custom_minimum_size = Vector2(260, 0)
 	add_child(tr_panel)
 	var tr := VBoxContainer.new()
@@ -70,18 +70,17 @@ func _ready() -> void:
 	tr.add_child(shutdown_label)
 	# Bottom left: programs and hint.
 	var bl := VBoxContainer.new()
-	bl.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	bl.position = Vector2(24, -96)
+	ThemeUtil.place(bl, Control.PRESET_BOTTOM_LEFT, Vector2(24, -96))
 	add_child(bl)
 	programs_label = ThemeUtil.label("", 14, ThemeUtil.INK)
 	bl.add_child(programs_label)
 	bl.add_child(ThemeUtil.label("E: operations   Q: analyze   Esc: menu   J: jack out", 13, ThemeUtil.DIM))
 	# Centre bottom: operation progress.
 	var cb := VBoxContainer.new()
-	cb.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	cb.position = Vector2(-160, -140)
+	ThemeUtil.place(cb, Control.PRESET_CENTER_BOTTOM, Vector2(-160, -140))
 	cb.custom_minimum_size = Vector2(320, 0)
 	add_child(cb)
+	_centre = cb
 	progress_label = ThemeUtil.label("", 14, ThemeUtil.GOLD)
 	progress_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cb.add_child(progress_label)
@@ -135,6 +134,7 @@ func _process(delta: float) -> void:
 		_message_time -= delta
 		if _message_time <= 0.0:
 			message_label.text = ""
+	_centre.visible = run.encounter == null   # the encounter panel sits here
 	refresh()
 
 
