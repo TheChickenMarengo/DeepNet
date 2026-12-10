@@ -1,6 +1,6 @@
 class_name Main
 extends Node
-## Game flow: Title → Briefing → Grid → Host run → Result → Title.
+## Game flow: Title → (Persona creator, the first time) → Briefing → Grid → Host run → Result → Title.
 
 const JOB_PATH := "res://data/job_halvorsen_ledger.tres"
 const DECKER_PATH := "res://data/decker_premade.tres"
@@ -10,6 +10,9 @@ var state: StringName = &"title"
 var job: JobDef
 var decker: DeckerDef
 var deck: DeckDef
+## The persona look you wear; saved by the creator.
+var look: PersonaLook
+var creator: PersonaCreator
 var run: RunState
 var world: Node            # current 3D scene
 var ui: CanvasLayer
@@ -28,6 +31,7 @@ func _ready() -> void:
 	job = load(JOB_PATH)
 	decker = load(DECKER_PATH)
 	deck = (load(DECK_PATH) as DeckDef).duplicate(true)
+	look = LookStore.load_current() if LookStore.has_current() else PersonaLook.default_look()
 	ui = CanvasLayer.new()
 	ui.layer = 10
 	add_child(ui)
@@ -43,6 +47,9 @@ func _clear() -> void:
 	if world:
 		world.queue_free()
 		world = null
+	if is_instance_valid(creator):
+		creator.queue_free()
+		creator = null
 	for n in [hud, ops_menu, dice_log, encounter_panel, pause_menu, grid_message]:
 		if is_instance_valid(n):
 			n.queue_free()
@@ -81,12 +88,35 @@ func show_title() -> void:
 	_clear()
 	state = &"title"
 	var box := _menu_screen("DeepNet", "A decker, a deck, and a network that dreams back.")
-	var go := ThemeUtil.button("Jack in", show_briefing)
+	var go := ThemeUtil.button("Jack in", _jack_in)
 	go.name = "JackIn"
 	box.add_child(go)
+	var edit := ThemeUtil.button("Persona", func(): show_creator(show_title))
+	edit.name = "Persona"
+	box.add_child(edit)
 	box.add_child(SettingsPanel.new())
 	box.add_child(ThemeUtil.button("Quit", func(): get_tree().quit()))
 	go.grab_focus()
+
+
+func _jack_in() -> void:
+	if LookStore.has_current():
+		show_briefing()
+	else:
+		show_creator(show_briefing)
+
+
+## The persona creator; `then` runs after Done.
+func show_creator(then: Callable) -> void:
+	_clear()
+	state = &"creator"
+	creator = PersonaCreator.new()
+	creator.setup(look, deck, Dice.new())
+	creator.finished.connect(func(l: PersonaLook):
+		look = l
+		then.call())
+	ui.add_child(creator)
+	screen = creator
 
 
 func show_briefing() -> void:
@@ -115,6 +145,13 @@ func show_grid() -> void:
 	g.host_chosen.connect(func(_h): start_run())
 	world = g
 	add_child(g)
+	g.persona.apply_look(look, deck)
+	# Your mark floats above you on the grid.
+	var mark := PersonaBuilder.build_sigil(look, 3.0)
+	mark.name = "GridSigil"
+	mark.position = Vector3(0, 2.2, 0)
+	mark.rotation_degrees.y = 180.0   # face the camera behind you
+	g.persona.add_child(mark)
 	grid_message = ThemeUtil.label("Fly to the gold cube and press E to enter Kessler-Mori Financial.", 16, ThemeUtil.INK)
 	grid_message.position = Vector2(24, 20)
 	grid_message.theme = ThemeUtil.theme()
@@ -131,6 +168,7 @@ func start_run() -> void:
 	world = hs
 	add_child(hs)
 	hs.setup(run)
+	hs.persona.apply_look(look, deck)
 	flood = FloodLayer.new()
 	add_child(flood)
 	flood.setup(run)

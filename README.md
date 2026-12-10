@@ -16,6 +16,18 @@ One job, one host. Jack in from the grid, log on to Kessler-Mori Financial's
 glass cathedral, find and decrypt the Halvorsen ledger in the crypt, download
 it, and get out before the security tally brings the place down on you.
 
+## Your persona
+
+The first time you jack in, you make your persona: pick head, torso, arms,
+legs and back; stretch each part; choose what each part is made of (neon,
+glass, wireframe, smoke or liquid chrome); pick colours, glow and pulse; add
+wings, a halo, orbiters or an aura; choose a flight trail, your three-layer
+sigil and how you move. Drag the preview to turn it, scroll to zoom, and press
+Fly test to see it move. Randomize, Undo and up to ten saved looks are there
+too. "Show gear on persona" (Extras tab) shows or hides armour plates, the
+disguise shimmer and the hot-connection flicker. Change your look any time
+from the title screen's Persona button. The look is cosmetic only.
+
 ## Controls
 
 | Key | Action |

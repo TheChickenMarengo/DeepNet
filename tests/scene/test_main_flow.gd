@@ -3,26 +3,66 @@ extends GutTest
 var main: Main
 
 func before_each():
+	LookStore.dir = "user://test_looks"
+	LookStore.clear_all()
+	_new_main()
+
+func _new_main():
 	main = preload("res://scenes/main/main.tscn").instantiate()
 	add_child_autofree(main)
 
 func after_each():
 	get_tree().paused = false
+	LookStore.clear_all()
+	LookStore.dir = LookStore.DEFAULT_DIR
 
 func _press(name: String):
 	var b := main.screen.find_child(name, true, false) as BaseButton
 	assert_not_null(b, "button %s" % name)
 	b.pressed.emit()
 
-func test_title_to_grid():
+func test_first_jack_in_goes_through_the_creator():
 	assert_eq(main.state, &"title")
 	_press("JackIn")
+	assert_eq(main.state, &"creator")
+	_press("Done")
 	assert_eq(main.state, &"briefing")
 	_press("Go")
 	assert_eq(main.state, &"grid")
 
+func test_saved_look_skips_creator_and_is_worn():
+	var l := PersonaLook.default_look()
+	l.parts[&"head"] = &"head_helm"
+	LookStore.save_current(l)
+	main.free()
+	_new_main()
+	_press("JackIn")
+	assert_eq(main.state, &"briefing")
+	_press("Go")
+	var g: Grid = main.world
+	assert_eq(g.persona.look.parts[&"head"], &"head_helm")
+	assert_not_null(g.persona.get_node_or_null("GridSigil"))
+	main.start_run()
+	var hs: HostScene = main.world
+	assert_eq(hs.persona.look.parts[&"head"], &"head_helm")
+	assert_null(hs.persona.get_node_or_null("GridSigil"))
+
+func test_persona_button_edits_and_returns_to_title():
+	_press("Persona")
+	assert_eq(main.state, &"creator")
+	_press("Done")
+	assert_eq(main.state, &"title")
+	assert_true(LookStore.has_current())
+
+func test_hot_deck_shows_on_the_run_persona():
+	main.deck.hot = true
+	main.start_run()
+	var hs: HostScene = main.world
+	assert_not_null(hs.persona.visual.get_node_or_null("Gear/HotFlicker"))
+
 func test_hot_toggle_sets_deck():
 	_press("JackIn")
+	_press("Done")   # first time: the creator comes first
 	var hot := main.screen.find_child("Hot", true, false) as CheckButton
 	hot.button_pressed = true
 	assert_true(main.deck.hot)
