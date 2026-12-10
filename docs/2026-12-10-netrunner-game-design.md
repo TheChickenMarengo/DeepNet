@@ -5,7 +5,7 @@ Status: draft for approval (reviewer questions resolved)
 
 ## 1. Intent and why
 
-A single-player PC game where you build a hacker's virtual persona and fly it,
+A single-player PC game where you build a hacker's virtual persona and run it,
 in real time, through a psychedelic 3D computer network to pull off jobs. The
 rules underneath play like the Matrix rules of the 3rd-edition tabletop RPG
 the owner loves: dice pools against target numbers, a hidden security tally
@@ -128,10 +128,16 @@ https://claude.ai/artifact/5zA9LqrAtsrbHb4oQomTms).
   world melts into the flood palette when an encounter freezes into
   initiative passes. Must include an accessibility slider to tone down
   effects and a flash-reduction option.
-- **Camera**: third-person behind the persona (as in the mockups). Free
-  flight with smooth movement inside hosts; hosts have a node graph
-  under the hood (rooms/areas connected by passages), so movement is free
-  but the rules act on which node you're in.
+- **Camera**: third-person behind the persona (as in the mockups). Hosts
+  have a node graph under the hood (rooms/areas connected by passages), so
+  movement is free but the rules act on which node you're in.
+- **Movement (owner decided 2026-12-10, replaces free flight)**: fluid,
+  anime-style traversal on foot: run, sprint, slide, jump, double jump,
+  wall run, air dash, vault, and riding data highways. Grid and hosts are
+  built as places to move through (rooftops, gaps, walls, rails, vertical
+  spaces), not open air. **Movement programs** you load on your deck change
+  how you move (e.g. blink, overclock, gravity hack); see the milestone 2b
+  plan.
 - **Movement has stakes** (owner decided): passing through each node is a
   test against the host, so your route raises the tally. Some IC patrol in
   real time and can be avoided by routing around them. Operations such as
