@@ -17,7 +17,7 @@ extends Resource
 
 
 func security_dice() -> int:
-	return grade * 2 + 2
+	return grade + 3
 
 
 func ic_rating() -> int:

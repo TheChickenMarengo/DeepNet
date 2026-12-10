@@ -21,7 +21,7 @@ func test_premade_deck():
 func test_premade_programs():
 	assert_eq(deck.program_rating(&"probe"), 4)
 	assert_eq(deck.program_rating(&"spoof"), 4)
-	assert_eq(deck.program_rating(&"breach"), 3)
+	assert_eq(deck.program_rating(&"breach"), 4)
 	assert_eq(deck.program_rating(&"siphon"), 4)
 	assert_eq(deck.program_rating(&"spike"), 4)
 	assert_eq(deck.program_rating(&"nothing"), 0)
@@ -55,7 +55,7 @@ func test_attribute_sum_limit():
 func test_host_numbers():
 	assert_eq(host.display_name, "Kessler-Mori Financial")
 	assert_eq(host.grade, 3)
-	assert_eq(host.security_dice(), 8)
+	assert_eq(host.security_dice(), 6)
 	assert_eq(host.ic_rating(), 5)
 	assert_eq([host.subsystem(&"gate"), host.subsystem(&"control"), host.subsystem(&"index"), host.subsystem(&"vault"), host.subsystem(&"relay")], [6, 6, 5, 7, 5])
 
@@ -65,7 +65,7 @@ func test_tally_sheet():
 	for e in host.tally_sheet:
 		ats.append(e.at)
 		kinds.append(e.kind)
-	assert_eq(ats, [5, 10, 15, 20, 25, 30])
+	assert_eq(ats, [6, 12, 18, 24, 30, 36])
 	assert_eq(kinds, [&"launch_ic", &"launch_ic", &"passive_alert", &"launch_ic", &"active_alert", &"shutdown"])
 	assert_eq(host.tally_sheet[0].ic.id, &"watcher")
 	assert_eq(host.tally_sheet[1].ic.id, &"shredder")
@@ -85,7 +85,7 @@ func test_ic_defs():
 	var s: ICDef = load("res://data/ic_shredder.tres")
 	var n: ICDef = load("res://data/ic_neuroburn.tres")
 	assert_eq([w.family, s.family, n.family], [&"nuisance", &"harmful", &"lethal"])
-	assert_eq(w.condition_boxes, 6)
+	assert_eq(w.condition_boxes, 4)
 
 func test_job():
 	assert_eq(job.host, host)

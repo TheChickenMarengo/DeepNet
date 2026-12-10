@@ -8,15 +8,15 @@ func before_each():
 	tally = SecurityTally.new(host.tally_sheet)
 
 func test_single_threshold():
-	var fired := tally.add(5)
+	var fired := tally.add(6)
 	assert_eq(fired.size(), 1)
 	assert_eq(fired[0].kind, &"launch_ic")
 	assert_eq(fired[0].ic.id, &"watcher")
-	assert_eq(tally.value, 5)
+	assert_eq(tally.value, 6)
 
 func test_multiple_thresholds_in_order():
 	tally.add(4)
-	var fired := tally.add(12)
+	var fired := tally.add(14)
 	assert_eq(fired.size(), 3)
 	assert_eq(fired[0].ic.id, &"watcher")
 	assert_eq(fired[1].ic.id, &"shredder")
@@ -26,22 +26,22 @@ func test_multiple_thresholds_in_order():
 
 func test_signal_emitted_per_event():
 	watch_signals(tally)
-	tally.add(16)
+	tally.add(18)
 	assert_signal_emit_count(tally, "event_fired", 3)
 
 func test_no_double_fire():
-	tally.add(5)
+	tally.add(6)
 	assert_eq(tally.add(0).size(), 0)
 	assert_eq(tally.add(1).size(), 0)
 
 func test_active_alert_modifier_four():
-	tally.add(25)
+	tally.add(30)
 	assert_eq(tally.alert, &"active")
 	assert_eq(tally.alert_modifier(), 4)
 
 func test_shutdown_flag():
 	assert_false(tally.shutdown_triggered)
-	tally.add(30)
+	tally.add(36)
 	assert_true(tally.shutdown_triggered)
 
 func test_negative_ignored():

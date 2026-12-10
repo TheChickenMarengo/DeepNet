@@ -8,32 +8,32 @@
 
 [sub_resource type="Resource" id="Resource_xlhtv"]
 script = ExtResource("2_5pnqu")
-at = 5
+at = 6
 ic = ExtResource("3_3lfhb")
 
 [sub_resource type="Resource" id="Resource_2eijw"]
 script = ExtResource("2_5pnqu")
-at = 10
+at = 12
 ic = ExtResource("4_60hrt")
 
 [sub_resource type="Resource" id="Resource_npsle"]
 script = ExtResource("2_5pnqu")
-at = 15
+at = 18
 kind = &"passive_alert"
 
 [sub_resource type="Resource" id="Resource_e4107"]
 script = ExtResource("2_5pnqu")
-at = 20
+at = 24
 ic = ExtResource("5_05th8")
 
 [sub_resource type="Resource" id="Resource_q3wku"]
 script = ExtResource("2_5pnqu")
-at = 25
+at = 30
 kind = &"active_alert"
 
 [sub_resource type="Resource" id="Resource_d406p"]
 script = ExtResource("2_5pnqu")
-at = 30
+at = 36
 kind = &"shutdown"
 
 [resource]

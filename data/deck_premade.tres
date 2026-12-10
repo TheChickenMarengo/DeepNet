@@ -16,7 +16,7 @@ rating = 4
 [sub_resource type="Resource" id="Resource_iqr6e"]
 script = ExtResource("1_fcnyd")
 id = &"breach"
-rating = 3
+rating = 4
 
 [sub_resource type="Resource" id="Resource_p444e"]
 script = ExtResource("1_fcnyd")

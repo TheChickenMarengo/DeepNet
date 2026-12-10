@@ -19,12 +19,12 @@ func _rep(v: int, n: int) -> Array[int]:
 		a.append(v)
 	return a
 
-# Five decker dice that each come up 7 (6 then 1), then the host's 8 dice all 1s.
+# Five decker dice that each come up 7 (6 then 1), then the host's 6 dice all 1s.
 func _force_success_op():
 	var vals: Array[int] = []
 	for i in 5:
 		vals.append_array([6, 1] as Array[int])
-	vals.append_array(_rep(1, 8))
+	vals.append_array(_rep(1, 6))
 	dice.force_next(vals)
 
 func _op(op: StringName):
@@ -33,7 +33,7 @@ func _op(op: StringName):
 	rs.tick(3.0)
 
 func _move(node: StringName):
-	dice.force_next(_rep(1, 4))
+	dice.force_next(_rep(1, 3))
 	assert_true(rs.move_to(node), "move to %s" % node)
 
 func _log_on():
@@ -52,7 +52,7 @@ func test_cannot_move_to_unlinked_node():
 
 func test_first_visit_rolls_tally_revisit_free():
 	_log_on()
-	dice.force_next([5, 5, 1, 1] as Array[int])
+	dice.force_next([5, 5, 1] as Array[int])
 	rs.move_to(&"nave")
 	assert_eq(rs.tally.value, 2)
 	rs.move_to(&"entry")
@@ -63,7 +63,7 @@ func test_operation_effect_lands_after_duration():
 	_log_on()
 	_move(&"nave")
 	_move(&"index")
-	dice.force_next([5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1, 1, 1] as Array[int])   # 5 successes → 1.6 s
+	dice.force_next([5, 5, 5, 5, 5, 1, 1, 1, 1, 1, 1] as Array[int])   # 5 successes → 1.6 s
 	rs.start_operation(&"locate", 0)
 	rs.tick(1.0)
 	assert_false(rs.file_located)
@@ -100,9 +100,9 @@ func _start_encounter_during_slow_locate():
 	_log_on()
 	_move(&"nave")
 	_move(&"index")
-	dice.force_next([5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] as Array[int])  # 1 success → 8 s
+	dice.force_next([5, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] as Array[int])  # 1 success → 8 s
 	rs.start_operation(&"locate", 0)
-	rs.tally.add(5)
+	rs.tally.add(6)
 	var w: ICInstance = rs.ic[0]
 	rs.report_proximity(w, true)
 	dice.force_next([5, 1, 1, 1, 1] as Array[int])
@@ -124,7 +124,7 @@ func test_tick_ignored_during_encounter():
 func test_tally_launch_spawns_hunting_ic_at_entry():
 	_log_on()
 	watch_signals(rs)
-	rs.tally.add(5)
+	rs.tally.add(6)
 	assert_eq(rs.ic.size(), 1)
 	assert_eq(rs.ic[0].node, &"entry")
 	assert_eq(rs.ic[0].state, &"hunting")
@@ -135,7 +135,7 @@ func test_hunting_ic_moves_one_node_per_four_seconds():
 	_log_on()
 	_move(&"nave")
 	_move(&"index")
-	rs.tally.add(5)
+	rs.tally.add(6)
 	var w: ICInstance = rs.ic[0]
 	rs.tick(3.9)
 	assert_eq(w.node, &"entry")
@@ -178,7 +178,7 @@ func test_shutdown_countdown_dumpshocks():
 	_log_on()
 	watch_signals(rs)
 	dice.force_next([1] as Array[int])        # countdown 1 × 10 s
-	rs.tally.add(30)
+	rs.tally.add(36)
 	rs.tick(9.9)
 	assert_signal_not_emitted(rs, "run_ended")
 	dice.force_next(_rep(1, 4))              # dumpshock resist: no successes
@@ -239,7 +239,7 @@ func test_loud_move_doubles_detection_radius_briefly():
 
 func test_loud_move_makes_ic_roll_at_once():
 	_log_on()
-	rs.tally.add(5)
+	rs.tally.add(6)
 	var w: ICInstance = rs.ic[0]
 	rs.report_proximity(w, true)
 	rs.tick(0.5)                              # not yet 2 s: no roll
@@ -251,7 +251,7 @@ func test_loud_move_makes_ic_roll_at_once():
 
 func test_loud_move_catches_ic_in_the_doubled_radius():
 	_log_on()
-	rs.tally.add(5)
+	rs.tally.add(6)
 	var w: ICInstance = rs.ic[0]
 	rs.report_proximity(w, false)            # outside the normal radius
 	rs.make_noise()

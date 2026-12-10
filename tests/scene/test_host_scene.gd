@@ -15,7 +15,7 @@ func _log_on():
 	var vals: Array[int] = []
 	for i in 5:
 		vals.append_array([6, 1] as Array[int])
-	for i in 8:
+	for i in 6:
 		vals.append(1)
 	dice.force_next(vals)
 	rs.start_operation(&"log_on", 0)
@@ -27,7 +27,7 @@ func test_one_room_per_node():
 
 func test_entering_room_moves_run():
 	_log_on()
-	dice.force_next([1, 1, 1, 1] as Array[int])
+	dice.force_next([1, 1, 1] as Array[int])
 	hs.on_persona_entered_node(&"nave")
 	assert_eq(rs.current_node, &"nave")
 
@@ -39,7 +39,7 @@ func test_refused_move_emits_and_pushes_back():
 
 func test_ic_spawn_creates_avatar_in_entry_room():
 	_log_on()
-	rs.tally.add(5)
+	rs.tally.add(6)
 	assert_eq(hs.avatars.size(), 1)
 	var av: ICAvatar = hs.avatars.values()[0]
 	assert_lt(av.position.distance_to(hs.room_center(&"entry")), 6.0)
@@ -50,7 +50,7 @@ func test_data_store_in_file_room():
 
 func test_hunting_ic_closes_in_within_your_room():
 	_log_on()
-	rs.tally.add(5)   # Watcher spawns hunting in the entry room, where you are
+	rs.tally.add(6)   # Watcher spawns hunting in the entry room, where you are
 	var who: ICInstance = rs.ic[0]
 	var av: ICAvatar = hs.avatars[who]
 	hs.persona.global_position = hs.room_center(&"entry") + Vector3(7, 0.1, 7)
@@ -87,7 +87,7 @@ func test_falling_off_puts_you_back():
 
 func test_ic_avatars_animate_and_show_their_reach():
 	_log_on()
-	rs.tally.add(5)
+	rs.tally.add(6)
 	var av: ICAvatar = hs.avatars.values()[0]
 	assert_true(av.anim.has_animation("idle"))
 	assert_true(av.anim.has_animation("hunt"))
@@ -109,7 +109,7 @@ func test_movement_programs_on_the_deck_are_loaded():
 
 func test_freeze_frames_you_and_the_ic():
 	_log_on()
-	rs.tally.add(5)
+	rs.tally.add(6)
 	var who: ICInstance = rs.ic[0]
 	hs.begin_freeze([who])
 	assert_true(hs.freeze_camera.current)

@@ -1,4 +1,12 @@
-# DeepNet: rules sheet v1.1 (v1.0 approved 2026-12-10; v1.1 movement programs and loud moves approved 2026-12-10)
+# DeepNet: rules sheet v1.2 (v1.0 approved 2026-12-10; v1.1 movement programs and loud moves approved 2026-12-10; v1.2 easier balance, owner asked 2026-12-10)
+
+**v1.2 balance pass.** The owner asked for the game to be easier. A rules-level
+simulation of 1,000 runs per play style (`tools/balance_sim.gd`) showed
+v1.1 too hard: a careful player won about 64% of runs and one who fights IC
+about 20%, almost always lost to the security tally reaching shutdown. v1.2
+changes four numbers, marked **(v1.2)** below: host security dice, the
+tally sheet spacing, IC toughness and the pre-made Breach rating. With them a
+careful player wins about 93% and a fighter about 65–70%.
 
 Our own rules, written fresh. They keep the structure of the 3rd-edition
 Matrix (dice pools vs target numbers, a hidden security tally, escalating IC,
@@ -54,7 +62,7 @@ for playtesting.
 |---|---|---|
 | Probe | Analyze host | 4 |
 | Spoof | Log on, deceive IC, part of your Detection | 4 |
-| Breach | Decrypt | 3 |
+| Breach | Decrypt | 4 **(v1.2, was 3)** |
 | Siphon | Locate and download files | 4 |
 | Spike | Attack IC | 4 |
 
@@ -90,14 +98,14 @@ Each program then has a cooldown before it can run again.
 ## 4. Hosts
 
 - **Grade** 1–5 sets how hard the host is.
-- **Security dice** = Grade × 2 + 2 (Grade 3 → 8 dice).
+- **Security dice** = Grade + 3 (Grade 3 → 6 dice). **(v1.2, was Grade × 2 + 2)**
 - Five **subsystems**, each with a rating: **Gate** (getting in and out),
   **Control** (analyzing and running the host), **Index** (finding things),
   **Vault** (files), **Relay** (devices it controls; not used in milestone 1).
 - **Detection** (your hide-ability) = floor((Mask + Spoof) ÷ 2), at least 2.
 
 **Milestone 1 host: Kessler-Mori Financial, branch office.** Grade 3,
-8 security dice. Gate 6, Control 6, Index 5, Vault 7, Relay 5.
+6 security dice. Gate 6, Control 6, Index 5, Vault 7, Relay 5.
 
 ## 5. System operations and the security tally
 
@@ -126,16 +134,16 @@ You are exposed during this time: patrols keep moving.
 the host roll **half its security dice (rounded down)** vs your Detection;
 successes go on the tally. Re-entering a node is free.
 
-**Tally sheet** (milestone 1 host; a step every 5 points):
+**Tally sheet** (milestone 1 host; a step every 6 points, **v1.2, was 5**):
 
 | Tally reaches | Event |
 |---|---|
-| 5 | Watcher IC launched |
-| 10 | Shredder IC launched |
-| 15 | **Passive alert**: +2 TN to all your system tests |
-| 20 | Neuroburn IC launched |
-| 25 | **Active alert**: +2 more TN (+4 total); all IC hunt you |
-| 30 | **Shutdown**: 1d6 × 10 seconds, then you're forced out (dumpshock) |
+| 6 | Watcher IC launched |
+| 12 | Shredder IC launched |
+| 18 | **Passive alert**: +2 TN to all your system tests |
+| 24 | Neuroburn IC launched |
+| 30 | **Active alert**: +2 more TN (+4 total); all IC hunt you |
+| 36 | **Shutdown**: 1d6 × 10 seconds, then you're forced out (dumpshock) |
 
 If one roll crosses several thresholds, every event fires, in order.
 
@@ -173,7 +181,7 @@ IC **rating** = host Grade + 2 (milestone 1: rating 5).
 | Shredder | Harmful | Attacks your persona: Moderate damage, power = rating |
 | Neuroburn | Lethal | Attacks your body: Light damage (Moderate if hot), power = rating. While engaged, you can't jack out without taking one free attack |
 
-Each IC has a 6-box condition track. Your Spike attack does Moderate damage at
+Each IC has a 4-box condition track **(v1.2, was 6)**. Your Spike attack does Moderate damage at
 power = Spike rating, resisted with the IC's rating dice.
 
 **Patrols and detection (real time)**: IC drift along paths between nodes.

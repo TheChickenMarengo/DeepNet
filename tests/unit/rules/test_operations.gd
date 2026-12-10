@@ -34,8 +34,8 @@ func test_tn_locate():
 	assert_eq(Operations.target_number(&"locate", deck, host, 0, 0), 3)
 
 func test_tn_with_penalties():
-	# Vault 7 - floor(3/2) + 1 + 2 = 9
-	assert_eq(Operations.target_number(&"decrypt", deck, host, 1, 2), 9)
+	# Vault 7 - floor(4/2) + 1 + 2 = 8
+	assert_eq(Operations.target_number(&"decrypt", deck, host, 1, 2), 8)
 
 func test_tn_floor_two():
 	var strong: DeckDef = deck.duplicate(true)
@@ -88,8 +88,8 @@ func test_log_on_crit_fail_adds_three():
 	assert_eq(r.tally_added, 3)
 
 func test_node_entry_uses_half_security_dice():
-	var r := Operations.node_entry_roll(_dice(_ones(4)), deck, host)
-	assert_eq(r.dice.size(), 4)
+	var r := Operations.node_entry_roll(_dice(_ones(3)), deck, host)
+	assert_eq(r.dice.size(), 3)
 	assert_eq(r.tn, 4)
 
 func test_pool_spent_adds_dice_clamped():

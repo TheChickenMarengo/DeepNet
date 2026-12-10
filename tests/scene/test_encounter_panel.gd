@@ -18,12 +18,12 @@ func _start_encounter():
 	var vals: Array[int] = []
 	for i in 5:
 		vals.append_array([6, 1] as Array[int])
-	for i in 8:
+	for i in 6:
 		vals.append(1)
 	dice.force_next(vals)
 	rs.start_operation(&"log_on", 0)
 	rs.tick(3.0)
-	rs.tally.add(5)
+	rs.tally.add(6)
 	rs.report_proximity(rs.ic[0], true)
 	dice.force_next([5, 5, 5, 5, 5] as Array[int])
 	rs.tick(2.0)
