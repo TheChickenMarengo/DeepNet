@@ -169,3 +169,33 @@ func test_continue_loads_the_latest_save():
 	_press("Continue")
 	assert_eq(main.state, &"grid")
 	assert_eq(main.career.credits, 4321)
+
+func test_city_hud_shows_career_and_points_to_the_job():
+	main.career = Career.create("Vex", CareerRules.recommended_decker(), &"balanced")
+	main.current_job = JobBoard.side_job(load("res://data/host_redline.tres"), Dice.new(2))
+	main.enter_deepnet()
+	assert_not_null(main.city_hud)
+	main.city_hud.refresh()
+	assert_string_contains(main.city_hud.stats.text, "500 Credits")
+	assert_string_contains(main.city_hud.task.text, "Redline Clinic")
+	assert_ne(main.city_hud.target, Vector3.INF)
+
+func test_host_hud_shows_what_the_job_pays():
+	main.career = Career.create("Vex", CareerRules.recommended_decker(), &"balanced")
+	main.current_job = JobBoard.side_job(load("res://data/host_redline.tres"), Dice.new(2))
+	main.start_run()
+	assert_string_contains(main.hud.objective_label.text, "Pays 600 Credits")
+
+func test_a_heist_puts_the_host_on_alert():
+	main.career = Career.create("Vex", CareerRules.recommended_decker(), &"balanced")
+	main.career.add_lead({"id": "lead_x", "gate": "gate_redline", "title": "x", "data": "trial data", "size": 2})
+	main.current_job = JobBoard.heist_job(main.career.leads[0])
+	main.start_run()
+	main.run.has_file = true
+	main.show_result(&"success", true)
+	assert_true(main.career.host_on_alert(&"redline"))
+	assert_eq(main.career.loot().size(), 1)
+	assert_string_contains(String(main.career.news()[0]), "Redline Clinic")
+	main.current_job = JobBoard.side_job(load("res://data/host_redline.tres"), Dice.new(2))
+	main.start_run()
+	assert_eq(main.run.tally.value, Career.ALERT_START_TALLY)

@@ -122,6 +122,13 @@ func _ready() -> void:
 	persona.pivot.rotation.x = -0.15
 	_last_safe = persona.position
 	_discover(map.start)
+	if career:
+		for line in career.news():
+			_news.push_front(line)
+		for nid in _gates:
+			var h := map.host_def(nid)
+			if h and career.host_on_alert(h.id):
+				_gates[nid].alert = 2
 	_update_streaming(true)
 	_event_t = 70.0 + CityKit.rand(_dice) * 60.0
 	for line in NEWS:

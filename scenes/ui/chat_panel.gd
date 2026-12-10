@@ -39,7 +39,7 @@ func _build() -> void:
 		_next_ambient()
 	for key in _reactions():
 		for l in _room.get("reactions", {}).get(key, []):
-			post(l[0], String(l[1]).replace("{name}", career.name))
+			post(l[0], String(l[1]).replace("{name}", career.name).replace("{host}", String(career.flags.get("last_heist", "someone"))))
 	heading("Say something")
 	for q in _room.get("questions", []):
 		var b := ThemeUtil.button(String(q.ask), _ask.bind(q))
@@ -58,6 +58,8 @@ func _reactions() -> Array:
 		out.append("rich")
 	if career.reputation >= 10:
 		out.append("rep_high")
+	if career.flags.has("last_heist"):
+		out.append("heist")
 	return out
 
 

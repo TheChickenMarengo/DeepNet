@@ -37,6 +37,8 @@ var current_job: JobDef
 var last_payout: Payout
 var node_panel: NodePanel
 var director: BattleDirector
+var city_hud: CityHud
+var hud_pay_line := ""
 
 
 func _ready() -> void:
@@ -66,7 +68,7 @@ func _clear() -> void:
 	if is_instance_valid(creator):
 		creator.queue_free()
 		creator = null
-	for n in [hud, ops_menu, dice_log, encounter_panel, pause_menu, grid_message, net_map_screen, node_panel, director]:
+	for n in [hud, ops_menu, dice_log, encounter_panel, pause_menu, grid_message, net_map_screen, node_panel, director, city_hud]:
 		if is_instance_valid(n):
 			n.queue_free()
 	if is_instance_valid(flood):
@@ -269,8 +271,7 @@ func show_grid() -> void:
 	_hook_career_grid(g)
 	var hint := "M opens the DeepNet map. Kessler-Mori's gold ziggurat is straight ahead: press E at its gate. Jump up at a launch pad to ride a highway to another district."
 	if career:
-		hint = "%s · %d Credits · %d karma · reputation %d. M opens the map. %s" % [career.name, career.credits, career.karma, career.reputation,
-			("Your job: %s. Go to its gate and press E." % current_job.title) if current_job else "Find a job kiosk and take a job."]
+		hint = "M opens the map · E uses what you're standing at · %s" % ("follow the compass to your job's gate" if current_job else "find a job kiosk")
 	grid_message = ThemeUtil.label(hint, 16, ThemeUtil.INK)
 	grid_message.position = Vector2(24, 20)
 	grid_message.theme = ThemeUtil.theme()
@@ -286,6 +287,10 @@ func show_grid() -> void:
 func _hook_career_grid(g: Grid) -> void:
 	if career == null:
 		return
+	city_hud = CityHud.new()
+	city_hud.setup(career, g)
+	city_hud.job = current_job
+	ui.add_child(city_hud)
 	g.node_used.connect(open_node_panel)
 	g.career_changed.connect(_refresh_grid_hint)
 	g.courier_tick.connect(func(left, target):
@@ -296,8 +301,8 @@ func _hook_career_grid(g: Grid) -> void:
 func _refresh_grid_hint() -> void:
 	if career == null or not is_instance_valid(grid_message):
 		return
-	grid_message.text = "%s · %d Credits · %d karma · reputation %d. %s" % [career.name, career.credits, career.karma, career.reputation,
-		("Your job: %s. Go to %s's gate and press E." % [current_job.title, current_job.host.display_name]) if current_job else "M opens the map. Find a job kiosk, or plan a heist at your safe house."]
+	grid_message.text = ("Job taken: %s. Follow the compass to %s's gate and press E." % [current_job.title, current_job.host.display_name]) \
+		if current_job else "M opens the map · E uses what you're standing at"
 
 
 func open_node_panel(nid: StringName) -> void:
@@ -318,6 +323,8 @@ func open_node_panel(nid: StringName) -> void:
 	node_panel.job_taken.connect(func(j: JobDef):
 		current_job = j
 		g.job = j
+		if city_hud:
+			city_hud.job = j
 		_refresh_grid_hint())
 	node_panel.courier_requested.connect(func():
 		close_node_panel()
@@ -388,6 +395,12 @@ func start_run() -> void:
 		run.body.filled = career.body_damage
 		run.bonus_dice = career.bonus_dice(current_job.host.id)
 		run.analyzed = career.has_intel(current_job.host.id)
+		if career.host_on_alert(current_job.host.id):
+			run.tally.value = Career.ALERT_START_TALLY   # still twitchy after your last heist
+	hud_pay_line = ""
+	if career and current_job:
+		hud_pay_line = ("Your heist: sell it to %s" % (current_job.buyer if current_job.buyer != "" else "the fence")) if current_job.heist \
+			else "Pays %d Credits (%d clean)" % [CareerRules.job_pay(current_job, false), CareerRules.job_pay(current_job, true)]
 	else:
 		run = RunState.new(job, decker, deck, Dice.new())
 	var hs: HostScene = preload("res://scenes/host/host_scene.tscn").instantiate()
@@ -402,6 +415,8 @@ func start_run() -> void:
 	ui.add_child(hud)
 	hud.setup(run)
 	hud.set_persona(hs.persona)
+	if hud_pay_line != "":
+		hud.objective_label.text += "\n" + hud_pay_line
 	hs.move_refused.connect(func(_id): hud.show_message("The way is sealed. Finish what you're doing, or log on first."))
 	dice_log = DiceLog.new()
 	ui.add_child(dice_log)

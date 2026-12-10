@@ -28,6 +28,7 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 		if got_it:
 			career.add_loot(job.file_label, host.grade, job.file_size)
 			career.remove_lead(String(job.id))
+			career.mark_heist(host, job.file_label)
 			p.karma = host.grade
 			p.reputation = host.grade
 			p.lines.append("You have the %s. Sell it at the Harbour Exchange: about %d Credits." % [job.file_label,

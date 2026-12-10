@@ -20,7 +20,8 @@
       "first_run": [["STATIC_MARY", "{name} made their first run. welcome to the life."]],
       "dumpshocked": [["GRANDPA_ROM", "Heard {name} got dumpshocked. Drink water, kid. Lots of it."]],
       "rich": [["NOODLE_KID", "{name}'s got credits to burn. buy a round!"]],
-      "rep_high": [["VOLTA", "{name}? the {name}? people are talking about you"]]
+      "rep_high": [["VOLTA", "{name}? the {name}? people are talking about you"]],
+      "heist": [["NOODLE_KID", "did you see {host} on the news? somebody walked off with their data"], ["STATIC_MARY", "whoever hit {host}: smooth. they'll be twitchy for a while"]]
     },
     "questions": [
       {"id": "ask_first_job", "ask": "Anyone know an easy first job?",

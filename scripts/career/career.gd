@@ -232,6 +232,30 @@ func sell_loot(index: int) -> int:
 	return price
 
 
+## Big scores leave a mark: the host stays on alert for a couple of runs and
+## the news picks it up.
+const ALERT_RUNS := 2
+const ALERT_START_TALLY := 3
+
+
+func mark_heist(host: HostDef, what: String) -> void:
+	var alerts: Dictionary = flags.get("alerts", {})
+	alerts[String(host.id)] = runs + ALERT_RUNS
+	flags["alerts"] = alerts
+	flags["last_heist"] = host.display_name
+	var news: Array = flags.get("news", [])
+	news.push_front("BREACH // %s confirms the theft of %s; security tightened" % [host.display_name, what])
+	flags["news"] = news.slice(0, 6)
+
+
+func host_on_alert(host_id: StringName) -> bool:
+	return int((flags.get("alerts", {}) as Dictionary).get(String(host_id), -1)) > runs
+
+
+func news() -> Array:
+	return flags.get("news", [])
+
+
 func can_take(job: JobDef) -> bool:
 	return reputation >= CareerRules.min_reputation(job) and not (job.story and finished_jobs.has(job.id))
 
