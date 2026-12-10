@@ -286,6 +286,9 @@ func courier_active() -> bool:
 func start_courier() -> bool:
 	if career == null or courier_active() or persona == null:
 		return false
+	if career.couriers_left() <= 0:
+		message.emit("No more courier packets until you've done another run.")
+		return false
 	var here := persona.global_position
 	var best: StringName = &""
 	var best_d := 0.0
@@ -299,6 +302,7 @@ func start_courier() -> bool:
 	if choices.is_empty():
 		return false
 	best = choices[(dice.d6() * 7 + dice.d6()) % choices.size()]
+	career.use_courier()
 	best_d = here.distance_to(map.node(best).pos)
 	courier_target = best
 	courier_left = best_d / 12.0 + 25.0

@@ -17,8 +17,9 @@ func _build() -> void:
 			line("Locked: %s (%s, grade %d) needs reputation %d." % [j.title, j.host.display_name, j.host.grade, CareerRules.min_reputation(j)],
 				Color(0.55, 0.6, 0.7))
 	heading("Courier runs")
-	row("Carry a data packet across the DeepNet to another public node before the timer runs out. No map travel while you carry it.",
-		"Take a packet", "Courier", func(): courier_requested.emit())
+	var left := career.couriers_left()
+	row("Carry a data packet across the DeepNet to another public node before the timer runs out. No map travel while you carry it. %d of %d packets left until your next run." % [left, Career.COURIERS_PER_RUN],
+		"Take a packet", "Courier", func(): courier_requested.emit(), left > 0)
 
 
 func _take(j: JobDef) -> void:

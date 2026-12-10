@@ -289,6 +289,10 @@ opens after about eight jobs. (The draft said "about four"; the career
 simulation, `CAREER=1 tools/balance_sim.gd`, shows eight with these rules:
 five grade 1 jobs to reach reputation 5, then three grade 2 jobs.)
 
+**Courier runs:** at most 3 per run (owner decided 2026-12-10). Taking a
+packet uses one, delivered or not; the count resets after your next host run.
+Highway taps stay uncapped (20 s cooldown).
+
 **Hosts so far (simulated win rates: careful play / attacking every IC):**
 - Redline Clinic, grade 1, IC +1, alarms every 4: about 99% / 99%. The starter.
 - Rustjaw Collective, grade 2, IC +1, alarms every 6: about 98% / 80–92%.

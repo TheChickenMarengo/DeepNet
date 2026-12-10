@@ -194,3 +194,12 @@ func test_tapping_a_highway_has_a_cooldown():
 	grid.tap_highway()
 	assert_gt(grid._tap_cd, 0.0)
 	assert_eq(grid.tap_highway(), 0)
+
+func test_couriers_are_capped_per_run():
+	var c := _career_grid()
+	for i in Career.COURIERS_PER_RUN:
+		assert_true(grid.start_courier(), "packet %d" % i)
+		grid._tick_courier(9999.0)
+	assert_false(grid.start_courier(), "cap reached")
+	c.runs += 1
+	assert_true(grid.start_courier(), "a new run resets it")

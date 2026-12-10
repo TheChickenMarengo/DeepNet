@@ -258,6 +258,23 @@ func news() -> Array:
 	return flags.get("news", [])
 
 
+## Courier runs are capped per run (owner decided): taking a packet uses one,
+## delivered or not; the count resets when you next run a host.
+const COURIERS_PER_RUN := 3
+
+
+func couriers_left() -> int:
+	var used: int = int(flags.get("courier_runs", {}).get(str(runs), 0))
+	return maxi(0, COURIERS_PER_RUN - used)
+
+
+func use_courier() -> bool:
+	if couriers_left() <= 0:
+		return false
+	flags["courier_runs"] = {str(runs): COURIERS_PER_RUN - couriers_left() + 1}
+	return true
+
+
 func can_take(job: JobDef) -> bool:
 	return reputation >= CareerRules.min_reputation(job) and not (job.story and finished_jobs.has(job.id))
 
