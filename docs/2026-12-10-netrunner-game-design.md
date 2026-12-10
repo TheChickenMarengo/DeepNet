@@ -78,6 +78,13 @@ Anti-goals: it fails even if it technically works if…
 - Generic genre words are fine: decker, cyberdeck, persona, IC/ICE, node,
   host, jack in.
 - All names of corporations, places and characters are invented.
+- **Inspiration sources (owner decided 2026-12-10):** all editions of the
+  tabletop game, Neal Stephenson's *Snow Crash* and William Gibson's
+  *Neuromancer* books. We take mood, themes and kinds of things (megacorp
+  politics, a commercial virtual city, status shown through avatars,
+  constrained AIs, data as currency), never names, invented terms, text,
+  characters or plots. See the lore and intel plan for the list of terms we
+  avoid.
 
 ## 5. Approaches considered
 
@@ -230,6 +237,14 @@ Exact numbers are the builder's to tune, keeping these structures:
   conversations. Dialogue in data files.
 - Physical-world spaces use the same stylized look, warmer and grubbier;
   no combat there.
+
+### 6.5a Lore and intel (owner decided 2026-12-10)
+
+- Every corporation, company and entity in the DeepNet is fleshed out:
+  what it does, its CEO, board and employees, its public face and its
+  secrets.
+- You can dig up information on people and companies and **use it**:
+  blackmail people, or sell it for a high price. See the lore and intel plan.
 
 ### 6.6 Story
 
