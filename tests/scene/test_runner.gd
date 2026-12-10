@@ -256,3 +256,34 @@ func test_tether_zips_to_an_anchor():
 	runner.intent.program_pressed = 0
 	_step(60)
 	assert_lt(runner.global_position.distance_to(a.global_position), 2.5)
+
+
+func test_blink_stops_at_a_wall():
+	_block(Vector3(10, 6, 1), Vector3(0, 3, -2.5))
+	await wait_physics_frames(2)
+	runner.load_program(&"blink", 4)
+	runner.intent.program_pressed = 0
+	_step()
+	assert_gt(runner.global_position.z, -2.0, "not through or inside the wall")
+
+
+func test_tether_without_an_anchor_is_not_rolled():
+	runner.load_program(&"tether", 3)
+	var calls := [0]
+	runner.program_handler = func(id: StringName) -> MoveResult:
+		calls[0] += 1
+		var r := MoveResult.new()
+		r.program = id
+		r.ran = true
+		return r
+	runner.intent.program_pressed = 0
+	_step()
+	assert_eq(calls[0], 0)
+	assert_eq(runner.cooldown_left(&"tether"), 0.0)
+
+
+func test_frozen_runner_does_not_drift():
+	runner.global_position = Vector3(0, 5, 0)
+	runner.input_enabled = false
+	await wait_physics_frames(10)
+	assert_almost_eq(runner.global_position.y, 5.0, 0.01)

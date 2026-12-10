@@ -104,8 +104,8 @@ func test_movement_programs_on_the_deck_are_loaded():
 	var hs2: HostScene = preload("res://scenes/host/host_scene.tscn").instantiate()
 	add_child_autofree(hs2)
 	hs2.setup(rs2)
-	assert_eq(hs2.persona.programs.size(), 1)
-	assert_eq(hs2.persona.programs[0].id, &"blink")
+	var ids := hs2.persona.programs.map(func(pr): return pr.id)
+	assert_eq(ids, [&"overclock", &"blink"])   # the pre-made Overclock, then the added one
 
 func test_freeze_frames_you_and_the_ic():
 	_log_on()
@@ -115,3 +115,49 @@ func test_freeze_frames_you_and_the_ic():
 	assert_true(hs.freeze_camera.current)
 	hs.end_freeze()
 	assert_true(hs.persona.camera.current)
+
+func _floor_under(space: PhysicsDirectSpaceState3D, p: Vector3) -> bool:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3(0, 2.5, 0), p - Vector3(0, 2.5, 0))
+	q.exclude = [hs.persona.get_rid()]
+	return not space.intersect_ray(q).is_empty()
+
+func test_no_gaps_between_rooms_and_bridges():
+	await wait_physics_frames(2)
+	var space := hs.get_world_3d().direct_space_state
+	for n in rs.host.nodes:
+		for l in n.links:
+			var a := hs.room_center(n.id)
+			var b := hs.room_center(l)
+			var flat := Vector3(b.x - a.x, 0, b.z - a.z)
+			var dir := flat.normalized()
+			var ea := CathedralKit._edge_distance(dir, CathedralKit.room_size(hs._kinds[n.id]))
+			var eb := flat.length() - CathedralKit._edge_distance(dir, CathedralKit.room_size(hs._kinds[l]))
+			for i in 61:
+				var d := flat.length() * i / 60.0
+				var p := a + dir * d   # floor height: flat in rooms, ramped between
+				p.y = a.y if d <= ea else (b.y if d >= eb else lerpf(a.y, b.y, (d - ea) / (eb - ea)))
+				assert_true(_floor_under(space, p), "floor on the way %s -> %s at %s" % [n.id, l, p])
+
+func test_choir_rails_leave_room_for_the_bridge():
+	await wait_physics_frames(2)
+	var choir: StringName = &""
+	for id in hs._kinds:
+		if hs._kinds[id] == &"choir":
+			choir = id
+	if choir == &"":
+		pass_test("no choir in this host")
+		return
+	var space := hs.get_world_3d().direct_space_state
+	var c := hs.room_center(choir)
+	var half := CathedralKit.room_size(&"choir").x * 0.5
+	var q := PhysicsRayQueryParameters3D.create(c + Vector3(-half - 1.5, 0.6, 0), c + Vector3(0, 0.6, 0))
+	q.exclude = [hs.persona.get_rid()]
+	assert_true(space.intersect_ray(q).is_empty(), "nothing blocks the way into the loft")
+
+func test_being_put_back_is_not_a_hard_landing():
+	await wait_physics_frames(2)
+	watch_signals(hs.persona)
+	hs.persona.global_position = Vector3(500, -200, 500)
+	hs._physics_process(1.0 / 60.0)
+	await wait_physics_frames(30)
+	assert_signal_not_emitted(hs.persona, "noise")

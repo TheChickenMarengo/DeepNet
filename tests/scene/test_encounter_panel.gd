@@ -51,7 +51,8 @@ func test_actions_are_announced_for_animation():
 
 func test_deck_cards_and_terminal_log():
 	_start_encounter()
-	assert_eq(panel.cards.get_child_count(), rs.deck.programs.size())
+	var hacking := rs.deck.programs.filter(func(p): return not MovePrograms.is_movement(p.id))
+	assert_eq(panel.cards.get_child_count(), hacking.size())
 	assert_ne(panel.log_label.text, "")
 
 func test_dice_tray_shows_the_last_roll():

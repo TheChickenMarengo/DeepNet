@@ -248,3 +248,19 @@ func test_loud_move_makes_ic_roll_at_once():
 	rs.make_noise()
 	rs.tick(0.01)
 	assert_not_null(rs.encounter)
+
+func test_loud_move_catches_ic_in_the_doubled_radius():
+	_log_on()
+	rs.tally.add(5)
+	var w: ICInstance = rs.ic[0]
+	rs.report_proximity(w, false)            # outside the normal radius
+	rs.make_noise()
+	rs.report_proximity(w, true)             # inside the doubled one
+	dice.force_next([5, 1, 1, 1, 1] as Array[int])
+	rs.tick(0.01)
+	assert_not_null(rs.encounter)
+
+func test_premade_deck_carries_a_movement_program():
+	var d: DeckDef = load("res://data/deck_premade.tres")
+	assert_eq(d.validate().size(), 0)
+	assert_true(d.programs.any(func(p): return MovePrograms.is_movement(p.id)))

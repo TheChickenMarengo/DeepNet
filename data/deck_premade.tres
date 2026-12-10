@@ -28,6 +28,11 @@ script = ExtResource("1_fcnyd")
 id = &"spike"
 rating = 4
 
+[sub_resource type="Resource" id="Resource_ovclk"]
+script = ExtResource("1_fcnyd")
+id = &"overclock"
+rating = 3
+
 [resource]
 script = ExtResource("2_65uys")
 core = 6
@@ -36,4 +41,4 @@ evasion = 4
 mask = 4
 sensors = 3
 response_boost = 1
-programs = Array[ExtResource("1_fcnyd")]([SubResource("Resource_vwadq"), SubResource("Resource_1salp"), SubResource("Resource_iqr6e"), SubResource("Resource_p444e"), SubResource("Resource_w200c")])
+programs = Array[ExtResource("1_fcnyd")]([SubResource("Resource_vwadq"), SubResource("Resource_1salp"), SubResource("Resource_iqr6e"), SubResource("Resource_p444e"), SubResource("Resource_w200c"), SubResource("Resource_ovclk")])

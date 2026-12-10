@@ -169,9 +169,13 @@ func jack_out() -> void:
 
 ## Scenes call this every physics frame per IC with real distance checks.
 func report_proximity(who: ICInstance, within_radius: bool) -> void:
+	var was: bool = _in_radius.get(who, false)
 	_in_radius[who] = within_radius
 	if not within_radius:
 		_detect_timers[who] = 0.0
+	elif not was and is_loud():
+		# Heard you inside the doubled loud radius: rolls at once (rules sheet §7).
+		_detect_timers[who] = DETECTION_INTERVAL
 
 
 func tick(delta: float) -> void:

@@ -145,8 +145,11 @@ static func build_room(kind: StringName, label: String) -> Node3D:
 			l.omni_range = 22.0
 			root.add_child(l)
 		&"choir":
+			# Loft rails, open in the middle where the bridge from the nave lands.
+			var run_len := (size.z - 4.0) * 0.5 - 4.0
 			for side in [-1.0, 1.0]:
-				solid(root, Vector3(0.4, 1.1, size.z - 4.0), Vector3(hx * side, 0.55, 0), gold)
+				for end_z in [-1.0, 1.0]:
+					solid(root, Vector3(0.4, 1.1, run_len), Vector3(hx * side, 0.55, end_z * (4.0 + run_len * 0.5)), gold)
 	var lamp := OmniLight3D.new()
 	lamp.position = Vector3(0, spring * 0.8, 0)
 	lamp.light_color = Color(1.0, 0.68, 0.32)
@@ -248,15 +251,27 @@ static func _dust(root: Node3D, size: Vector3) -> void:
 	root.add_child(p)
 
 
+## How far from a room's centre to its edge, heading along flat `dir`.
+static func _edge_distance(dir: Vector3, size: Vector3) -> float:
+	var tx := size.x * 0.5 / absf(dir.x) if absf(dir.x) > 0.001 else INF
+	var tz := size.z * 0.5 / absf(dir.z) if absf(dir.z) > 0.001 else INF
+	return minf(tx, tz)
+
+
 ## A walkable bridge or ramp between two rooms, edge to edge, on the floors.
 static func build_passage(a_center: Vector3, a_size: Vector3, b_center: Vector3, b_size: Vector3) -> Node3D:
 	var root := Node3D.new()
 	var flat := Vector3(b_center.x - a_center.x, 0, b_center.z - a_center.z)
 	var dir := flat.normalized()
-	var a_reach := absf(dir.x) * a_size.x * 0.5 + absf(dir.z) * a_size.z * 0.5
-	var b_reach := absf(dir.x) * b_size.x * 0.5 + absf(dir.z) * b_size.z * 0.5
-	var start := a_center + dir * (a_reach - 1.0)
-	var end := b_center - dir * (b_reach - 1.0)
+	# Edge to edge: the higher end meets its floor flush at the room's edge (no
+	# lip), the lower end sinks a little into its floor (no gap).
+	var start := a_center + dir * _edge_distance(dir, a_size)
+	var end := b_center - dir * _edge_distance(dir, b_size)
+	var along := (end - start).normalized()
+	if start.y <= end.y:
+		start -= along * 0.6
+	if end.y <= start.y:
+		end += along * 0.6
 	var span := end - start
 	var length := span.length()
 	var yaw := atan2(dir.x, dir.z)

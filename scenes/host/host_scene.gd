@@ -88,8 +88,7 @@ func on_persona_entered_node(id: StringName) -> void:
 		return
 	move_refused.emit(id)
 	if persona:
-		persona.velocity = Vector3.ZERO
-		persona.global_position = _last_good_position
+		persona.teleport(_last_good_position)
 
 
 func _physics_process(_delta: float) -> void:
@@ -99,8 +98,7 @@ func _physics_process(_delta: float) -> void:
 	if here and here.overlaps_body(persona) and persona.is_on_floor():
 		_last_good_position = persona.global_position
 	if persona.global_position.y < _lowest - FALL_LIMIT:
-		persona.velocity = Vector3.ZERO
-		persona.global_position = _last_good_position   # fell off: back to safe ground
+		persona.teleport(_last_good_position)   # fell off: back to safe ground
 	var radius := run.detection_radius()
 	for who in avatars:
 		var av: ICAvatar = avatars[who]

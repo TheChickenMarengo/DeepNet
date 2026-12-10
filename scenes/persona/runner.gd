@@ -98,6 +98,7 @@ var _rail: Path3D
 var _rail_offset := 0.0
 var _rail_dir := 1.0
 var _rail_cd := 0.0
+var _left_rail_cd := 0.0
 var _left_rail: Path3D            # the rail you just left can't catch you again for a moment
 var _ride_noise := 0.0
 var _zip_target := Vector3.ZERO
@@ -174,6 +175,11 @@ func _use_program(slot: int) -> void:
 	var rating: int = programs[slot].rating
 	if cooldown_left(id) > 0.0:
 		return
+	# Refused before the roll when it could do nothing: no wasted tally.
+	if id == &"tether" and _nearest_anchor(MovePrograms.tether_range(rating)) == null:
+		return
+	if id == &"blink" and (move_state == &"ride" or move_state == &"zip"):
+		return
 	var ran := true
 	if program_handler.is_valid():
 		var r: MoveResult = program_handler.call(id)
@@ -182,14 +188,17 @@ func _use_program(slot: int) -> void:
 	program_used.emit(id, ran)
 	if not ran:
 		return
-	if MovePrograms.is_loud(id):
+	# With a handler the run raises the noise itself (RunState.run_move_program).
+	if MovePrograms.is_loud(id) and not program_handler.is_valid():
 		noise.emit()
 	match id:
 		&"blink":
 			var dir := _wish_dir()
 			if dir == Vector3.ZERO:
 				dir = _camera_forward()
-			global_position += dir * MovePrograms.blink_distance(rating)
+			var hop := dir * MovePrograms.blink_distance(rating)
+			var hit := move_and_collide(hop, true)   # stop at walls, never inside them
+			global_position += hit.get_travel() if hit else hop
 			_flags[&"blink"] = 0.25
 		&"tether":
 			var a := _nearest_anchor(MovePrograms.tether_range(rating))
@@ -255,7 +264,18 @@ func _wish_dir() -> Vector3:
 
 func _physics_process(delta: float) -> void:
 	_read_player_input()
+	if not input_enabled:
+		return   # frozen (encounters): no drift, no falls, timers held
 	step(delta)
+
+
+## Puts the runner somewhere without it counting as a fall or a landing.
+func teleport(to: Vector3) -> void:
+	global_position = to
+	velocity = Vector3.ZERO
+	move_state = &"air"
+	_air_peak = to.y
+	_was_on_floor = false
 
 
 # --- the step ---------------------------------------------------------------------
@@ -302,6 +322,7 @@ func _tick_timers(delta: float) -> void:
 	_buffer = maxf(0.0, _buffer - delta)
 	_wall_cd = maxf(0.0, _wall_cd - delta)
 	_rail_cd = maxf(0.0, _rail_cd - delta)
+	_left_rail_cd = maxf(0.0, _left_rail_cd - delta)
 	_vault_t = maxf(0.0, _vault_t - delta)
 
 
@@ -489,7 +510,7 @@ func _try_catch_rail() -> void:
 	var c := global_position + Vector3.UP * BODY_CENTER
 	for n in get_tree().get_nodes_in_group(RAIL_GROUP):
 		var path := n as Path3D
-		if path == null or path.curve == null or (path == _left_rail and _rail_cd > 0.0):
+		if path == null or path.curve == null or (path == _left_rail and _left_rail_cd > 0.0):
 			continue
 		var local := path.to_local(c)
 		var closest := path.curve.get_closest_point(local)
@@ -528,13 +549,13 @@ func _ride_step(delta: float) -> void:
 	var off_end := _rail_offset <= 0.0 or _rail_offset >= length
 	if _buffer > 0.0 or off_end:
 		_buffer = 0.0
-		_rail_cd = 0.25
 		velocity = tangent * speed * 0.8
 		velocity.y = JUMP_VELOCITY * 0.8
 		move_state = &"air"
 		jumps_used = 1
 		air_dashes = 0
-		_rail_cd = 1.2
+		_rail_cd = 0.25
+		_left_rail_cd = 1.2
 		_left_rail = _rail
 		_air_peak = global_position.y
 		_was_on_floor = false

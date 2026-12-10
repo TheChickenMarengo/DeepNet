@@ -9,6 +9,8 @@ const SHADER := preload("res://shaders/retro_screen.gdshader")
 
 var rect: ColorRect
 var freeze := 0.0
+var _enabled := true
+var _strength := 1.0
 var _mat: ShaderMaterial
 
 
@@ -24,8 +26,9 @@ func _init() -> void:
 
 
 func configure(enabled: bool, strength: float, reduce_flashes: bool, web: bool) -> void:
-	rect.visible = enabled
-	_mat.set_shader_parameter("strength", clampf(strength, 0.0, 1.0))
+	_enabled = enabled
+	_strength = clampf(strength, 0.0, 1.0)
+	_apply()
 	_mat.set_shader_parameter("grain", 0.0 if reduce_flashes else 0.05)
 	_mat.set_shader_parameter("pixel_size", 1.0 if web else 2.0)
 	_mat.set_shader_parameter("aberration", 0.0 if web else 1.2)
@@ -36,6 +39,14 @@ func configure(enabled: bool, strength: float, reduce_flashes: bool, web: bool) 
 func set_freeze(amount: float) -> void:
 	freeze = clampf(amount, 0.0, 1.0)
 	_mat.set_shader_parameter("desaturate", freeze)
+	_apply()
+
+
+# With the filter off, the screen still drains during a freeze (strength 0
+# makes the shader a plain pass-through apart from the colour drain).
+func _apply() -> void:
+	rect.visible = _enabled or freeze > 0.0
+	_mat.set_shader_parameter("strength", _strength if _enabled else 0.0)
 
 
 ## Reads the Settings autoload (when there is one) and keeps following it.

@@ -256,10 +256,12 @@ func _tab_style(box: VBoxContainer) -> void:
 		b.text = PersonaLook.KIT_NAMES[k]
 		b.custom_minimum_size = Vector2(0, 52)
 		b.add_theme_font_size_override("font_size", 20)
-		b.pressed.connect(func(): _edit(func(l: PersonaLook):
-			if l.kit != k:
-				l.kit = k
-				l.options = PersonaLook.default_options(k)))
+		b.pressed.connect(func():
+			_edit(func(l: PersonaLook):
+				if l.kit != k:
+					l.kit = k
+					l.options = PersonaLook.default_options(k))
+			_refresh())   # re-clicking your kit keeps its button lit
 		_controls["kit/" + k] = b
 		box.add_child(b)
 		var blurb := ThemeUtil.label(KIT_BLURB[k], 13, ThemeUtil.DIM)

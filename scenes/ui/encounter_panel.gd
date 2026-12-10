@@ -117,14 +117,20 @@ func act_pressed(action: StringName) -> void:
 	var target: ICInstance = null
 	if target_box.selected >= 0 and target_box.selected < _targets.size():
 		target = _targets[target_box.selected]
-	action_taken.emit(action, target)
+	var acted := encounter.can_act(action, target)
+	if acted:
+		action_taken.emit(action, target)   # only animate moves that happen
 	encounter.player_action(action, target, int(pool_spin.value))
 	if encounter:
 		_refresh()
 	_show_dice()
 	var dmg := _total_damage()
 	if dmg > _damage:
-		took_hit.emit()
+		if acted and is_inside_tree():
+			# Let your own move play out before the flinch.
+			get_tree().create_timer(0.6).timeout.connect(took_hit.emit)
+		else:
+			took_hit.emit()
 	_damage = dmg
 
 
@@ -144,6 +150,8 @@ func _build_cards() -> void:
 	for c in cards.get_children():
 		c.queue_free()
 	for p in run.deck.programs:
+		if MovePrograms.is_movement(p.id):
+			continue   # movement programs do nothing in a fight
 		var card := PanelContainer.new()
 		var st := StyleBoxFlat.new()
 		var hot: bool = p.id == &"spike"

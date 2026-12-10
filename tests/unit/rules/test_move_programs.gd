@@ -5,6 +5,8 @@ var host: HostDef
 
 func before_each():
 	deck = (load("res://data/deck_premade.tres") as DeckDef).duplicate(true)
+	# Start from the hacking programs only; tests load movement ones themselves.
+	deck.programs = deck.programs.filter(func(p): return not MovePrograms.is_movement(p.id))
 	host = load("res://data/host_kessler_mori.tres")
 	_load(&"blink", 4)
 

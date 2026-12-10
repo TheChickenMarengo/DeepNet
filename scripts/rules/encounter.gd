@@ -105,6 +105,12 @@ func start() -> void:
 
 
 ## One decker action per pass: &"attack", &"evade", &"deceive", &"jack_out".
+## True when it's your turn and the action has a legal target.
+func can_act(action: StringName, target: ICInstance) -> bool:
+	return not is_over() and _waiting_for_decker \
+		and (action == &"jack_out" or engaged_ic().has(target))
+
+
 func player_action(action: StringName, target: ICInstance, pool_spent: int) -> void:
 	if is_over() or not _waiting_for_decker:
 		return

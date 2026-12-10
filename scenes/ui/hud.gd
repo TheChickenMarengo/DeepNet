@@ -104,6 +104,8 @@ func setup(p_run: RunState) -> void:
 	objective_label.text = "Job: %s" % run.job.title
 	var progs := []
 	for p in run.deck.programs:
+		if MovePrograms.is_movement(p.id):
+			continue   # movement programs show in the moves list
 		progs.append("%s %d" % [String(p.id).capitalize(), p.rating])
 	programs_label.text = "  ".join(progs)
 	run.operation_started.connect(func(op, d):
