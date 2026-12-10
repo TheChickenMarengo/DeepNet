@@ -2,7 +2,9 @@
 
 > **For agentic workers:** use superpowers:executing-plans. Steps use `- [ ]` checkboxes. TDD for everything with logic; visual tasks end with a look check (screenshots under a virtual display) and a short video for the owner.
 
-**Status:** owner answered the questions (2026-12-10). Waiting only for the owner's approval of the rules-sheet numbers (Task 0).
+**Status:** built (2026-12-10) on branch claude/milestone-3-career; builds published. Not yet merged into main.
+
+**Deferred (not built this milestone):** Data Brokerage 3+ "better leads"; paydata in host side rooms (Task 6 Step 3); job complications with real effects; districts building over several frames (the Harbour now takes about 60 ms). Courier runs and highway taps are repeatable by design.
 
 **Goal:** Turn one job into a career, inside a DeepNet that feels alive. You create a decker, take jobs or plan your own heists, earn Credits, buy programs and deck upgrades, grow your skills with karma, and save between runs. Once you're jacked in, the DeepNet is a vast information city. A map links its nodes and you can travel between them. It has districts to explore, things to interact with, information left by other runners, chat rooms, and corporate hosts, each with its own look and layout. Fights hit hard and look great.
 
