@@ -1,0 +1,186 @@
+# DeepNet: rules sheet v1.0 (approved 2026-12-10)
+
+Our own rules, written fresh. They keep the structure of the 3rd-edition
+Matrix (dice pools vs target numbers, a hidden security tally, escalating IC,
+initiative passes, staged damage) with our own names and numbers. The owner
+approves this before any rules code is written. Numbers are a starting point
+for playtesting.
+
+## 1. Dice
+
+- A **test** rolls a pool of six-sided dice against a **target number (TN)**.
+  Each die that meets or beats the TN is a **success**.
+- **TN is never below 2.**
+- **Sixes explode**: a 6 is rolled again and added (6+4 = 10), and keeps
+  going while it rolls 6s. This is how TNs above 6 can be hit.
+- **Critical failure**: every die shows a 1 (pool of 1+ dice). The action
+  fails with an extra bad effect (see each action).
+- **Wound penalty**: +1 TN for every 3 boxes filled on either condition
+  track (section 6), added together.
+
+## 2. The decker
+
+| Stat | What it does | Milestone 1 pre-made decker |
+|---|---|---|
+| Computer (skill) | Base dice for all DeepNet tests | 5 |
+| Reaction | Initiative base | 4 |
+| Intelligence | Feeds Hacking Pool | 5 |
+| Willpower | Resists lethal IC and dumpshock | 4 |
+
+- **Hacking Pool** = floor((Intelligence + deck Core) ÷ 3). Extra dice you
+  add to tests.
+  - In an encounter it refreshes at the start of each **turn** (all passes).
+  - Outside encounters it refreshes after each operation.
+- Character creation and karma come in milestone 2.
+
+## 3. The deck ("rig") and persona
+
+| Stat | Meaning | Limit | Pre-made |
+|---|---|---|---|
+| Core | Quality of the rig | 3–12 | 6 |
+| Armor | Resists persona damage | ≤ Core | 3 |
+| Evasion | Dodges attacks, breaks contact | ≤ Core | 4 |
+| Mask | Hides you from the host | ≤ Core | 4 |
+| Sensors | Spots IC sooner (detection radius bonus) | ≤ Core | 3 |
+| Response boost | +1d6 initiative each | 0–3 | 1 |
+
+- Armor + Evasion + Mask + Sensors ≤ Core × 3.
+- **Connection**: *cold* (default) or *hot*. Hot gives +1d6 initiative, but
+  lethal IC and dumpshock hit one damage level harder.
+
+**Programs** (rating 1–Core). The pre-made decker has:
+
+| Program | Use | Pre-made rating |
+|---|---|---|
+| Probe | Analyze host | 4 |
+| Spoof | Log on, deceive IC, part of your Detection | 4 |
+| Breach | Decrypt | 3 |
+| Siphon | Locate and download files | 4 |
+| Spike | Attack IC | 4 |
+
+## 4. Hosts
+
+- **Grade** 1–5 sets how hard the host is.
+- **Security dice** = Grade × 2 + 2 (Grade 3 → 8 dice).
+- Five **subsystems**, each with a rating: **Gate** (getting in and out),
+  **Control** (analyzing and running the host), **Index** (finding things),
+  **Vault** (files), **Relay** (devices it controls; not used in milestone 1).
+- **Detection** (your hide-ability) = floor((Mask + Spoof) ÷ 2), at least 2.
+
+**Milestone 1 host: Kessler-Mori Financial, branch office.** Grade 3,
+8 security dice. Gate 6, Control 6, Index 5, Vault 7, Relay 5.
+
+## 5. System operations and the security tally
+
+**Every operation is a pair of rolls:**
+1. You roll **Computer + Hacking Pool dice you spend** vs
+   TN = subsystem rating − floor(program rating ÷ 2) + wound penalty
+   + alert modifier. You need **1+ success** to succeed.
+2. The host rolls its **security dice** vs TN = your Detection. **Its
+   successes go on the security tally**, whether you succeeded or not.
+
+**Operation time** (real time, outside encounters) = base seconds ÷ your
+successes, minimum 1 second. On failure it takes the full base time.
+You are exposed during this time: patrols keep moving.
+
+| Operation | Subsystem | Program | Base time | Effect |
+|---|---|---|---|---|
+| Log on | Gate | Spoof | 6 s | Enter the host. Critical failure: +3 tally |
+| Analyze host | Control | Probe | 8 s | Reveals map, tally bar, IC positions |
+| Locate file | Index | Siphon | 8 s | Marks the target file's node |
+| Decrypt file | Vault | Breach | 10 s | Unlocks an encrypted file |
+| Download file | Vault | Siphon | 4 s per size unit | Copies the file |
+| Log off | Gate | Spoof | 4 s | Clean exit, no dumpshock |
+| Jack out | none | none | instant | Leave now. No tally. With lethal IC engaged, it gets one free attack first |
+
+**Moving between nodes**: entering a node you haven't been in this run makes
+the host roll **half its security dice (rounded down)** vs your Detection;
+successes go on the tally. Re-entering a node is free.
+
+**Tally sheet** (milestone 1 host; a step every 5 points):
+
+| Tally reaches | Event |
+|---|---|
+| 5 | Watcher IC launched |
+| 10 | Shredder IC launched |
+| 15 | **Passive alert**: +2 TN to all your system tests |
+| 20 | Neuroburn IC launched |
+| 25 | **Active alert**: +2 more TN (+4 total); all IC hunt you |
+| 30 | **Shutdown**: 1d6 × 10 seconds, then you're forced out (dumpshock) |
+
+If one roll crosses several thresholds, every event fires, in order.
+
+## 6. Damage
+
+Two **condition tracks**, 10 boxes each:
+- **Persona track**: damage to your persona and deck. Full = your persona
+  crashes, you're forced out and take dumpshock.
+- **Body track**: damage to *you*. Full = flatlined (dead). It should be rare.
+
+**Damage levels**: Light 1 box, Moderate 3, Serious 6, Deadly 10.
+
+**An attack:**
+1. Attacker rolls their pool vs TN = defender's Evasion (IC defending: TN
+   = IC rating). 0 successes = miss.
+2. Defender rolls **Evasion** dice vs TN = attack power. If the defender's
+   successes ≥ the attacker's, it's a miss.
+3. Net successes = attacker − defender. Each **2 net successes stage damage
+   up** one level (past Deadly adds nothing).
+4. Defender rolls a **resistance** pool vs TN = attack power. Each **2
+   successes stage damage down** one level. Below Light = no damage.
+   - Persona damage: resist with **Armor**.
+   - Body damage: resist with **Willpower**.
+
+**Dumpshock** (forced out by a persona crash or shutdown): body damage,
+Moderate (Serious if hot), power = host Grade × 2, resisted with Willpower.
+
+## 7. IC (milestone 1)
+
+IC **rating** = host Grade + 2 (milestone 1: rating 5).
+
+| IC | Family | When engaged |
+|---|---|---|
+| Watcher | Nuisance | Doesn't attack. Each of its passes it rolls its rating vs your Detection and adds the successes to the tally |
+| Shredder | Harmful | Attacks your persona: Moderate damage, power = rating |
+| Neuroburn | Lethal | Attacks your body: Light damage (Moderate if hot), power = rating. While engaged, you can't jack out without taking one free attack |
+
+Each IC has a 6-box condition track. Your Spike attack does Moderate damage at
+power = Spike rating, resisted with the IC's rating dice.
+
+**Patrols and detection (real time)**: IC drift along paths between nodes.
+Their detection radius is 12 m minus your Sensors (in metres, at least 4).
+Every 2 seconds you're inside it, the IC rolls its rating vs your Detection.
+Any success → encounter. When a tally event launches IC, it is created at
+the host's entry node and heads for you. Once there is an active alert, every
+IC moves toward you.
+
+## 8. Encounters (turn-based)
+
+When an encounter starts, real time freezes: patrols, operation timers,
+shutdown countdowns and traces all stop.
+
+- **Initiative** = Reaction + d6 × (1 + Response boost + 1 if hot). For IC:
+  rating × 2 + d6 × (1 + floor(Grade ÷ 2)).
+- **Passes**: everyone with a score above 0 acts, highest first. After each
+  pass, scores drop by 10, and anyone still above 0 acts again. Ties: decker
+  first. When nobody is above 0, the **turn** ends: reroll initiative,
+  refresh Hacking Pool.
+- **Your actions** (one per pass):
+  - **Attack** (Spike): Computer + pool vs TN = IC rating. Section 6 rules.
+  - **Evade**: Evasion + pool vs TN = IC rating. 1+ net success over the
+    IC's rating roll vs TN = your Evasion → the encounter ends for that IC,
+    and it loses track of you for 10 seconds.
+  - **Deceive** (Spoof): Computer + pool vs TN = IC rating. Success → that IC
+    takes you for a legitimate user. The encounter ends for it, and +1
+    tally. Critical failure: +3 tally.
+  - **Jack out**: as in section 5.
+- **IC actions**: Watcher scans (section 7). Shredder and Neuroburn attack.
+- An encounter ends when every engaged IC is destroyed, evaded or deceived,
+  or when you leave. Real time resumes.
+
+## 9. The milestone 1 job
+
+"Pull the Halvorsen ledger from Kessler-Mori's branch office." The file is
+encrypted, 3 size units, in the vault node. To succeed: locate, decrypt,
+download, then log off or jack out with the file. Leaving without it is a
+failed job. Getting forced out loses it.

@@ -1,0 +1,10 @@
+# Godot
+.godot/
+*.import
+!icon.svg.import
+export_credentials.cfg
+*.translation
+# Builds
+builds/
+# Workflow scratch
+.superpowers/
