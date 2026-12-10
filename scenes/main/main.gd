@@ -36,6 +36,7 @@ var career: Career
 var current_job: JobDef
 var last_payout: Payout
 var node_panel: NodePanel
+var director: BattleDirector
 
 
 func _ready() -> void:
@@ -65,7 +66,7 @@ func _clear() -> void:
 	if is_instance_valid(creator):
 		creator.queue_free()
 		creator = null
-	for n in [hud, ops_menu, dice_log, encounter_panel, pause_menu, grid_message, net_map_screen, node_panel]:
+	for n in [hud, ops_menu, dice_log, encounter_panel, pause_menu, grid_message, net_map_screen, node_panel, director]:
 		if is_instance_valid(n):
 			n.queue_free()
 	if is_instance_valid(flood):
@@ -73,6 +74,7 @@ func _clear() -> void:
 	run = null
 	if retro:
 		retro.set_freeze(0.0)
+	Engine.time_scale = 1.0
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -410,16 +412,22 @@ func start_run() -> void:
 	encounter_panel = EncounterPanel.new()
 	ui.add_child(encounter_panel)
 	encounter_panel.setup(run, hs.persona)
-	# The freeze: drain the colour, frame the fight, animate each action.
+	# The freeze: drain the colour and frame the fight; the battle director
+	# stages every action (camera, impact, effects, sound, cut-ins).
+	director = BattleDirector.new()
+	director.name = "BattleDirector"
+	add_child(director)
+	director.setup(hs, retro, ui)
 	run.encounter_started.connect(func(enc: Encounter):
 		retro.set_freeze(0.85)
-		hs.begin_freeze(enc.ic))
+		hs.begin_freeze(enc.ic)
+		director.begin(enc))
 	run.encounter_ended.connect(func(_o):
+		director.end()
 		retro.set_freeze(0.0)
 		hs.end_freeze())
-	encounter_panel.action_taken.connect(func(action, target):
-		hs.persona.animator.play_action(action, hs.ic_position(target) if target else hs.persona.global_position))
-	encounter_panel.took_hit.connect(func(): hs.persona.animator.play_hit())
+	run.operation_started.connect(director.on_operation)
+	hs.persona.program_used.connect(director.on_program)
 	_build_pause_menu()
 	# Main runs while paused (for Esc); the world and run UI must not.
 	for n in [hs, flood, hud, dice_log, ops_menu, encounter_panel]:

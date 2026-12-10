@@ -9,6 +9,7 @@ const SHADER := preload("res://shaders/retro_screen.gdshader")
 
 var rect: ColorRect
 var freeze := 0.0
+var impact := 0.0
 var _enabled := true
 var _strength := 1.0
 var _mat: ShaderMaterial
@@ -45,8 +46,23 @@ func set_freeze(amount: float) -> void:
 # With the filter off, the screen still drains during a freeze (strength 0
 # makes the shader a plain pass-through apart from the colour drain).
 func _apply() -> void:
-	rect.visible = _enabled or freeze > 0.0
+	rect.visible = _enabled or freeze > 0.0 or impact > 0.0
 	_mat.set_shader_parameter("strength", _strength if _enabled else 0.0)
+
+
+## An impact frame: the picture inverts for `seconds` of real time (a heavy
+## hit). Toned down when "reduce flashing" is on.
+func flash_impact(seconds := 0.05, strength := 1.0) -> void:
+	impact = clampf(strength, 0.0, 1.0)
+	_mat.set_shader_parameter("impact", impact)
+	_apply()
+	add_child(BattleFX.real_timer(seconds, _end_impact))
+
+
+func _end_impact() -> void:
+	impact = 0.0
+	_mat.set_shader_parameter("impact", 0.0)
+	_apply()
 
 
 ## Reads the Settings autoload (when there is one) and keeps following it.

@@ -11,6 +11,7 @@ uniform float aberration = 1.2;
 uniform float grain = 0.05;
 uniform float curve = 0.06;
 uniform float desaturate = 0.0;
+uniform float impact = 0.0;   // impact frame: inverts the picture for a frame or two
 
 float bayer4(vec2 p) {
 	int x = int(mod(p.x, 4.0));
@@ -34,6 +35,7 @@ void fragment() {
 					texture(screen_tex, puv - vec2(a, 0.0)).b);
 	float lum = dot(col, vec3(0.3, 0.59, 0.11));
 	col = mix(col, vec3(lum) * vec3(0.9, 0.95, 1.05), desaturate);
+	col = mix(col, vec3(1.0) - vec3(lum) * vec3(1.0, 0.96, 0.9), impact);
 	float d = bayer4(cell) - 0.5;
 	vec3 q = floor(col * levels + 0.5 + d) / levels;
 	col = mix(col, q, strength);

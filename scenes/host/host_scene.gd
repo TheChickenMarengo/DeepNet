@@ -153,7 +153,7 @@ func _on_ic_spawned(who: ICInstance) -> void:
 	av.name = "IC_%s_%d" % [who.def.id, avatars.size()]
 	add_child(av)
 	var spread := float(avatars.size()) * 2.4
-	av.setup(who, room_center(who.node) + Vector3(cos(spread) * 3.0, 3, sin(spread) * 3.0))
+	av.setup(who, room_center(who.node) + Vector3(cos(spread) * 3.0, 3, sin(spread) * 3.0), run.host.theme)
 	avatars[who] = av
 
 

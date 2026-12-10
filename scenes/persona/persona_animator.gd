@@ -86,6 +86,30 @@ func play_hit() -> void:
 	_hold = 0.7
 
 
+## Play a clip as a one-shot move and hold it (the battle director's moves).
+func perform(clip: String, hold: float, blend := 0.05, speed := 1.0) -> void:
+	_play(clip, blend, speed)
+	_hold = hold
+
+
+## A hit reaction scaled to the damage: a flinch for Light, a stagger for
+## Serious (knocked back a step), a collapse on Deadly or a crash.
+func react(level: int, speed := 1.0, crashed := false) -> void:
+	if rig == null:
+		return
+	if crashed or level >= Damage.Level.DEADLY:
+		perform("Death01", 2.0 / speed, 0.05, speed)
+		return
+	perform("Hit_Chest", (0.5 + 0.2 * level) / speed, 0.03, speed * (1.3 if level <= Damage.Level.LIGHT else 1.0))
+	if level >= Damage.Level.SERIOUS:
+		var back := -rig.global_transform.basis.z * -0.6
+		var home := rig.position
+		var tw := rig.create_tween()
+		tw.set_ignore_time_scale(true)
+		tw.tween_property(rig, "position", home + rig.get_parent().global_transform.basis.inverse() * back, 0.08 / speed)
+		tw.tween_property(rig, "position", home, 0.4 / speed)
+
+
 func _beam(target: Vector3) -> void:
 	if runner == null or runner.get_parent() == null:
 		return

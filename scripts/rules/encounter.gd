@@ -7,6 +7,10 @@ signal pass_started(pass_index: int)
 signal actor_turn(actor: Variant)   # &"decker" or an ICInstance
 signal log(text: String)
 signal ended(outcome: StringName)   # &"cleared", &"jacked_out", &"persona_crashed", &"flatlined"
+## Every resolved action, for the battle director: {actor: &"decker" or the
+## ICInstance, action, target, hit, level (Damage.Level), boxes, crit,
+## destroyed, crashed, roll (RollResult), text}.
+signal resolved(event: Dictionary)
 
 var dice: Dice
 var decker: DeckerDef
@@ -201,6 +205,9 @@ func _attack(target: ICInstance, spent: int) -> void:
 	if target.track.is_full():
 		target.state = &"destroyed"
 		log.emit("%s destroyed" % target.def.display_name)
+	resolved.emit({"actor": &"decker", "action": &"attack", "target": target, "hit": r.boxes > 0, "level": r.final_level,
+		"boxes": r.boxes, "crit": r.final_level >= Damage.Level.SERIOUS, "destroyed": target.state == &"destroyed",
+		"roll": r.attack_roll, "text": Damage.NAMES[r.final_level]})
 
 
 func _evade(target: ICInstance, spent: int) -> void:
@@ -209,8 +216,11 @@ func _evade(target: ICInstance, spent: int) -> void:
 	var mine := _decker_roll(deck.evasion + spent, target.rating)
 	var theirs := dice.roll(target.rating, deck.evasion)
 	log.emit("Evade %s: %s vs %s" % [target.def.display_name, mine.describe(), theirs.describe()])
-	if mine.successes - theirs.successes >= 1:
+	var ok := mine.successes - theirs.successes >= 1
+	if ok:
 		target.state = &"lost_track"
+	resolved.emit({"actor": &"decker", "action": &"evade", "target": target, "hit": ok, "crit": ok and mine.successes - theirs.successes >= 3,
+		"roll": mine, "text": "EVADED" if ok else "CAUGHT"})
 
 
 func _deceive(target: ICInstance, spent: int) -> void:
@@ -223,9 +233,12 @@ func _deceive(target: ICInstance, spent: int) -> void:
 	elif r.successes >= 1:
 		target.state = &"deceived"
 		tally.add(1)
+	resolved.emit({"actor": &"decker", "action": &"deceive", "target": target, "hit": r.successes >= 1 and not r.critical_failure,
+		"crit": r.critical_failure, "roll": r, "text": "DECEIVED" if r.successes >= 1 else ("BACKFIRE" if r.critical_failure else "SEEN THROUGH")})
 
 
 func _jack_out() -> void:
+	resolved.emit({"actor": &"decker", "action": &"jack_out", "target": null, "hit": true, "text": "JACKED OUT"})
 	for i in engaged_ic():
 		if i.def.family == &"lethal":
 			log.emit("%s strikes as you jack out" % i.def.display_name)
@@ -241,6 +254,8 @@ func _ic_act(who: ICInstance) -> void:
 			var r := dice.roll(who.rating, deck.detection())
 			log.emit("%s scans: %s" % [who.def.display_name, r.describe()])
 			tally.add(r.successes)
+			resolved.emit({"actor": who, "action": &"scan", "target": null, "hit": r.successes > 0, "roll": r,
+				"text": "+%d TALLY" % r.successes if r.successes > 0 else "NOTHING"})
 		_:
 			_ic_attack(who)
 
@@ -255,6 +270,9 @@ func _ic_attack(who: ICInstance) -> void:
 	log.emit("%s attacks: %s → %s" % [who.def.display_name, r.attack_roll.describe(), Damage.NAMES[r.final_level]])
 	var track := body if lethal else persona
 	track.apply(r.boxes)
+	resolved.emit({"actor": who, "action": &"lethal" if lethal else &"strike", "target": null, "hit": r.boxes > 0,
+		"level": r.final_level, "boxes": r.boxes, "crit": r.final_level >= Damage.Level.SERIOUS,
+		"crashed": persona.is_full() or body.is_full(), "roll": r.attack_roll, "text": Damage.NAMES[r.final_level]})
 	if body.is_full():
 		_end(&"flatlined")
 	elif persona.is_full():

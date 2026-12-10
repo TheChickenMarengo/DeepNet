@@ -45,3 +45,22 @@ func _ready() -> void:
 	rs.custom_minimum_size = Vector2(280, 32)
 	rs.value_changed.connect(func(v): _settings.retro_strength = v / 100.0; _settings.save_settings())
 	add_child(rs)
+	add_child(ThemeUtil.label("Fight animations", 14))
+	var bs := OptionButton.new()
+	bs.name = "BattleSpeed"
+	bs.add_item("Skip (results only)", 0)
+	bs.add_item("Normal", 1)
+	bs.add_item("Fast (2x)", 2)
+	bs.select(bs.get_item_index(_settings.battle_speed))
+	bs.item_selected.connect(func(i): _settings.battle_speed = bs.get_item_id(i); _settings.save_settings())
+	add_child(bs)
+	add_child(ThemeUtil.label("Sound effects volume", 14))
+	var vol := HSlider.new()
+	vol.name = "SfxVolume"
+	vol.min_value = 0
+	vol.max_value = 100
+	vol.step = 5
+	vol.value = _settings.sfx_volume * 100.0
+	vol.custom_minimum_size = Vector2(280, 32)
+	vol.value_changed.connect(func(v): _settings.sfx_volume = v / 100.0; _settings.save_settings())
+	add_child(vol)

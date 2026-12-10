@@ -153,3 +153,25 @@ func test_invalid_target_keeps_turn_and_pool():
 	enc.player_action(&"attack", null, 2)
 	assert_eq(enc.pool_remaining(), before)
 	assert_true(enc._waiting_for_decker)
+
+func test_resolved_events_describe_each_action():
+	var events := []
+	var d := Dice.new(4)
+	var t := SecurityTally.new(load("res://data/host_kessler_mori.tres").tally_sheet)
+	var w := ICInstance.new(load("res://data/ic_shredder.tres"), 5, &"entry")
+	var e := Encounter.new(d, load("res://data/decker_premade.tres"), load("res://data/deck_premade.tres"),
+		load("res://data/host_kessler_mori.tres"), t, ConditionTrack.new(10), ConditionTrack.new(10), [w] as Array[ICInstance])
+	e.resolved.connect(func(ev): events.append(ev))
+	e.start()
+	for i in 6:
+		if e.is_over():
+			break
+		e.player_action(&"attack", w, 0)
+	assert_gt(events.size(), 0)
+	var mine := events.filter(func(ev): return ev.actor is StringName and ev.action == &"attack")
+	assert_gt(mine.size(), 0)
+	for ev in mine:
+		assert_true(ev.has("level") and ev.has("roll") and ev.has("destroyed"))
+	var theirs := events.filter(func(ev): return ev.actor is ICInstance)
+	for ev in theirs:
+		assert_eq(ev.action, &"strike")
