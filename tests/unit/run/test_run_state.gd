@@ -164,7 +164,7 @@ func test_full_happy_path():
 	_move(&"index")
 	_op(&"locate")
 	assert_true(rs.file_located)
-	_move(&"nave")
+	assert_true(rs.move_to(&"nave"))   # revisit: no entry roll, so no forced dice
 	_move(&"vault")
 	_op(&"decrypt")
 	assert_true(rs.file_decrypted)
