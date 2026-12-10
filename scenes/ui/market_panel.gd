@@ -29,8 +29,8 @@ func _build() -> void:
 		line("Nothing to sell. Data from your own heists goes here.")
 	for i in career.loot().size():
 		var item: Dictionary = career.loot()[i]
-		var p := CareerRules.fence_price(int(item.grade), int(item.size), career.decker.data_brokerage)
-		row("%s (grade %d, size %d)" % [item.label, int(item.grade), int(item.size)], "Sell (%d Cr)" % p, "Sell_%d" % i,
+		var p := career.loot_price(item)
+		row("%s (grade %d)" % [item.label, int(item.grade)], "Sell (%d Cr)" % p, "Sell_%d" % i,
 			func(): say("Sold for %d Credits." % career.sell_loot(i)); changed.emit(); rebuild())
 
 

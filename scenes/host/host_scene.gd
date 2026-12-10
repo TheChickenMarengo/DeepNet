@@ -70,6 +70,7 @@ func _build() -> void:
 	store.name = "DataStore"
 	store.position = room_center(run.job.file_node)
 	add_child(store)
+	_paydata_markers()
 	persona = preload("res://scenes/persona/persona.tscn").instantiate()
 	persona.position = room_center(run.host.entry_node) + Vector3(0, 0.1, 6)
 	add_child(persona)
@@ -80,6 +81,40 @@ func _build() -> void:
 			persona.load_program(p.id, p.rating)
 	persona.program_handler = run.run_move_program
 	persona.noise.connect(run.make_noise)
+
+
+var paydata_markers := {}   # node id -> Node3D
+
+
+## Glowing data shards in side rooms that hold paydata; gone once grabbed.
+func _paydata_markers() -> void:
+	for id in run.paydata:
+		var root := Node3D.new()
+		root.name = "Paydata_%s" % id
+		root.position = room_center(id) + Vector3(0, 0, 4)   # clear of the props in every side room
+		for k in int(run.paydata[id]):
+			var shard := MeshInstance3D.new()
+			var pm := PrismMesh.new()
+			pm.size = Vector3(0.5, 0.9, 0.5)
+			shard.mesh = pm
+			shard.position = Vector3(k * 0.8, 0.9, 0)
+			shard.material_override = CathedralKit._glow(Color(0.5, 1.0, 0.6), 4.0)
+			root.add_child(shard)
+		var l := Label3D.new()
+		l.text = "PAYDATA"
+		l.position.y = 2.2
+		l.pixel_size = 0.01
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.modulate = Color(0.5, 1.0, 0.6)
+		root.add_child(l)
+		add_child(root)
+		paydata_markers[id] = root
+	run.operation_finished.connect(func(r: OpResult):
+		if r.op == &"paydata" and r.success:
+			for id in paydata_markers.keys():
+				if not run.paydata.has(id):
+					paydata_markers[id].queue_free()
+					paydata_markers.erase(id))
 
 
 ## Called when the persona runs into a room. Refused moves push the persona back.

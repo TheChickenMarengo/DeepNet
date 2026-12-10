@@ -21,6 +21,11 @@ extends Resource
 @export var story: bool = false
 ## Your own heist (from a lead): no client pays; the data goes to the fence.
 @export var heist: bool = false
+## A run with no client at all: just paydata (free runs at any host gate).
+@export var free: bool = false
+## A complication with real effects: clean (half pay if noticed), rival (the
+## host starts on edge, pays 25% more), moved (the file isn't in the vault).
+@export var complication_id: StringName = &""
 ## Which of the host theme's layouts this job's host uses (repeat visits differ).
 @export var layout: int = 0
 @export var buyer: String = ""

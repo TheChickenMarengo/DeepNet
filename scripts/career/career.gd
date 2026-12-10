@@ -216,6 +216,20 @@ func loot() -> Array:
 	return flags.get("loot", [])
 
 
+## Paydata has a fixed value; stolen files go by the fence's rate.
+func loot_price(item: Dictionary) -> int:
+	if item.has("value"):
+		return int(item.value)
+	return CareerRules.fence_price(int(item.grade), int(item.size), decker.data_brokerage)
+
+
+func add_paydata(host: HostDef, units: int) -> void:
+	var a: Array = loot()
+	a.append({"label": "%d unit%s of %s paydata" % [units, "s" if units != 1 else "", host.display_name], "grade": host.grade, "size": units,
+		"value": CareerRules.paydata_value(host.grade, units)})
+	flags["loot"] = a
+
+
 func add_loot(label: String, grade: int, size: int) -> void:
 	var a: Array = loot()
 	a.append({"label": label, "grade": grade, "size": size})
@@ -227,7 +241,7 @@ func sell_loot(index: int) -> int:
 	if index < 0 or index >= a.size():
 		return 0
 	var item: Dictionary = a[index]
-	var price := CareerRules.fence_price(int(item.grade), int(item.size), decker.data_brokerage)
+	var price := loot_price(item)
 	a.remove_at(index)
 	flags["loot"] = a
 	credits += price

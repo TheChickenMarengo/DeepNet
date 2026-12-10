@@ -10,8 +10,11 @@ const FILES := [["payroll records", 1], ["shipping manifests", 2], ["patient fil
 	["security rosters", 2], ["research data", 3], ["blackmail archive", 3], ["customer database", 3]]
 const CLIENTS := ["A rival firm", "An anonymous buyer", "A journalist", "A fixer in the Sprawl", "An insurance investigator",
 	"A union rep", "A data broker"]
-const COMPLICATIONS := ["", "", "The client wants it clean: no alarms.", "Someone else is hitting the same host tonight.",
-	"The file may have been moved since the tip came in."]
+## [id, text]. Blank ones mean no complication.
+const COMPLICATIONS := [["", ""], ["", ""], ["", ""],
+	["clean", "The client wants it clean: if the host notices you, they pay half."],
+	["rival", "Another crew is hitting the same host tonight: it starts on edge, but the client pays 25% extra."],
+	["moved", "The file was moved out of the vault. Locate it first, then find its room."]]
 
 
 ## Hosts that have something to steal: HostDef by NetMap gate node id.
@@ -96,5 +99,38 @@ static func side_job(h: HostDef, dice: Dice) -> JobDef:
 	j.title = "%s: %s" % [h.display_name, f[0]]
 	var client: String = CLIENTS[_pick(dice, CLIENTS.size())]
 	j.briefing = "%s wants the %s out of %s.%s" % [client, f[0], h.display_name, " It's encrypted." if j.encrypted else ""]
-	j.complication = COMPLICATIONS[(dice.d6() + dice.d6()) % COMPLICATIONS.size()]
+	var comp: Array = COMPLICATIONS[_pick(dice, COMPLICATIONS.size())]
+	j.complication_id = StringName(comp[0])
+	j.complication = comp[1]
+	if j.complication_id == &"moved":
+		var rooms := side_rooms(h)
+		if not rooms.is_empty():
+			j.file_node = rooms[_pick(dice, rooms.size())]
+	return j
+
+
+## Dead-end rooms that aren't the entry or the vault.
+static func side_rooms(h: HostDef) -> Array[StringName]:
+	var linked := {}
+	for n in h.nodes:
+		for l in n.links:
+			linked[l] = linked.get(l, 0) + 1
+			linked[n.id] = linked.get(n.id, 0) + 1
+	var out: Array[StringName] = []
+	for n in h.nodes:
+		if n.id != h.entry_node and n.id != h.vault_node() and int(linked.get(n.id, 0)) <= 1:
+			out.append(n.id)
+	return out
+
+
+## A run with no client at a host you have no job for: just paydata.
+static func free_job(h: HostDef) -> JobDef:
+	var j := JobDef.new()
+	j.free = true
+	j.host = h
+	j.id = StringName("free_%s" % h.id)
+	j.title = "Free run: %s" % h.display_name
+	j.briefing = "No client, no pay. Grab whatever paydata you can find in the side rooms and get out."
+	j.file_label = "nothing"
+	j.file_node = h.vault_node()
 	return j

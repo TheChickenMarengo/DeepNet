@@ -9,6 +9,8 @@ extends Node3D
 ## goes through seeded Dice.
 
 signal host_chosen(host: HostDef)
+## Career only: a host gate you have no job for — go in anyway for paydata.
+signal free_run(host: HostDef)
 signal message(text: String)
 signal node_discovered(node_id: StringName)
 signal traveled(node_id: StringName)
@@ -157,6 +159,9 @@ func try_interact() -> bool:
 		var host := map.host_def(n.id)
 		if host != null and job != null and job.host == host:
 			host_chosen.emit(host)
+			return true
+		if host != null and career != null:
+			free_run.emit(host)
 			return true
 		message.emit("%s: no contract here." % n.label)
 		return false

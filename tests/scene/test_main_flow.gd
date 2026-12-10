@@ -235,3 +235,17 @@ func test_quitting_a_hardcore_run_counts_as_dumpshock():
 	assert_eq(main.career.reputation, 3)
 	assert_eq(main.career.body_damage, 3)
 	assert_false(main.career.flags.has("in_run"))
+
+func test_rival_jobs_start_on_edge_and_free_runs_keep_your_job():
+	main.career = Career.create("Vex", CareerRules.recommended_decker(), &"balanced")
+	var j := JobBoard.side_job(load("res://data/host_redline.tres"), Dice.new(2))
+	j.complication_id = &"rival"
+	main.current_job = j
+	main.start_run()
+	assert_eq(main.run.tally.value, CareerRules.RIVAL_START_TALLY)
+	main.show_result(&"failed", false)
+	main.current_job = j
+	main.start_run(JobBoard.free_job(load("res://data/host_rustjaw.tres")))
+	assert_true(main.run.job.free)
+	main.show_result(&"success", false)
+	assert_eq(main.current_job, j, "the taken job is still yours")

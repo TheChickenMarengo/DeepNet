@@ -32,9 +32,23 @@ const DECKS := {
 }
 
 
+const RIVAL_BONUS := 0.25          # "another crew is hitting it tonight"
+const RIVAL_START_TALLY := 4
+const NOISY_CLEAN_JOB := 0.5       # "the client wants it clean" and you weren't
+
+
 static func job_pay(job: JobDef, clean: bool) -> int:
+	if job.free or job.heist:
+		return 0
 	var base := job.pay if job.pay > 0 else PAY_PER_GRADE * job.host.grade
-	return int(round(base * (1.0 + CLEAN_BONUS if clean else 1.0)))
+	var mult := 1.0 + CLEAN_BONUS if clean else 1.0
+	match job.complication_id:
+		&"clean":
+			if not clean:
+				mult = NOISY_CLEAN_JOB
+		&"rival":
+			mult *= 1.0 + RIVAL_BONUS
+	return int(round(base * mult))
 
 
 static func job_karma(job: JobDef, clean: bool) -> int:

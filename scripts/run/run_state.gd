@@ -22,6 +22,9 @@ const LOST_TRACK_SECONDS := 10.0
 ## Loud moves (rules sheet §7): detection radius doubles for this long.
 const LOUD_SECONDS := 1.5
 
+## Paydata in side rooms (node id -> units), and how much you've grabbed.
+var paydata := {}
+var paydata_units := 0
 ## Extra dice for an operation this run (a password found in the DeepNet), op -> dice.
 var bonus_dice := {}
 
@@ -67,6 +70,24 @@ func _init(p_job: JobDef, p_decker: DeckerDef, p_deck: DeckDef, p_dice: Dice) ->
 	tally = SecurityTally.new(host.tally_sheet)
 	tally.event_fired.connect(_on_tally_event)
 	current_node = host.entry_node
+	_place_paydata()
+
+
+## Side rooms (dead ends that aren't the entry or the file's room) may hold
+## paydata. Seeded from the job, so it doesn't use the run's dice.
+func _place_paydata() -> void:
+	var d := Dice.new(absi(hash(String(job.id) + String(host.id))) % 100000 + 1)
+	var linked := {}
+	for n in host.nodes:
+		for l in n.links:
+			linked[l] = linked.get(l, 0) + 1
+			linked[n.id] = linked.get(n.id, 0) + 1
+	for n in host.nodes:
+		var id: StringName = n.id
+		if id == host.entry_node or id == job.file_node or int(linked.get(id, 0)) > 1:
+			continue
+		if d.d6() >= 3:
+			paydata[id] = 1 + (1 if d.d6() >= 5 else 0)
 
 
 func detection_radius() -> float:
@@ -148,7 +169,7 @@ func move_to(node_id: StringName) -> bool:
 func start_operation(op: StringName, pool_spent: int) -> bool:
 	if not _can_start(op):
 		return false
-	var size := job.file_size if op == &"download" else 1
+	var size := job.file_size if op == &"download" else (int(paydata.get(current_node, 1)) if op == &"paydata" else 1)
 	var r := Operations.resolve(op, dice, decker, deck, host, pool_spent, wound_penalty(),
 		tally.alert_modifier(), size, int(bonus_dice.get(op, 0)))
 	dice_log.emit("%s: you roll %s; host rolls %s" % [Operations.DEFS[op].label, r.decker_roll.describe(), r.host_roll.describe()])
@@ -167,7 +188,7 @@ func jack_out() -> void:
 		encounter.player_action(&"jack_out", null, 0)
 		return
 	_cancel_operation()
-	_end_run(&"success" if has_file else &"failed")
+	_end_run(&"success" if has_file or job.free else &"failed")
 
 
 ## Scenes call this every physics frame per IC with real distance checks.
@@ -217,6 +238,8 @@ func _can_start(op: StringName) -> bool:
 				and (file_decrypted or not job.encrypted)
 		&"log_off":
 			return logged_on
+		&"paydata":
+			return logged_on and paydata.has(current_node)
 	return false
 
 
@@ -255,9 +278,12 @@ func _tick_operation(delta: float) -> void:
 				file_decrypted = true
 			&"download":
 				has_file = true
+			&"paydata":
+				paydata_units += int(paydata.get(current_node, 0))
+				paydata.erase(current_node)
 	operation_finished.emit(r)
 	if r.success and op == &"log_off":
-		_end_run(&"success" if has_file else &"failed")
+		_end_run(&"success" if has_file or job.free else &"failed")
 
 
 func _tick_ic(delta: float) -> void:

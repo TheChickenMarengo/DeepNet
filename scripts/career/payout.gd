@@ -26,6 +26,18 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 	career.persona_damage = 0 if run.persona.is_full() else run.persona.filled
 	career.flags.erase("in_run")
 	var got_it := p_outcome == &"success" and run.has_file
+	# Paydata comes home if you got out on your own feet (not forced out).
+	if run.paydata_units > 0:
+		if p_outcome == &"success" or p_outcome == &"failed":
+			career.add_paydata(host, run.paydata_units)
+			p.lines.append("Paydata: %d unit%s, worth %d Credits at the Exchange." % [run.paydata_units, "s" if run.paydata_units != 1 else "",
+				CareerRules.paydata_value(host.grade, run.paydata_units)])
+		else:
+			p.lines.append("The paydata was lost when you were thrown out.")
+	if job != null and job.free:
+		if p_outcome == &"dumpshocked":
+			p.reputation = CareerRules.REP_DUMPSHOCK
+		job = null      # no client: no pay, no reputation either way
 	if job != null and job.heist:
 		if got_it:
 			career.add_loot(job.file_label, host.grade, job.file_size)

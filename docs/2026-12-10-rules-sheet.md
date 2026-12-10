@@ -289,6 +289,20 @@ opens after about eight jobs. (The draft said "about four"; the career
 simulation, `CAREER=1 tools/balance_sim.gd`, shows eight with these rules:
 five grade 1 jobs to reach reputation 5, then three grade 2 jobs.)
 
+**Extras (added 2026-12-10, owner asked; numbers can change):**
+- **Paydata:** side rooms (dead ends that aren't the entry or the file's
+  room) may hold 1–2 units. "Grab paydata" is an operation (Index, Siphon,
+  3 s per unit). It sells at the Exchange for 150 × grade per unit, if you get
+  out on your own (lost when forced out).
+- **Free runs:** at any host gate you have no job for, go in anyway: no
+  client, no pay, no reputation (−3 if dumpshocked), just paydata.
+- **Better leads (Data Brokerage 3+):** the Broker sells one big lead (size
+  3) per host each run, for 100 × grade Credits.
+- **Complications:** "clean" (the client pays half if the host notices you,
+  i.e. the tally reaches its first threshold); "rival" (the host starts at
+  tally 4, the job pays 25% more); "moved" (the file isn't in the vault;
+  Locate tells you which room).
+
 **Courier runs:** at most 3 per run (owner decided 2026-12-10). Taking a
 packet uses one, delivered or not; the count resets after your next host run.
 Highway taps stay uncapped (20 s cooldown).

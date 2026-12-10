@@ -203,3 +203,11 @@ func test_couriers_are_capped_per_run():
 	assert_false(grid.start_courier(), "cap reached")
 	c.runs += 1
 	assert_true(grid.start_courier(), "a new run resets it")
+
+func test_a_host_gate_without_a_job_offers_a_free_run():
+	_career_grid()
+	grid.job = null
+	watch_signals(grid)
+	grid.set_near("Rustjaw Collective")
+	assert_true(grid.try_interact())
+	assert_signal_emitted(grid, "free_run")

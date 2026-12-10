@@ -10,6 +10,7 @@ const DEFS := {
 	&"decrypt": {"sub": &"vault", "prog": &"breach", "base": 10.0, "label": "Decrypt file"},
 	&"download": {"sub": &"vault", "prog": &"siphon", "base": 4.0, "label": "Download file"},
 	&"log_off": {"sub": &"gate", "prog": &"spoof", "base": 4.0, "label": "Log off"},
+	&"paydata": {"sub": &"index", "prog": &"siphon", "base": 3.0, "label": "Grab paydata"},
 }
 const CRIT_FAIL_TALLY := {&"log_on": 3}
 
@@ -36,7 +37,7 @@ static func resolve(op: StringName, dice: Dice, decker: DeckerDef, deck: DeckDef
 	r.tally_added = r.host_roll.successes
 	if r.decker_roll.critical_failure:
 		r.tally_added += CRIT_FAIL_TALLY.get(op, 0)
-	var base: float = d.base * (maxi(size, 1) if op == &"download" else 1)
+	var base: float = d.base * (maxi(size, 1) if op == &"download" or op == &"paydata" else 1)
 	r.duration = base if not r.success else maxf(1.0, base / r.decker_roll.successes)
 	return r
 

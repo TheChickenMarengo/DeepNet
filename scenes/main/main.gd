@@ -34,6 +34,8 @@ var net_map_screen: NetMapScreen
 var career: Career
 ## The job you've taken (career mode), or null.
 var current_job: JobDef
+## The job the current run is for (your taken job, or a free run).
+var run_job: JobDef
 var last_payout: Payout
 var node_panel: NodePanel
 var director: BattleDirector
@@ -269,6 +271,13 @@ func show_grid() -> void:
 		g.career = career
 	else:
 		g.setup(job, net_discovered)
+	g.free_run.connect(func(h: HostDef):
+		if career and (career.body_damage >= 7 or career.persona_damage >= 7) and not _hurt_warned:
+			_hurt_warned = true
+			grid_message.text = "You're badly hurt. Heal at the safe house, or press E again to go in anyway."
+			return
+		_hurt_warned = false
+		start_run(JobBoard.free_job(h)))
 	g.host_chosen.connect(func(_h):
 		# Badly hurt? Warn once; pressing E again goes in anyway.
 		if career and (career.body_damage >= 7 or career.persona_damage >= 7) and not _hurt_warned:
@@ -451,25 +460,35 @@ func _route_flash(text: String) -> void:
 	tw.tween_callback(flash.queue_free)
 
 
-func start_run() -> void:
+## Starts a run: your taken job, or `p_job` (a free run at another gate).
+func start_run(p_job: JobDef = null) -> void:
 	_clear()
 	state = &"run"
+	run_job = p_job if p_job else current_job
 	if career:
-		run = RunState.new(current_job, career.decker, career.deck, Dice.new())
+		run = RunState.new(run_job, career.decker, career.deck, Dice.new())
 		run.persona.filled = career.persona_damage
 		run.body.filled = career.body_damage
-		run.bonus_dice = career.bonus_dice(current_job.host.id)
-		run.analyzed = career.has_intel(current_job.host.id)
+		run.bonus_dice = career.bonus_dice(run_job.host.id)
+		run.analyzed = career.has_intel(run_job.host.id)
 		if career.hardcore and career.slot >= 0:
 			# Quitting mid-run can't dodge a flatline: on load it counts as a dumpshock.
 			career.flags["in_run"] = true
 			SaveGame.save(career, career.slot)
-		if career.host_on_alert(current_job.host.id):
+		if career.host_on_alert(run_job.host.id):
 			run.tally.value = Career.ALERT_START_TALLY   # still twitchy after your last heist
 	hud_pay_line = ""
-	if career and current_job:
-		hud_pay_line = ("Your heist: sell it to %s" % (current_job.buyer if current_job.buyer != "" else "the fence")) if current_job.heist \
-			else "Pays %d Credits (%d clean)" % [CareerRules.job_pay(current_job, false), CareerRules.job_pay(current_job, true)]
+	if career and run_job:
+		if run_job.complication_id == &"rival":
+			run.tally.value = maxi(run.tally.value, CareerRules.RIVAL_START_TALLY)
+		if run_job.free:
+			hud_pay_line = "No client: grab paydata in the side rooms"
+		elif run_job.heist:
+			hud_pay_line = "Your heist: sell it to %s" % (run_job.buyer if run_job.buyer != "" else "the fence")
+		else:
+			hud_pay_line = "Pays %d Credits (%d clean)" % [CareerRules.job_pay(run_job, false), CareerRules.job_pay(run_job, true)]
+		if run_job.complication != "":
+			hud_pay_line += "\n" + run_job.complication
 	else:
 		run = RunState.new(job, decker, deck, Dice.new())
 	var hs: HostScene = preload("res://scenes/host/host_scene.tscn").instantiate()
@@ -517,6 +536,11 @@ func start_run() -> void:
 	for n in [hs, flood, hud, dice_log, ops_menu, encounter_panel]:
 		n.process_mode = Node.PROCESS_MODE_PAUSABLE
 	run.run_ended.connect(func(o, f): show_result(o, f))
+	run.operation_finished.connect(func(r: OpResult):
+		if r.op == &"locate" and r.success and run.job.file_node != run.host.vault_node():
+			hud.show_message("Located: the file is in %s." % run.host.node_def(run.job.file_node).get("label", run.job.file_node))
+		elif r.op == &"paydata" and r.success:
+			hud.show_message("Paydata grabbed (%d units so far)." % run.paydata_units))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	hud.show_message("Press E and log on.")
 
@@ -525,11 +549,12 @@ func show_result(outcome: StringName, has_file: bool) -> void:
 	var tally := run.tally.value if run else 0
 	var persona_dmg := run.persona.filled if run else 0
 	var body_dmg := run.body.filled if run else 0
-	var the_job := current_job if career else job
+	var the_job := run_job if career else job
 	last_payout = null
 	if career and run:
-		last_payout = Payout.apply(career, current_job, run, outcome)
-		current_job = null
+		last_payout = Payout.apply(career, run_job, run, outcome)
+		if run_job == current_job:
+			current_job = null
 		if career.hardcore:
 			if outcome == &"flatlined":
 				SaveGame.delete(career.slot)
@@ -539,7 +564,7 @@ func show_result(outcome: StringName, has_file: bool) -> void:
 	state = &"result"
 	var titles := {&"success": "Success", &"failed": "Job failed", &"dumpshocked": "Dumpshocked", &"flatlined": "Flatlined"}
 	var lines := {
-		&"success": "You got out with the %s." % (the_job.file_label if the_job else "data"),
+		&"success": ("You got out clean." if the_job and the_job.free else "You got out with the %s." % (the_job.file_label if the_job else "data")),
 		&"failed": "You got out, but without the file.",
 		&"dumpshocked": "Thrown out of the DeepNet. Your head is ringing and the file is gone.",
 		&"flatlined": "The IC found your body through the wire. This career is over.",
