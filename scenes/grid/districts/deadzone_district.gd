@@ -24,7 +24,9 @@ func _build() -> void:
 		if nid == landing:
 			continue
 		var target := to_local_pos(map.node(nid).pos)
+		var first := tiles.size()
 		_chain(lp + Vector3(0, 0, -25), target, slab, edge)
+		_side_cache(tiles.slice(first), slab, edge)
 		_tile(target, Vector2(16, 16), slab, edge)   # a platform to stand on at the node
 	_debris(dim)
 	_pylons(edge)
@@ -64,6 +66,20 @@ func _chain(a: Vector3, b: Vector3, slab: Material, edge: Material) -> void:
 		_tile(nxt2, Vector2(6, 6), slab, edge)
 		cur = nxt2
 		cur_half = 3.0
+
+
+## A small platform off the side of a chain, a running jump away, with a cache.
+func _side_cache(chain: Array, slab: Material, edge: Material) -> void:
+	if chain.size() < 6:
+		return
+	var a: StaticBody3D = chain[chain.size() / 2]
+	var b: StaticBody3D = chain[chain.size() / 2 + 1]
+	var along := (b.position - a.position)
+	along.y = 0
+	var side := along.normalized().cross(Vector3.UP)
+	var p := a.position + Vector3(0, 0.5, 0) + side * (5.0 + MIN_GAP + 1.0) + Vector3(0, 0.8, 0)
+	_tile(p, Vector2(4, 4), slab, edge)
+	cache_points.append(p + Vector3(0, 1.2, 0))
 
 
 func _tile(c: Vector3, size: Vector2, slab: Material, edge: Material, yaw := 0.0) -> StaticBody3D:

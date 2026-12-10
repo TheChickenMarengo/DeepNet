@@ -76,6 +76,8 @@ func _links_between_roofs(roofs: Array, trim: Material) -> void:
 				var mid := (a + b) * 0.5 + Vector3(0, 2.0, 0)
 				rails.append(CityKit.rail(self, [a + lift, mid, b + lift], info.color, 0.18))
 				made += 1
+				if made % 4 == 1:
+					cache_points.append(mid + Vector3(0, 0.9, 0))   # grab it while grinding
 			elif r() < 0.25:
 				add_child(CityKit.tube(CityKit.curve_through([a + Vector3(0, 3, 0), (a + b) * 0.5 + Vector3(0, 1.5, 0), b + Vector3(0, 3, 0)]),
 					0.05, cable, 4))

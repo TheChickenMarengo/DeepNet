@@ -25,12 +25,12 @@ static func target_number(op: StringName, deck: DeckDef, host: HostDef, wound_pe
 
 
 static func resolve(op: StringName, dice: Dice, decker: DeckerDef, deck: DeckDef, host: HostDef,
-		pool_spent: int, wound_penalty: int, alert_mod: int, size: int = 1) -> OpResult:
+		pool_spent: int, wound_penalty: int, alert_mod: int, size: int = 1, extra_dice: int = 0) -> OpResult:
 	var d: Dictionary = DEFS[op]
 	var r := OpResult.new()
 	r.op = op
 	var spent := Dice.clamp_pool_spend(pool_spent, hacking_pool(decker, deck))
-	r.decker_roll = dice.roll(decker.computer + spent, target_number(op, deck, host, wound_penalty, alert_mod))
+	r.decker_roll = dice.roll(decker.computer + spent + extra_dice, target_number(op, deck, host, wound_penalty, alert_mod))
 	r.host_roll = dice.roll(host.security_dice(), deck.detection())
 	r.success = r.decker_roll.successes >= 1
 	r.tally_added = r.host_roll.successes

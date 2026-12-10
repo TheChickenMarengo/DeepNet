@@ -3,6 +3,8 @@ extends Resource
 ## A host system: grade, subsystems, tally sheet and node graph (rules sheet §4).
 
 @export var display_name: String = ""
+## Matches the NetMap gate's "host" (e.g. kessler_mori).
+@export var id: StringName = &""
 @export_range(1, 5) var grade: int = 1
 @export var gate: int = 4
 @export var control: int = 4

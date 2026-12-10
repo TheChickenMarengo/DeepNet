@@ -130,3 +130,67 @@ func test_other_public_nodes_describe_themselves():
 	grid.set_near("Safe House")
 	assert_false(grid.try_interact())
 	assert_signal_emitted(grid, "message")
+
+func _career_grid() -> Career:
+	var c := Career.create("Vex", CareerRules.recommended_decker(), &"balanced")
+	grid.queue_free()
+	grid = preload("res://scenes/grid/grid.tscn").instantiate()
+	grid.setup(job, c.discovered)
+	grid.career = c
+	add_child_autofree(grid)
+	return c
+
+func test_career_public_nodes_open_panels():
+	_career_grid()
+	watch_signals(grid)
+	grid.set_near("Safe House")
+	grid.try_interact()
+	assert_signal_emitted_with_parameters(grid, "node_used", [&"sprawl_safehouse"])
+
+func test_caches_spawn_and_pay_once():
+	var c := _career_grid()
+	assert_gt(grid.caches.size(), 0, "the Core has caches")
+	var cid: String = grid.caches.keys()[0]
+	var before := c.credits + c.owned.size()
+	grid.collect_cache(cid)
+	assert_gt(c.credits + c.owned.size(), before)
+	assert_true(c.has_item("caches", cid))
+	var after := c.credits
+	grid.collect_cache(cid)
+	assert_eq(c.credits, after, "once only")
+
+func test_every_district_has_cache_spots():
+	_career_grid()
+	for did in [&"sprawl", &"harbour", &"deadzone"]:
+		grid.discovered[grid.map.nodes_in(did)[0]] = true
+		grid.travel_to(grid.map.nodes_in(did)[0])
+		var n := 0
+		for cid in grid.caches:
+			if String(cid).begins_with(String(did)):
+				n += 1
+		assert_gt(n, 0, "%s has caches" % did)
+
+func test_courier_delivers_for_credits_and_blocks_travel():
+	var c := _career_grid()
+	assert_true(grid.start_courier())
+	assert_true(grid.courier_active())
+	assert_false(grid.travel_to(&"core_plaza"), "no map travel while carrying")
+	var before := c.credits
+	grid.persona.global_position = grid.map.node(grid.courier_target).pos
+	grid._tick_courier(0.1)
+	assert_false(grid.courier_active())
+	assert_gt(c.credits, before)
+
+func test_courier_fails_when_time_runs_out():
+	var c := _career_grid()
+	grid.start_courier()
+	var before := c.credits
+	grid._tick_courier(9999.0)
+	assert_false(grid.courier_active())
+	assert_eq(c.credits, before)
+
+func test_tapping_a_highway_has_a_cooldown():
+	_career_grid()
+	grid.tap_highway()
+	assert_gt(grid._tap_cd, 0.0)
+	assert_eq(grid.tap_highway(), 0)

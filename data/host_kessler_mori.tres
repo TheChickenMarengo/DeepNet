@@ -38,6 +38,7 @@ kind = &"shutdown"
 
 [resource]
 script = ExtResource("1_2ytar")
+id = &"kessler_mori"
 display_name = "Kessler-Mori Financial"
 grade = 3
 gate = 6

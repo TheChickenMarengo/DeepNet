@@ -13,6 +13,9 @@ signal message(text: String)
 signal node_discovered(node_id: StringName)
 signal traveled(node_id: StringName)
 signal district_entered(district_id: StringName)
+signal node_used(node_id: StringName)
+signal courier_tick(seconds_left: float, target_label: String)
+signal career_changed
 
 const SKY := preload("res://shaders/smog_sky.gdshader")
 const GROUND := preload("res://shaders/grid_ground.gdshader")
@@ -35,6 +38,8 @@ const HIGHWAY_SPECS := [
 	{"color": Color(0.24, 0.94, 0.82), "to": &"harbour", "points": [Vector3(16, 3.0, 30), Vector3(200, 35, 45), Vector3(600, 45, 25), Vector3(900, 35, -60), Vector3(1085, 3.0, -102)]},
 	{"color": Color(0.71, 1.0, 0.42), "to": &"deadzone", "points": [Vector3(-24, 3.0, -16), Vector3(-90, 40, -200), Vector3(-110, 55, -500), Vector3(-60, 40, -800), Vector3(0, 3.0, -905)]},
 ]
+const TAP_COOLDOWN := 20.0
+const CACHE_PROGRAMS := [&"blink", &"gravity", &"wallwalker", &"railrider"]
 const NEWS := [
 	"MARKETS // Kessler-Mori stock up 3% on rumours of a data-vault upgrade",
 	"WEATHER // Data storm warning for the Dead Zone tonight",
@@ -47,6 +52,14 @@ const NEWS := [
 
 var job: JobDef
 var map: NetMap
+## The career playing (null in a quick run): public nodes, caches, couriers, taps.
+var career: Career
+var courier_target: StringName = &""
+var courier_left := 0.0
+var caches := {}                 # cache id -> Area3D (in built districts)
+var _courier_beacon: Node3D
+var _courier_pay := 0
+var _tap_cd := 0.0
 var persona: Persona
 var highways: Array[Path3D] = []
 var discovered := {}             # node id -> true; shared with Main so it lasts between visits
@@ -124,9 +137,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Use whatever you're standing at. Returns true if a host was chosen.
 func try_interact() -> bool:
+	if career and persona and persona.move_state == &"ride":
+		tap_highway()
+		return false
 	if _near.is_empty():
 		return false
 	var n: Dictionary = _near
+	if career and n.kind != &"gate" and n.kind != &"plaza":
+		node_used.emit(n.id)
+		return false
 	if n.kind == &"gate":
 		var host := map.host_def(n.id)
 		if host != null and job != null and job.host == host:
@@ -162,9 +181,9 @@ func set_near(label: String) -> void:
 
 
 ## Fast travel along the network to a node you've found. Builds the district
-## first so there's ground under you.
+## first so there's ground under you. Not while carrying a courier packet.
 func travel_to(node_id: StringName) -> bool:
-	if not map.nodes.has(node_id) or not discovered.has(node_id) or persona == null:
+	if not map.nodes.has(node_id) or not discovered.has(node_id) or persona == null or courier_active():
 		return false
 	var n: Dictionary = map.node(node_id)
 	_ensure_district(n.district)
@@ -191,6 +210,145 @@ func post_news(text: String) -> void:
 
 func is_built(district_id: StringName) -> bool:
 	return districts.has(district_id)
+
+
+# --- career extras: caches, couriers, highway taps ---------------------------------
+
+## Hidden caches: each district offers spots you can reach; found ones stay found.
+func _spawn_caches(d: District) -> void:
+	if career == null:
+		return
+	var spots := d.cache_spots()
+	for i in spots.size():
+		var cid := "%s_%d" % [d.id, i]
+		if career.has_item("caches", cid):
+			continue
+		var area := Area3D.new()
+		area.name = "Cache_" + cid
+		area.position = spots[i]
+		var cs := CollisionShape3D.new()
+		var sph := SphereShape3D.new()
+		sph.radius = 2.2
+		cs.shape = sph
+		area.add_child(cs)
+		var cube := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.9, 0.9, 0.9)
+		cube.mesh = bm
+		cube.name = "Cube"
+		cube.material_override = CityKit.emissive(Color(1.0, 0.9, 0.3), 5.0)
+		area.add_child(cube)
+		var l := OmniLight3D.new()
+		l.light_color = Color(1.0, 0.85, 0.3)
+		l.omni_range = 8.0
+		l.light_energy = 2.0
+		area.add_child(l)
+		area.body_entered.connect(func(b): if b is Persona: collect_cache(cid))
+		d.add_child(area)
+		caches[cid] = area
+
+
+func collect_cache(cid: String) -> void:
+	if career == null or not career.add_item("caches", cid):
+		return
+	var area: Area3D = caches.get(cid)
+	if area and is_instance_valid(area):
+		area.queue_free()
+	caches.erase(cid)
+	# What's inside is fixed per cache, so it can't be farmed by reloading.
+	var h := absi(hash(cid))
+	var text := ""
+	if h % 5 == 0:
+		var prog: StringName = CACHE_PROGRAMS[h % CACHE_PROGRAMS.size()]
+		if career.owned.get(prog, 0) < 2:
+			career.owned[prog] = 2
+			text = "Cache cracked: %s 2! Load it at your safe house." % NodePanels.PROGRAMS.get(prog, String(prog))
+	if text == "":
+		var credits := 150 + (h % 11) * 25
+		career.credits += credits
+		text = "Cache cracked: %d Credits." % credits
+	message.emit(text)
+	career_changed.emit()
+
+
+func courier_active() -> bool:
+	return courier_target != &""
+
+
+## A packet for another public node, against the clock.
+func start_courier() -> bool:
+	if career == null or courier_active() or persona == null:
+		return false
+	var here := persona.global_position
+	var best: StringName = &""
+	var best_d := 0.0
+	var dice := Dice.new(career.runs * 31 + career.flags.get("couriers", []).size() * 7 + 5)
+	var choices: Array[StringName] = []
+	for nid in map.nodes:
+		var n: Dictionary = map.node(nid)
+		if n.kind == &"gate" or n.kind == &"plaza" or here.distance_to(n.pos) < 150.0:
+			continue
+		choices.append(nid)
+	if choices.is_empty():
+		return false
+	best = choices[(dice.d6() * 7 + dice.d6()) % choices.size()]
+	best_d = here.distance_to(map.node(best).pos)
+	courier_target = best
+	courier_left = best_d / 12.0 + 25.0
+	_courier_pay = 100 + int(best_d / 5.0)
+	_courier_beacon = MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 2.5
+	cm.bottom_radius = 2.5
+	cm.height = 400.0
+	(_courier_beacon as MeshInstance3D).mesh = cm
+	(_courier_beacon as MeshInstance3D).material_override = CityKit.additive(Color(1.0, 0.85, 0.3), 0.4)
+	_courier_beacon.position = map.node(best).pos + Vector3(0, 200, 0)
+	add_child(_courier_beacon)
+	message.emit("Courier: get the packet to %s in %d seconds. Follow the gold beam." % [map.node(best).label, int(courier_left)])
+	return true
+
+
+func _end_courier(delivered: bool) -> void:
+	if delivered:
+		career.credits += _courier_pay
+		career.add_item("couriers", "%d_%s" % [career.runs, courier_target])
+		message.emit("Delivered! +%d Credits." % _courier_pay)
+		career_changed.emit()
+	else:
+		message.emit("Courier run failed: too slow. The packet expired.")
+	courier_target = &""
+	if _courier_beacon:
+		_courier_beacon.queue_free()
+		_courier_beacon = null
+
+
+func _tick_courier(delta: float) -> void:
+	if not courier_active():
+		return
+	courier_left -= delta
+	var target: Vector3 = map.node(courier_target).pos
+	if persona.global_position.distance_to(target) < 9.0:
+		_end_courier(true)
+	elif courier_left <= 0.0:
+		_end_courier(false)
+	else:
+		courier_tick.emit(courier_left, map.node(courier_target).label)
+
+
+## While riding a highway: skim a stray packet (Computer vs TN 5).
+func tap_highway() -> int:
+	if career == null or _tap_cd > 0.0:
+		message.emit("Tap cooling down.")
+		return 0
+	_tap_cd = TAP_COOLDOWN
+	var r := _dice.roll(career.decker.computer, 5)
+	var gain := r.successes * 25
+	career.credits += gain
+	message.emit("Highway tap: %s → %s" % [r.describe(), ("+%d Credits" % gain) if gain > 0 else "nothing"])
+	if gain > 0:
+		career_changed.emit()
+	return gain
 
 
 # --- world ------------------------------------------------------------------------
@@ -640,6 +798,7 @@ func _ensure_district(did: StringName) -> void:
 	d.build()
 	add_child(d)
 	districts[did] = d
+	_spawn_caches(d)
 	if _skylines.has(did):
 		_skylines[did].visible = false
 	for r in d.rails:
@@ -651,6 +810,9 @@ func _free_district(did: StringName) -> void:
 	if not districts.has(did):
 		return
 	var d: District = districts[did]
+	for cid in caches.keys():
+		if String(cid).begins_with(String(did) + "_"):
+			caches.erase(cid)
 	for r in d.rails:
 		highways.erase(r)
 	districts.erase(did)
@@ -827,3 +989,11 @@ func _process(delta: float) -> void:
 			_update_streaming()
 			_check_discovery()
 	_tick_event(delta)
+	_tap_cd = maxf(0.0, _tap_cd - delta)
+	if persona:
+		_tick_courier(delta)
+	for cid in caches:
+		var cube := (caches[cid] as Node).get_node_or_null("Cube")
+		if cube:
+			cube.rotation.y += delta * 2.0
+			cube.rotation.x += delta * 1.3

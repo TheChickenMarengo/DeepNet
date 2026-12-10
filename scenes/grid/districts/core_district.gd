@@ -41,3 +41,10 @@ func _build() -> void:
 			add_sign(SIGNS[sign_i % SIGNS.size()], p + Vector3(0, minf(h * 0.5, 30.0) + r() * 10.0, sz * 0.5 + 0.3),
 				Color.from_hsv(r(), 0.85, 1.0), r() < 0.5)
 			sign_i += 1
+	# Caches float on the Core's own highways: grab them as you ride past.
+	for spec in Grid.HIGHWAY_SPECS:
+		if spec.has("to"):
+			continue
+		var c := CityKit.curve_through(spec.points)
+		var at := c.sample_baked(c.get_baked_length() * 0.6)
+		cache_points.append(to_local_pos(at) + Vector3(0, 0.9, 0))

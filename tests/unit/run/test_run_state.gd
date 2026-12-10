@@ -264,3 +264,9 @@ func test_premade_deck_carries_a_movement_program():
 	var d: DeckDef = load("res://data/deck_premade.tres")
 	assert_eq(d.validate().size(), 0)
 	assert_true(d.programs.any(func(p): return MovePrograms.is_movement(p.id)))
+
+func test_password_bonus_dice_join_the_roll():
+	rs.bonus_dice = {&"log_on": 2}
+	_force_success_op()
+	rs.start_operation(&"log_on", 0)
+	assert_eq(rs._pending.decker_roll.dice.size(), 7, "Computer 5 + 2 password dice")

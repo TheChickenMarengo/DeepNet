@@ -157,6 +157,81 @@ func repair() -> bool:
 	return true
 
 
+# --- what you've found ------------------------------------------------------------
+
+## A set-like list stored in flags (read info nodes, asked questions, caches...).
+func has_item(key: String, item: String) -> bool:
+	return (flags.get(key, []) as Array).has(item)
+
+
+func add_item(key: String, item: String) -> bool:
+	var a: Array = flags.get(key, [])
+	if a.has(item):
+		return false
+	a.append(item)
+	flags[key] = a
+	return true
+
+
+func add_lead(lead: Dictionary) -> bool:
+	for l in leads:
+		if l.get("id") == lead.get("id"):
+			return false
+	leads.append(lead.duplicate(true))
+	return true
+
+
+func remove_lead(id: String) -> void:
+	for i in leads.size():
+		if String(leads[i].get("id", "")) == id:
+			leads.remove_at(i)
+			return
+
+
+func add_password(host: String, op: String, dice: int, label: String) -> bool:
+	var pw: Dictionary = flags.get("passwords", {})
+	if pw.has(host) and int(pw[host].dice) >= dice:
+		return false
+	pw[host] = {"op": op, "dice": dice, "label": label}
+	flags["passwords"] = pw
+	return true
+
+
+## Extra dice your passwords give on a host, op -> dice.
+func bonus_dice(host_id: StringName) -> Dictionary:
+	var pw: Dictionary = flags.get("passwords", {})
+	if not pw.has(String(host_id)):
+		return {}
+	return {StringName(pw[String(host_id)].op): int(pw[String(host_id)].dice)}
+
+
+func has_intel(host_id: StringName) -> bool:
+	return has_item("intel", String(host_id))
+
+
+## Stolen data you haven't sold yet: [{label, grade, size}].
+func loot() -> Array:
+	return flags.get("loot", [])
+
+
+func add_loot(label: String, grade: int, size: int) -> void:
+	var a: Array = loot()
+	a.append({"label": label, "grade": grade, "size": size})
+	flags["loot"] = a
+
+
+func sell_loot(index: int) -> int:
+	var a: Array = loot()
+	if index < 0 or index >= a.size():
+		return 0
+	var item: Dictionary = a[index]
+	var price := CareerRules.fence_price(int(item.grade), int(item.size), decker.data_brokerage)
+	a.remove_at(index)
+	flags["loot"] = a
+	credits += price
+	return price
+
+
 func can_take(job: JobDef) -> bool:
 	return reputation >= CareerRules.min_reputation(job) and not (job.story and finished_jobs.has(job.id))
 

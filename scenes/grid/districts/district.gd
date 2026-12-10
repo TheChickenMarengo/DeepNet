@@ -30,6 +30,15 @@ func _build() -> void:
 	pass
 
 
+## Where this district hides caches (local positions you can reach). Built
+## districts fill this in during `_build()`.
+var cache_points: Array[Vector3] = []
+
+
+func cache_spots() -> Array[Vector3]:
+	return cache_points
+
+
 func r() -> float:
 	return CityKit.rand(dice)
 

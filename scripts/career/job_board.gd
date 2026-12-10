@@ -54,6 +54,27 @@ static func all_jobs(career: Career) -> Array[JobDef]:
 	return out
 
 
+## Your own heist from a lead: same run, no client; the data goes to the fence.
+static func heist_job(lead: Dictionary) -> JobDef:
+	var m := NetMap.load_default()
+	var h := m.host_def(StringName(lead.get("gate", "")))
+	if h == null:
+		return null
+	var j := JobDef.new()
+	j.heist = true
+	j.host = h
+	j.id = StringName(lead.get("id", "heist"))
+	j.title = "Heist: %s" % lead.get("title", "")
+	j.file_label = String(lead.get("data", "data"))
+	j.file_id = StringName(j.file_label.to_snake_case())
+	j.file_size = int(lead.get("size", 1))
+	j.file_node = h.vault_node()
+	j.encrypted = j.file_size >= 2
+	j.buyer = String(lead.get("buyer", ""))
+	j.briefing = "Your own job. Get the %s out of %s and sell it to %s." % [j.file_label, h.display_name, j.buyer if j.buyer != "" else "the fence"]
+	return j
+
+
 static func side_job(h: HostDef, dice: Dice) -> JobDef:
 	var f: Array = FILES[dice.d6() % FILES.size()]
 	var j := JobDef.new()

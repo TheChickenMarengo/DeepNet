@@ -22,6 +22,9 @@ const LOST_TRACK_SECONDS := 10.0
 ## Loud moves (rules sheet §7): detection radius doubles for this long.
 const LOUD_SECONDS := 1.5
 
+## Extra dice for an operation this run (a password found in the DeepNet), op -> dice.
+var bonus_dice := {}
+
 var job: JobDef
 var host: HostDef
 var decker: DeckerDef
@@ -147,7 +150,7 @@ func start_operation(op: StringName, pool_spent: int) -> bool:
 		return false
 	var size := job.file_size if op == &"download" else 1
 	var r := Operations.resolve(op, dice, decker, deck, host, pool_spent, wound_penalty(),
-		tally.alert_modifier(), size)
+		tally.alert_modifier(), size, int(bonus_dice.get(op, 0)))
 	dice_log.emit("%s: you roll %s; host rolls %s" % [Operations.DEFS[op].label, r.decker_roll.describe(), r.host_roll.describe()])
 	operation = op
 	operation_time_left = r.duration

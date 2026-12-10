@@ -35,6 +35,7 @@ var career: Career
 ## The job you've taken (career mode), or null.
 var current_job: JobDef
 var last_payout: Payout
+var node_panel: NodePanel
 
 
 func _ready() -> void:
@@ -64,7 +65,7 @@ func _clear() -> void:
 	if is_instance_valid(creator):
 		creator.queue_free()
 		creator = null
-	for n in [hud, ops_menu, dice_log, encounter_panel, pause_menu, grid_message, net_map_screen]:
+	for n in [hud, ops_menu, dice_log, encounter_panel, pause_menu, grid_message, net_map_screen, node_panel]:
 		if is_instance_valid(n):
 			n.queue_free()
 	if is_instance_valid(flood):
@@ -249,6 +250,7 @@ func show_grid() -> void:
 	var g: Grid = preload("res://scenes/grid/grid.tscn").instantiate()
 	if career:
 		g.setup(current_job, career.discovered)
+		g.career = career
 	else:
 		g.setup(job, net_discovered)
 	g.host_chosen.connect(func(_h): start_run())
@@ -262,6 +264,7 @@ func show_grid() -> void:
 	mark.position = Vector3(0, 1.1, 0.6)
 	mark.rotation_degrees.y = 180.0
 	g.persona.pivot.add_child(mark)
+	_hook_career_grid(g)
 	var hint := "M opens the DeepNet map. Kessler-Mori's gold ziggurat is straight ahead: press E at its gate. Jump up at a launch pad to ride a highway to another district."
 	if career:
 		hint = "%s · %d Credits · %d karma · reputation %d. M opens the map. %s" % [career.name, career.credits, career.karma, career.reputation,
@@ -277,9 +280,63 @@ func show_grid() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+## Career-only: public nodes open their windows; couriers and caches report.
+func _hook_career_grid(g: Grid) -> void:
+	if career == null:
+		return
+	g.node_used.connect(open_node_panel)
+	g.career_changed.connect(_refresh_grid_hint)
+	g.courier_tick.connect(func(left, target):
+		if is_instance_valid(grid_message):
+			grid_message.text = "Courier: %s in %d s" % [target, int(left)])
+
+
+func _refresh_grid_hint() -> void:
+	if career == null or not is_instance_valid(grid_message):
+		return
+	grid_message.text = "%s · %d Credits · %d karma · reputation %d. %s" % [career.name, career.credits, career.karma, career.reputation,
+		("Your job: %s. Go to %s's gate and press E." % [current_job.title, current_job.host.display_name]) if current_job else "M opens the map. Find a job kiosk, or plan a heist at your safe house."]
+
+
+func open_node_panel(nid: StringName) -> void:
+	if state != &"grid" or career == null or is_instance_valid(node_panel) or not (world is Grid):
+		return
+	var g: Grid = world
+	var n := g.map.node(nid)
+	node_panel = NodePanels.make(n.kind, n, career)
+	if node_panel == null:
+		return
+	ui.add_child(node_panel)
+	g.persona.input_enabled = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	node_panel.closed.connect(close_node_panel)
+	node_panel.changed.connect(func():
+		g.persona.apply_look(look, career.deck)
+		_refresh_grid_hint())
+	node_panel.job_taken.connect(func(j: JobDef):
+		current_job = j
+		g.job = j
+		_refresh_grid_hint())
+	node_panel.courier_requested.connect(func():
+		close_node_panel()
+		g.start_courier())
+
+
+func close_node_panel() -> void:
+	if is_instance_valid(node_panel):
+		node_panel.queue_free()
+	node_panel = null
+	if state == &"grid" and world is Grid:
+		(world as Grid).persona.input_enabled = true
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
 ## The DeepNet map over the grid. Travel rides you to a node you've found.
 func open_map() -> void:
-	if state != &"grid" or world == null or is_instance_valid(net_map_screen):
+	if state != &"grid" or world == null or is_instance_valid(net_map_screen) or is_instance_valid(node_panel):
+		return
+	if (world as Grid).courier_active():
+		grid_message.text = "No map travel while you carry a courier packet."
 		return
 	var g: Grid = world
 	net_map_screen = NetMapScreen.new()
@@ -327,6 +384,8 @@ func start_run() -> void:
 		run = RunState.new(current_job, career.decker, career.deck, Dice.new())
 		run.persona.filled = career.persona_damage
 		run.body.filled = career.body_damage
+		run.bonus_dice = career.bonus_dice(current_job.host.id)
+		run.analyzed = career.has_intel(current_job.host.id)
 	else:
 		run = RunState.new(job, decker, deck, Dice.new())
 	var hs: HostScene = preload("res://scenes/host/host_scene.tscn").instantiate()

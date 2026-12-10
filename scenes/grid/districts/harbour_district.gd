@@ -20,6 +20,7 @@ func _build() -> void:
 	var xforms := []
 	var colours := []
 	var steel := CityKit.dark(Color(0.07, 0.08, 0.09), 0.7, 0.4)
+	var stacks := []    # [local centre, height in containers]
 	var row := -radius
 	while row < radius:
 		var col := -radius
@@ -36,6 +37,7 @@ func _build() -> void:
 				cs.shape = box
 				body.add_child(cs)
 				add_child(body)
+				stacks.append([c, stack])
 				for k in stack:
 					xforms.append(Transform3D(Basis(), c + Vector3(0, CONTAINER.y * (k + 0.5), 0)))
 					colours.append(COLOURS[int(r() * COLOURS.size()) % COLOURS.size()])
@@ -51,12 +53,42 @@ func _build() -> void:
 	mat.shader = preload("res://shaders/container.gdshader")
 	mmi.material_override = mat
 	add_child(mmi)
+	_climbable_caches(stacks)
 	_cranes(steel)
 	_floodlights(steel)
 	_sea()
 	for nid in map.nodes_in(id):
 		if map.node(nid).kind == &"market":
 			loiterers(map.node(nid).pos, 4)
+
+
+## Caches on the highest stacks you can climb to: from the ground you can get
+## onto a one-high stack, and from any stack onto a neighbour at most one
+## container higher.
+func _climbable_caches(stacks: Array) -> void:
+	var reach := {}
+	var frontier := []
+	for i in stacks.size():
+		if stacks[i][1] <= 1:
+			reach[i] = true
+			frontier.append(i)
+	while not frontier.is_empty():
+		var i: int = frontier.pop_back()
+		var a: Vector3 = stacks[i][0]
+		for j in stacks.size():
+			if reach.has(j):
+				continue
+			var b: Vector3 = stacks[j][0]
+			if absf(a.x - b.x) <= CONTAINER.x + 1.6 and absf(a.z - b.z) <= CONTAINER.z + 1.3 \
+					and int(stacks[j][1]) <= int(stacks[i][1]) + 1:
+				reach[j] = true
+				frontier.append(j)
+	var best := reach.keys()
+	best.sort_custom(func(x, y): return stacks[x][1] > stacks[y][1])
+	for k in mini(3, best.size()):
+		var s: Array = stacks[best[k]]
+		if int(s[1]) >= 2:
+			cache_points.append((s[0] as Vector3) + Vector3(0, int(s[1]) * CONTAINER.y + 1.2, 0))
 
 
 func _cranes(steel: Material) -> void:

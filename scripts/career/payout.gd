@@ -20,10 +20,24 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 	var first: int = host.tally_sheet[0].at if host.tally_sheet.size() > 0 else 9999
 	p.clean = run.tally.value < first
 	career.runs += 1
+	career.flags["last_outcome"] = String(p_outcome)
 	career.body_damage = run.body.filled
 	career.persona_damage = run.persona.filled
 	var got_it := p_outcome == &"success" and run.has_file
-	if job != null:
+	if job != null and job.heist:
+		if got_it:
+			career.add_loot(job.file_label, host.grade, job.file_size)
+			career.remove_lead(String(job.id))
+			p.karma = host.grade
+			p.reputation = host.grade
+			p.lines.append("You have the %s. Sell it at the Harbour Exchange: about %d Credits." % [job.file_label,
+				CareerRules.fence_price(host.grade, job.file_size, career.decker.data_brokerage)])
+		elif p_outcome == &"dumpshocked":
+			p.reputation = CareerRules.REP_DUMPSHOCK
+			p.lines.append("Dumpshocked, and the data is gone. The lead is still good.")
+		else:
+			p.lines.append("You got out without the data. The lead is still good.")
+	elif job != null:
 		if got_it:
 			p.credits = CareerRules.job_pay(job, p.clean)
 			p.karma = CareerRules.job_karma(job, p.clean)

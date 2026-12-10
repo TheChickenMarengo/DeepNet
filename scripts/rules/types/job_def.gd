@@ -19,3 +19,6 @@ extends Resource
 @export_multiline var complication: String = ""
 @export var anonymous: bool = false
 @export var story: bool = false
+## Your own heist (from a lead): no client pays; the data goes to the fence.
+@export var heist: bool = false
+@export var buyer: String = ""

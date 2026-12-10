@@ -1,0 +1,60 @@
+{
+  "sprawl_chat": {
+    "title": "The Static Bar // #after-hours",
+    "handles": {"STATIC_MARY": "#ff6ab4", "NOODLE_KID": "#ffd166", "VOLTA": "#4cf2ff", "GRANDPA_ROM": "#9fe870", "BARKEEP": "#c0c8d8"},
+    "ambient": [
+      ["BARKEEP", "Two-drink minimum, and no tracers in my bar."],
+      ["VOLTA", "anyone else's deck running hot tonight? fans screaming"],
+      ["NOODLE_KID", "Kessler-Mori stock went UP after the breach. how does that work"],
+      ["GRANDPA_ROM", "Back in my day the IC was polite. It knocked before it fried you."],
+      ["STATIC_MARY", "rule one: never fight in the vault. rule two: see rule one"],
+      ["VOLTA", "rode the harbour highway three times today, the packets look like rain from up there"],
+      ["NOODLE_KID", "who keeps leaving caches on the Sprawl roofs? not complaining"],
+      ["GRANDPA_ROM", "Overclock is for kids. Real runners walk."],
+      ["BARKEEP", "Someone left a deck at the bar. Pink, covered in stickers. Claim it or I sell it."],
+      ["STATIC_MARY", "Halberd's patrol contract renewed again. nobody's surprised"],
+      ["VOLTA", "the Dead Zone glitched under me yesterday, fell straight through. woke up on safe ground"],
+      ["NOODLE_KID", "Rustjaw guys are throwing a party on their server again. it's mostly fire"]
+    ],
+    "reactions": {
+      "first_run": [["STATIC_MARY", "{name} made their first run. welcome to the life."]],
+      "dumpshocked": [["GRANDPA_ROM", "Heard {name} got dumpshocked. Drink water, kid. Lots of it."]],
+      "rich": [["NOODLE_KID", "{name}'s got credits to burn. buy a round!"]],
+      "rep_high": [["VOLTA", "{name}? the {name}? people are talking about you"]]
+    },
+    "questions": [
+      {"id": "ask_first_job", "ask": "Anyone know an easy first job?",
+       "reply": [["NOODLE_KID", "Redline Clinic. Grade 1, sleepy IC, dead drop on Noodle Row has the details."], ["STATIC_MARY", "and take the job kiosk work till people know your name"]]},
+      {"id": "ask_kessler", "ask": "What's Kessler-Mori like inside?",
+       "reply": [["STATIC_MARY", "a cathedral full of gold and bad tempers. pray you brought Evade."], ["GRANDPA_ROM", "The crypt is where good runners go to stop being runners."]],
+       "tip": "Kessler-Mori's crypt IC are dangerous: Evade or Deceive instead of fighting."},
+      {"id": "ask_rustjaw", "ask": "Who runs the Rustjaw server?",
+       "reply": [["VOLTA", "a gang that welded their server together out of stolen junk. it works better than it should"], ["NOODLE_KID", "they keep their takings in the crane. everyone knows. nobody's dumb enough to try"]],
+       "lead": {"id": "lead_rustjaw_takings", "gate": "gate_rustjaw", "title": "The Rustjaw takings ledger", "data": "takings ledger", "size": 3, "buyer": "a rival crew in the Harbour"}}
+    ]
+  },
+  "dead_chat": {
+    "title": "Ghost Channel // #nobody-here",
+    "handles": {"???": "#b6ff6a", "ECHO": "#9fe8ff", "WIRE_SAINT": "#ffb84d"},
+    "ambient": [
+      ["???", "you found us. most don't."],
+      ["ECHO", "...us. most don't."],
+      ["WIRE_SAINT", "The corps built walls. Out here there are only gaps."],
+      ["???", "jump further than you think you can. the tiles remember."],
+      ["ECHO", "...remember."],
+      ["WIRE_SAINT", "Every host has a weak hour. Every gate has a word."],
+      ["???", "the data storms are the old grid breathing."]
+    ],
+    "reactions": {
+      "first_run": [["WIRE_SAINT", "{name}. We watched your first run. Messy. Promising."]],
+      "rep_high": [["???", "even out here we hear the name {name}."]]
+    },
+    "questions": [
+      {"id": "ask_who", "ask": "Who are you?",
+       "reply": [["???", "the ones who stayed when the grid was paved."], ["ECHO", "...paved."]]},
+      {"id": "ask_secret", "ask": "Any secrets worth knowing?",
+       "reply": [["WIRE_SAINT", "The Fracture dead drop holds a key, if you can read it. Computer 6 or better."]],
+       "tip": "The Dead Zone's Fracture drop needs Computer 6 to read."}
+    ]
+  }
+}
