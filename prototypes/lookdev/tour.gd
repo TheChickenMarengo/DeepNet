@@ -26,13 +26,13 @@ func _initialize() -> void:
 	caption.add_theme_font_override("font", FONT)
 	caption.add_theme_font_size_override("font_size", 34)
 	caption.add_theme_color_override("font_color", Color(1.0, 0.85, 0.5))
-	caption.position = Vector2(64, 590)
+	caption.position = Vector2(70, 40)
 	cap_layer.add_child(caption)
 	sub = Label.new()
 	sub.add_theme_font_override("font", FONT)
 	sub.add_theme_font_size_override("font_size", 20)
 	sub.add_theme_color_override("font_color", Color(0.6, 0.95, 1.0))
-	sub.position = Vector2(66, 636)
+	sub.position = Vector2(72, 86)
 	cap_layer.add_child(sub)
 	var fx_layer := CanvasLayer.new()
 	fx_layer.layer = 2
@@ -97,10 +97,18 @@ func _shot_studio() -> void:
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(30, 30)
 	fl.mesh = pm
-	var fm := ShaderMaterial.new()
-	fm.shader = load("res://prototypes/lookdev/grid_ground.gdshader")
+	var fm := StandardMaterial3D.new()
+	fm.albedo_color = Color(0.03, 0.03, 0.045)
+	fm.roughness = 0.12
+	fm.metallic = 0.6
 	fl.material_override = fm
 	world.add_child(fl)
+	var rim2 := OmniLight3D.new()
+	rim2.position = Vector3(-2.5, 2.2, -1.5)
+	rim2.light_color = Color(1.0, 0.3, 0.7)
+	rim2.light_energy = 2.5
+	rim2.omni_range = 7
+	world.add_child(rim2)
 	ghost = LookdevKits.make(&"ghost")
 	ghost.position = Vector3(-0.85, 0, 0)
 	world.add_child(ghost)
@@ -115,7 +123,7 @@ func _shot_studio() -> void:
 
 func _studio(lt: float) -> void:
 	var a := 0.5 + lt * 0.12
-	cam.look_at_from_position(Vector3(sin(a) * 4.4, 1.45, cos(a) * 4.4), Vector3(0, 1.0, 0))
+	cam.look_at_from_position(Vector3(sin(a) * 3.3, 1.35, cos(a) * 3.3), Vector3(0, 0.95, 0))
 	if lt > 2.5 and _once("s1"):
 		LookdevKits.play(ghost, "Spell_Simple_Shoot")
 		LookdevKits.play(punk, "Punch_Cross")
@@ -140,6 +148,7 @@ func _shot_city() -> void:
 	world.add_child(LookdevCity.new())
 	hero = LookdevKits.make(&"ghost")
 	world.add_child(hero)
+	(hero.get_node("Fill") as OmniLight3D).light_energy = 3.5
 	LookdevKits.play(hero, "Swim_Fwd_Loop", 0.0, 1.2)
 	caption.text = "THE GRID"
 	sub.text = "A smog-lit city of corporate hosts. Kessler-Mori's gold ziggurat ahead"
@@ -154,8 +163,8 @@ func _city(lt: float) -> void:
 		var vx := cos(lt * 0.6) * 3.6
 		hero.rotation = Vector3(0, PI, -vx * 0.08)
 		var target := hero.position + Vector3(0, 0.6, 0)
-		var campos := hero.position + Vector3(1.2 - vx * 0.15, 1.5, 4.2)
-		cam.look_at_from_position(campos, target + Vector3(0, -0.5, -30))
+		var campos := hero.position + Vector3(0.9 - vx * 0.15, 1.3, 3.4)
+		cam.look_at_from_position(campos, target + Vector3(0, 0.6, -30))
 	else:
 		var k := lt - 10.0
 		cam.look_at_from_position(Vector3(-160 + k * 14.0, 120, 120), Vector3(0, 50, -380))
@@ -170,25 +179,25 @@ func _shot_nave() -> void:
 	hero = LookdevKits.make(&"punk", Color(0.36, 1.0, 0.45), Color(1.0, 0.18, 0.35))
 	hero.rotation_degrees.y = 180
 	world.add_child(hero)
-	LookdevKits.play(hero, "Walk_Loop", 0.0)
+	LookdevKits.play(hero, "Jog_Fwd_Loop", 0.0)
 	caption.text = "INSIDE A HOST"
 	sub.text = "Kessler-Mori's data cathedral. A Watcher sweeps the nave"
 
 
 func _nave(lt: float) -> void:
 	var walk_end := 7.0
-	var z := -4.0 - minf(lt, walk_end) * 1.45
+	var z := -4.0 - minf(lt, walk_end) * 3.0
 	hero.position = Vector3(0, 0, z)
 	if lt < walk_end:
 		cam.look_at_from_position(Vector3(-2.0, 2.1, z + 4.2), Vector3(0.4, 4.0, z - 20))
 	else:
 		if _once("n1"):
-			hero.rotation_degrees.y = 160
+			hero.rotation_degrees.y = 165
 			LookdevKits.play(hero, "Spell_Simple_Shoot")
 		if lt > walk_end + 2.0 and _once("n2"):
 			LookdevKits.play(hero, "Idle_Loop")
 		var k := lt - walk_end
-		cam.look_at_from_position(Vector3(-3.5 + k * 0.2, 1.0, z - 6.0), Vector3(1.2, 5.0, z - 10.0))
+		cam.look_at_from_position(Vector3(-4.5 + k * 0.15, 1.3, z + 3.5), Vector3(1.4, 5.0, z - 7.0))
 
 
 func _process(delta: float) -> bool:
