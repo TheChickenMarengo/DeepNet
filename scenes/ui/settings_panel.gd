@@ -27,3 +27,19 @@ func _ready() -> void:
 	dice.button_pressed = Settings.show_dice
 	dice.toggled.connect(func(on): Settings.show_dice = on; Settings.save_settings())
 	add_child(dice)
+	var retro := CheckBox.new()
+	retro.name = "RetroScreen"
+	retro.text = "90s screen filter"
+	retro.button_pressed = Settings.retro_enabled
+	retro.toggled.connect(func(on): Settings.retro_enabled = on; Settings.save_settings())
+	add_child(retro)
+	add_child(ThemeUtil.label("90s screen strength", 14))
+	var rs := HSlider.new()
+	rs.name = "RetroStrength"
+	rs.min_value = 0
+	rs.max_value = 100
+	rs.step = 5
+	rs.value = Settings.retro_strength * 100.0
+	rs.custom_minimum_size = Vector2(280, 32)
+	rs.value_changed.connect(func(v): Settings.retro_strength = v / 100.0; Settings.save_settings())
+	add_child(rs)

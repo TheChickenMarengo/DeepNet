@@ -1,6 +1,6 @@
 class_name MovePrograms
 extends RefCounted
-## Movement programs (rules sheet §3a, v1.1 draft): numbers and the host test.
+## Movement programs (rules sheet §3a, v1.1): numbers and the host test.
 
 ## duration(r) = base + per_rating × r; cooldown in seconds; loud = alerts IC.
 const DEFS := {

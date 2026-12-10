@@ -13,6 +13,7 @@ var deck: DeckDef
 ## The persona look you wear; saved by the creator.
 var look: PersonaLook
 var creator: PersonaCreator
+var retro: RetroFX
 var run: RunState
 var world: Node            # current 3D scene
 var ui: CanvasLayer
@@ -35,6 +36,9 @@ func _ready() -> void:
 	ui = CanvasLayer.new()
 	ui.layer = 10
 	add_child(ui)
+	retro = RetroFX.new()
+	add_child(retro)
+	retro.follow_settings()
 	show_title()
 
 

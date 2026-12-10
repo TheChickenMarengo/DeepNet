@@ -1,4 +1,4 @@
-# DeepNet: rules sheet v1.1 (v1.0 approved 2026-12-10; v1.1 additions in §3a and §7 are a draft for the owner to confirm)
+# DeepNet: rules sheet v1.1 (v1.0 approved 2026-12-10; v1.1 movement programs and loud moves approved 2026-12-10)
 
 Our own rules, written fresh. They keep the structure of the 3rd-edition
 Matrix (dice pools vs target numbers, a hidden security tally, escalating IC,
@@ -58,10 +58,10 @@ for playtesting.
 | Siphon | Locate and download files | 4 |
 | Spike | Attack IC | 4 |
 
-## 3a. Movement programs (v1.1 draft)
+## 3a. Movement programs (v1.1, approved)
 
 The owner decided (2026-12-10) that programs can change how you move, tied to
-the rules, and that loud moves alert IC. Numbers below are a first proposal.
+the rules, and that loud moves alert IC. The owner approved these numbers on 2026-12-10.
 
 **Memory**: a deck holds at most **Core** programs (hacking and movement
 together). The pre-made deck (Core 6) carries its 5 hacking programs and has
@@ -183,7 +183,7 @@ Any success → encounter. When a tally event launches IC, it is created at
 the host's entry node and heads for you. Once there is an active alert, every
 IC moves toward you.
 
-**Loud moves (v1.1 draft)**: an air dash, a Blink, starting Overclock or Rail
+**Loud moves (v1.1, approved)**: an air dash, a Blink, starting Overclock or Rail
 Rider, riding a data highway, or landing from higher than 6 m is loud. For
 1.5 seconds afterwards every IC's detection radius is **doubled**, and any IC
 that has you inside its radius rolls at once instead of waiting for its next
