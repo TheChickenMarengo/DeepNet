@@ -98,6 +98,7 @@ var _rail: Path3D
 var _rail_offset := 0.0
 var _rail_dir := 1.0
 var _rail_cd := 0.0
+var _left_rail: Path3D            # the rail you just left can't catch you again for a moment
 var _ride_noise := 0.0
 var _zip_target := Vector3.ZERO
 var _hang_t := 0.0
@@ -260,6 +261,15 @@ func _physics_process(delta: float) -> void:
 # --- the step ---------------------------------------------------------------------
 
 func step(delta: float) -> void:
+	_step(delta)
+	# Presses are one-shot: consume them so a press is never seen twice.
+	intent.jump_pressed = false
+	intent.dash_pressed = false
+	intent.slide_pressed = false
+	intent.program_pressed = -1
+
+
+func _step(delta: float) -> void:
 	_tick_timers(delta)
 	if intent.program_pressed >= 0:
 		_use_program(intent.program_pressed)
@@ -404,8 +414,11 @@ func _dash_step(delta: float) -> void:
 	_dash_t -= delta
 	velocity.y = 0.0
 	if _dash_t <= 0.0:
-		velocity.x *= 0.55
-		velocity.z *= 0.55
+		# Keep most of the burst: dashes should flow into the next move.
+		var flat := Vector3(velocity.x, 0, velocity.z)
+		flat = flat.normalized() * maxf(flat.length() * 0.6, RUN_SPEED)
+		velocity.x = flat.x
+		velocity.z = flat.z
 		move_state = &"ground" if is_on_floor() else &"air"
 
 
@@ -476,7 +489,7 @@ func _try_catch_rail() -> void:
 	var c := global_position + Vector3.UP * BODY_CENTER
 	for n in get_tree().get_nodes_in_group(RAIL_GROUP):
 		var path := n as Path3D
-		if path == null or path.curve == null:
+		if path == null or path.curve == null or (path == _left_rail and _rail_cd > 0.0):
 			continue
 		var local := path.to_local(c)
 		var closest := path.curve.get_closest_point(local)
@@ -504,7 +517,8 @@ func _ride_step(delta: float) -> void:
 	_rail_offset += _rail_dir * speed * delta
 	var p := _rail.to_global(curve.sample_baked(clampf(_rail_offset, 0.0, length)))
 	var ahead := _rail.to_global(curve.sample_baked(clampf(_rail_offset + _rail_dir, 0.0, length)))
-	var tangent := (ahead - p).normalized()
+	var behind := _rail.to_global(curve.sample_baked(clampf(_rail_offset - _rail_dir, 0.0, length)))
+	var tangent := (ahead - behind).normalized()   # still valid at the very end of the rail
 	global_position = p
 	velocity = tangent * speed
 	_ride_noise += delta
@@ -514,12 +528,14 @@ func _ride_step(delta: float) -> void:
 	var off_end := _rail_offset <= 0.0 or _rail_offset >= length
 	if _buffer > 0.0 or off_end:
 		_buffer = 0.0
+		_rail_cd = 0.25
 		velocity = tangent * speed * 0.8
 		velocity.y = JUMP_VELOCITY * 0.8
 		move_state = &"air"
 		jumps_used = 1
 		air_dashes = 0
-		_rail_cd = 0.4
+		_rail_cd = 1.2
+		_left_rail = _rail
 		_air_peak = global_position.y
 		_was_on_floor = false
 	if tangent.length() > 0.1:

@@ -1,0 +1,147 @@
+class_name RunnerAnimator
+extends Node
+## Prototype: drives the CC0 mannequin's clips from a Runner's movement state,
+## with procedural poses for moves the pack has no clip for (flip, wall run,
+## dash lean, highway surfing), plus small effects (afterimage streaks,
+## double-jump glyphs, speed FOV).
+
+var runner: Runner
+var rig: Node3D
+var ap: AnimationPlayer
+var _current := ""
+var _flip := 0.0
+var _streak_cd := 0.0
+var _base_fov := 72.0
+
+
+func setup(p_runner: Runner, p_rig: Node3D) -> void:
+	runner = p_runner
+	rig = p_rig
+	runner.visual.add_child(rig)
+	ap = LookdevKits.player(rig)
+	runner.double_jumped.connect(_on_double_jump)
+	runner.landed.connect(func(h): if h > 3.0: _play("Jump_Land", 0.05))
+
+
+func _play(clip: String, blend := 0.15, speed := 1.0) -> void:
+	var name := clip if ap.has_animation(clip) else clip.trim_suffix("_Loop")
+	if name == _current and ap.is_playing():
+		ap.speed_scale = speed
+		return
+	_current = name
+	ap.play(name, blend)
+	ap.speed_scale = speed
+
+
+func _process(delta: float) -> void:
+	if runner == null:
+		return
+	var st := runner.move_state
+	var spd := runner.horizontal_speed()
+	var pitch := 0.0
+	var roll := 0.0
+	var yaw_off := 0.0
+	var drop := 0.0
+	match st:
+		&"ground":
+			if runner.cue(&"land") > 0.12:
+				_play("Jump_Land", 0.05)
+			elif spd < 0.6:
+				_play("Idle_Loop", 0.25)
+			elif spd < 5.0:
+				_play("Walk_Loop", 0.2, spd / 2.0)
+			elif spd < 11.0:
+				_play("Jog_Fwd_Loop", 0.15, spd / 6.0)
+			else:
+				_play("Sprint_Loop", 0.12, spd / 10.0)
+				pitch = deg_to_rad(8)
+		&"slide":
+			_play("Crouch_Fwd_Loop", 0.08, 0.3)
+			pitch = deg_to_rad(-22)
+			drop = 0.25
+		&"air":
+			if runner.cue(&"vault") > 0.0:
+				_play("Jump_Start", 0.05, 1.6)
+				pitch = deg_to_rad(25)
+			elif runner.velocity.y > 2.0 and runner.cue(&"jump") > 0.0:
+				_play("Jump_Start", 0.05, 1.4)
+			else:
+				_play("Jump_Loop", 0.2)
+				pitch = deg_to_rad(clampf(-runner.velocity.y * 1.5, -15, 20))
+		&"dash":
+			_play("Sprint_Loop", 0.05, 2.0)
+			pitch = deg_to_rad(38)
+			_streak()
+		&"wallrun":
+			_play("Sprint_Loop", 0.1, spd / 10.0)
+			var right := Vector3(-runner.facing.z, 0, runner.facing.x)
+			roll = deg_to_rad(38) * (-1.0 if runner.wall_normal.dot(right) < 0.0 else 1.0)
+		&"ride":
+			_play("Crouch_Idle_Loop", 0.12)
+			yaw_off = deg_to_rad(70)
+			roll = deg_to_rad(-8)
+			_streak()
+		&"zip":
+			_play("Jump_Loop", 0.1)
+			pitch = deg_to_rad(30)
+			_streak()
+		&"hang":
+			_play("Spell_Simple_Idle_Loop", 0.15)
+	# Double-jump front flip.
+	if _flip > 0.0:
+		_flip = maxf(0.0, _flip - delta)
+		pitch += TAU * (1.0 - _flip / 0.45)
+	var target_yaw := atan2(runner.facing.x, runner.facing.z) + yaw_off
+	rig.rotation.y = lerp_angle(rig.rotation.y, target_yaw, clampf(delta * 14.0, 0, 1))
+	rig.rotation.x = lerp_angle(rig.rotation.x, pitch, clampf(delta * (30.0 if _flip > 0.0 else 10.0), 0, 1))
+	rig.rotation.z = lerp_angle(rig.rotation.z, roll, clampf(delta * 10.0, 0, 1))
+	rig.position.y = lerpf(rig.position.y, -drop, clampf(delta * 12.0, 0, 1))
+	# Speed sells it: FOV kick with speed and dashes.
+	if runner.camera:
+		var kick := clampf((spd - Runner.RUN_SPEED) / 12.0, 0.0, 1.0) * 14.0 + (10.0 if st == &"dash" else 0.0)
+		runner.camera.fov = lerpf(runner.camera.fov, _base_fov + kick, clampf(delta * 6.0, 0, 1))
+	_streak_cd = maxf(0.0, _streak_cd - delta)
+
+
+func _on_double_jump() -> void:
+	_flip = 0.45
+	# A glyph platform flashes under your feet.
+	var g := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.9
+	cm.bottom_radius = 0.9
+	cm.height = 0.04
+	cm.radial_segments = 6
+	g.mesh = cm
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.3, 1.0, 1.0, 0.8)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	g.material_override = m
+	runner.get_parent().add_child(g)
+	g.global_position = runner.global_position
+	var tw := g.create_tween()
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.5)
+	tw.parallel().tween_property(g, "scale", Vector3(2.2, 1, 2.2), 0.5)
+	tw.tween_callback(g.queue_free)
+
+
+func _streak() -> void:
+	if _streak_cd > 0.0 or runner.get_parent() == null:
+		return
+	_streak_cd = 0.04
+	var s := MeshInstance3D.new()
+	var cm := CapsuleMesh.new()
+	cm.radius = 0.3
+	cm.height = 1.7
+	s.mesh = cm
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(1.0, 0.3, 0.8, 0.35)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	s.material_override = m
+	runner.get_parent().add_child(s)
+	s.global_position = runner.global_position + Vector3.UP * 0.9
+	var tw := s.create_tween()
+	tw.tween_property(m, "albedo_color:a", 0.0, 0.25)
+	tw.tween_callback(s.queue_free)
