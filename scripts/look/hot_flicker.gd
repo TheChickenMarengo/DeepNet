@@ -2,7 +2,7 @@ extends Node3D
 ## Hot connection: the persona briefly flickers with static. Softer and rarer
 ## when the player has asked for reduced flashing.
 
-var _t := 0.0
+var _t := 0.6   # start between bursts, so a fresh body doesn't flash at once
 
 
 func _process(delta: float) -> void:

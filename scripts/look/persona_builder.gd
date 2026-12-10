@@ -324,7 +324,7 @@ func _extras(anchors: Dictionary) -> Node3D:
 		var orb := Node3D.new()
 		orb.name = "Orbiters"
 		orb.position = Vector3(0, anchors[&"torso"].y + 0.2, 0)
-		var shape: StringName = e[&"orbiter_shape"]
+		var shape: StringName = &"box" if e[&"orbiter_shape"] == &"cube" else e[&"orbiter_shape"]
 		for k in count:
 			var o := MeshInstance3D.new()
 			o.mesh = _mesh(shape)
@@ -396,14 +396,19 @@ func _gear(deck: DeckDef, torso_s: Vector3) -> Node3D:
 		var fl := Node3D.new()
 		fl.name = "HotFlicker"
 		fl.set_script(FLICKER_SCRIPT)
-		var st := MeshInstance3D.new()
+		# A few thin bands of static across the body, shown in brief bursts.
+		var st := Node3D.new()
 		st.name = "Static"
-		st.mesh = _mesh(&"box")
-		st.scale = Vector3(0.9, 1.9, 0.6)
-		var sm := _standard(Color(1.0, 0.3, 0.45), 2.0, 0.15)
-		sm.cull_mode = BaseMaterial3D.CULL_DISABLED
-		st.material_override = sm
 		st.visible = false
+		var sm := _standard(Color(1.0, 0.3, 0.45), 2.5, 0.45)
+		sm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		for band in [[0.55, 0.06], [0.05, -0.08], [-0.45, 0.04]]:
+			var bar := MeshInstance3D.new()
+			bar.mesh = _mesh(&"box")
+			bar.position = Vector3(band[1], band[0], 0)
+			bar.scale = Vector3(1.0, 0.05, 0.7)
+			bar.material_override = sm
+			st.add_child(bar)
 		fl.add_child(st)
 		gear.add_child(fl)
 	return gear

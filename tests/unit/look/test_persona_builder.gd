@@ -107,3 +107,17 @@ func test_extras_and_sigil():
 	assert_not_null(b.get_node_or_null("Extras/Halo"))
 	assert_not_null(b.get_node_or_null("Extras/Aura"))
 	assert_eq(b.get_node("Torso/Sigil").get_child_count(), 3)
+
+func test_every_extra_option_builds():
+	for shape in PersonaLook.ORBITER_SHAPES:
+		var l := PersonaLook.default_look()
+		l.extras[&"orbiters"] = 2
+		l.extras[&"orbiter_shape"] = shape
+		var b: Node3D = autofree(PersonaBuilder.build(l))
+		assert_eq(b.get_node("Extras/Orbiters").get_child_count(), 2, String(shape))
+	for w in PersonaLook.WINGS:
+		for h in PersonaLook.HALOS:
+			var l := PersonaLook.default_look()
+			l.extras[&"wings"] = w
+			l.extras[&"halo"] = h
+			assert_not_null(autofree(PersonaBuilder.build(l)))
