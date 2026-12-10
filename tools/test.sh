@@ -4,8 +4,8 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 GODOT="${GODOT:-godot}"
-# Import once so class_name scripts are registered.
-[ -d .godot ] || "$GODOT" --headless --import --path "$PWD" >/dev/null 2>&1 || true
+# Import first so new class_name scripts are registered.
+"$GODOT" --headless --import --path "$PWD" >/dev/null 2>&1 || true
 LOG="$(mktemp)"
 # No -d: the debug flag stops at script errors and waits for console input.
 timeout "${TEST_TIMEOUT:-600}" "$GODOT" --headless -s --path "$PWD" addons/gut/gut_cmdln.gd \
