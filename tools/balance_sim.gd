@@ -3,6 +3,9 @@ extends SceneTree
 ## job and prints the win rate. POLICY = deceive | attack | mixed | evade (how
 ## IC are handled); ANALYZE=1 also analyzes the host. IC in your room always
 ## find you, so it is a little harsher than real play.
+## HOST=res://data/host_x.tres picks another host (a size-2 encrypted job).
+## CAREER=1 plays whole careers instead: 10 jobs each, always the best job
+## on offer, healing when affordable (rules sheet §10 numbers).
 ## godot --headless -s tools/balance_sim.gd
 var outcomes := {}
 var tallies := []
@@ -12,7 +15,19 @@ func _initialize():
 	var runs := int(OS.get_environment("RUNS")) if OS.get_environment("RUNS") != "" else 2000
 	var policy := OS.get_environment("POLICY") if OS.get_environment("POLICY") != "" else "deceive"
 	var analyze := OS.get_environment("ANALYZE") == "1"
-	var job := load("res://data/job_halvorsen_ledger.tres")
+	if OS.get_environment("CAREER") == "1":
+		_careers(runs, policy)
+		quit()
+		return
+	var job: JobDef = load("res://data/job_halvorsen_ledger.tres")
+	if OS.get_environment("HOST") != "":
+		# HOST=res://data/host_x.tres: a size-2 encrypted job on that host.
+		var h: HostDef = load(OS.get_environment("HOST"))
+		job = JobDef.new()
+		job.host = h
+		job.file_node = h.vault_node()
+		job.file_size = 2
+		job.encrypted = true
 	var decker := load("res://data/decker_premade.tres")
 	var deck := load("res://data/deck_premade.tres")
 	for seed in runs:
@@ -27,6 +42,68 @@ func _initialize():
 	for k in keys:
 		print("  %-28s %5.1f%%" % [k, 100.0 * outcomes[k] / runs])
 	quit()
+
+func _careers(count: int, policy: String) -> void:
+	var first_upgrade := []      # job number when 1,600 Credits were first banked
+	var kessler_at := []         # job number when Kessler-Mori jobs opened
+	var credits_end := 0.0
+	var rep_end := 0.0
+	var wins := 0
+	var jobs_played := 0
+	var flatlined := 0
+	var per_grade := {}
+	for k in count:
+		var c := Career.create("Sim", CareerRules.recommended_decker(), &"balanced")
+		var got_upgrade := -1
+		var got_kessler := -1
+		for n in 10:
+			if got_kessler < 0 and c.reputation >= 10:
+				got_kessler = n
+			var offers := JobBoard.offers(c)
+			if offers.is_empty():
+				break
+			offers.sort_custom(func(a, b): return a.host.grade > b.host.grade)
+			var job: JobDef = offers[0]
+			var rs := RunState.new(job, c.decker, c.deck, Dice.new(k * 100 + n + 1))
+			rs.persona.filled = c.persona_damage
+			rs.body.filled = c.body_damage
+			var why := _play(rs, policy, false)
+			var outcome := &"success" if why == "WIN" else (&"flatlined" if why.begins_with("flatlined") else (&"dumpshocked" if why.begins_with("dumpshocked") else &"failed"))
+			Payout.apply(c, job, rs, outcome)
+			jobs_played += 1
+			var g := job.host.grade
+			per_grade[g] = per_grade.get(g, [0, 0])
+			per_grade[g][1] += 1
+			if outcome == &"success":
+				wins += 1
+				per_grade[g][0] += 1
+			if outcome == &"flatlined":
+				flatlined += 1
+				break
+			c.heal()
+			c.repair()
+			if got_upgrade < 0 and c.credits >= 1600:
+				got_upgrade = n + 1
+		first_upgrade.append(got_upgrade)
+		kessler_at.append(got_kessler)
+		credits_end += c.credits
+		rep_end += c.reputation
+	var up := first_upgrade.filter(func(x): return x > 0)
+	var ke := kessler_at.filter(func(x): return x >= 0)
+	print("careers=%d policy=%s jobs=%d win=%.1f%% flatlined=%.1f%%" % [count, policy, jobs_played, 100.0 * wins / maxi(jobs_played, 1), 100.0 * flatlined / count])
+	print("  first 1600 Credits banked after %.1f jobs (%.0f%% of careers)" % [_avg(up), 100.0 * up.size() / count])
+	print("  Kessler-Mori jobs open after %.1f jobs (%.0f%% of careers within 10)" % [_avg(ke), 100.0 * ke.size() / count])
+	print("  after 10 jobs: %.0f Credits, reputation %.1f" % [credits_end / count, rep_end / count])
+	for g in per_grade:
+		print("  grade %d: %d jobs, %.1f%% won" % [g, per_grade[g][1], 100.0 * per_grade[g][0] / maxi(per_grade[g][1], 1)])
+
+
+func _avg(a: Array) -> float:
+	var t := 0.0
+	for x in a:
+		t += x
+	return t / maxf(a.size(), 1.0)
+
 
 func _op(rs: RunState, op: StringName, policy: String) -> bool:
 	for attempt in 6:
@@ -71,12 +148,10 @@ func _play(rs: RunState, policy: String, analyze: bool) -> String:
 	if not _op(rs, &"log_on", policy): return _end(rs, "fail:log_on")
 	if analyze and not _op(rs, &"analyze", policy): return _end(rs, "fail:analyze")
 	if not _op(rs, &"locate", policy): return _end(rs, "fail:locate")
-	rs.move_to(&"nave")
-	for i in 20: _step(rs, policy)
-	if rs.ended: return _end(rs, "ended:walking")
-	rs.move_to(rs.job.file_node)
-	for i in 20: _step(rs, policy)
-	if rs.ended: return _end(rs, "ended:walking")
+	for node in rs.host.path_between(rs.host.entry_node, rs.job.file_node):
+		rs.move_to(node)
+		for i in 20: _step(rs, policy)
+		if rs.ended: return _end(rs, "ended:walking")
 	if rs.job.encrypted and not _op(rs, &"decrypt", policy): return _end(rs, "fail:decrypt")
 	if not _op(rs, &"download", policy): return _end(rs, "fail:download")
 	if not _op(rs, &"log_off", policy): return _end(rs, "fail:log_off")

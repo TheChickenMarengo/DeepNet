@@ -21,4 +21,6 @@ extends Resource
 @export var story: bool = false
 ## Your own heist (from a lead): no client pays; the data goes to the fence.
 @export var heist: bool = false
+## Which of the host theme's layouts this job's host uses (repeat visits differ).
+@export var layout: int = 0
 @export var buyer: String = ""

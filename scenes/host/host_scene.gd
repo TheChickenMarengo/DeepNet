@@ -1,10 +1,11 @@
 class_name HostScene
 extends Node3D
-## Builds a host from its HostDef in the cathedral theme and links it to a RunState.
+## Builds a host from its HostDef in its own theme (HostTheme) and links it to a RunState.
 
 signal move_refused(node_id: StringName)
 
 var run: RunState
+var theme: HostTheme
 var persona: Persona
 var rooms := {}            # StringName -> Node3D (room root)
 var room_areas := {}       # StringName -> Area3D
@@ -32,22 +33,23 @@ func room_center(id: StringName) -> Vector3:
 
 
 func _build() -> void:
+	theme = HostTheme.for_host(run.host, run.job.layout if run.job else 0)
 	var we := WorldEnvironment.new()
-	we.environment = CathedralKit.environment()
+	we.environment = theme.environment()
 	add_child(we)
 	var placed := 0
 	for n in run.host.nodes:
 		var kind: StringName = n.kind
-		var pos: Vector3 = CathedralKit.LAYOUT.get(kind, Vector3(60 + placed * 30, 0, -30))
+		var pos: Vector3 = theme.room_pos(kind, placed)
 		placed += 1
-		var room := CathedralKit.build_room(kind, n.label)
+		var room := theme.build_room(kind, n.label)
 		room.name = "Room_%s" % n.id
 		room.position = pos
 		add_child(room)
 		rooms[n.id] = room
 		_kinds[n.id] = kind
 		_lowest = minf(_lowest, pos.y)
-		var size := CathedralKit.room_size(kind)
+		var size := theme.room_size(kind)
 		var area := Area3D.new()
 		area.name = "Area_%s" % n.id
 		var cs := CollisionShape3D.new()
@@ -62,9 +64,9 @@ func _build() -> void:
 		room_areas[n.id] = area
 	for n in run.host.nodes:
 		for l in n.links:
-			add_child(CathedralKit.build_passage(room_center(n.id), CathedralKit.room_size(_kinds[n.id]),
-				room_center(l), CathedralKit.room_size(_kinds[l])))
-	var store := CathedralKit.build_data_store()
+			add_child(theme.build_passage(room_center(n.id), theme.room_size(_kinds[n.id]),
+				room_center(l), theme.room_size(_kinds[l])))
+	var store := theme.build_data_store()
 	store.name = "DataStore"
 	store.position = room_center(run.job.file_node)
 	add_child(store)

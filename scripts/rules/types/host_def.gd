@@ -5,6 +5,8 @@ extends Resource
 @export var display_name: String = ""
 ## Matches the NetMap gate's "host" (e.g. kessler_mori).
 @export var id: StringName = &""
+## Which HostTheme builds it: cathedral, clinic or junkyard.
+@export var theme: StringName = &"cathedral"
 @export_range(1, 5) var grade: int = 1
 @export var gate: int = 4
 @export var control: int = 4
@@ -22,8 +24,12 @@ func security_dice() -> int:
 	return grade + 3
 
 
+## Extra IC rating for hosts that run nastier IC than their grade suggests.
+@export var ic_bonus: int = 0
+
+
 func ic_rating() -> int:
-	return grade + 2
+	return grade + 2 + ic_bonus
 
 
 func subsystem(name: StringName) -> int:

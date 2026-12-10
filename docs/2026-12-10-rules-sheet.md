@@ -285,4 +285,11 @@ a career simulation (`tools/balance_sim.gd`) once the career code exists.
 **What that feels like:** a grade 1 job pays 600–750 Credits and 2–3
 karma. After two or three jobs you can buy a rating 4 movement program or
 raise Spike. A grade 3 job like the Halvorsen ledger (1,800–2,250 Credits)
-opens after about four grade 1–2 jobs.
+opens after about eight jobs. (The draft said "about four"; the career
+simulation, `CAREER=1 tools/balance_sim.gd`, shows eight with these rules:
+five grade 1 jobs to reach reputation 5, then three grade 2 jobs.)
+
+**Hosts so far (simulated win rates: careful play / attacking every IC):**
+- Redline Clinic, grade 1, IC +1, alarms every 4: about 99% / 99%. The starter.
+- Rustjaw Collective, grade 2, IC +1, alarms every 6: about 98% / 80–92%.
+- Kessler-Mori Financial, grade 3, alarms every 6: about 97% / 67–80%.

@@ -130,8 +130,8 @@ func test_no_gaps_between_rooms_and_bridges():
 			var b := hs.room_center(l)
 			var flat := Vector3(b.x - a.x, 0, b.z - a.z)
 			var dir := flat.normalized()
-			var ea := CathedralKit._edge_distance(dir, CathedralKit.room_size(hs._kinds[n.id]))
-			var eb := flat.length() - CathedralKit._edge_distance(dir, CathedralKit.room_size(hs._kinds[l]))
+			var ea := HostTheme.edge_distance(dir, hs.theme.room_size(hs._kinds[n.id]))
+			var eb := flat.length() - HostTheme.edge_distance(dir, hs.theme.room_size(hs._kinds[l]))
 			for i in 61:
 				var d := flat.length() * i / 60.0
 				var p := a + dir * d   # floor height: flat in rooms, ramped between
@@ -149,7 +149,7 @@ func test_choir_rails_leave_room_for_the_bridge():
 		return
 	var space := hs.get_world_3d().direct_space_state
 	var c := hs.room_center(choir)
-	var half := CathedralKit.room_size(&"choir").x * 0.5
+	var half := hs.theme.room_size(&"choir").x * 0.5
 	var q := PhysicsRayQueryParameters3D.create(c + Vector3(-half - 1.5, 0.6, 0), c + Vector3(0, 0.6, 0))
 	q.exclude = [hs.persona.get_rid()]
 	assert_true(space.intersect_ray(q).is_empty(), "nothing blocks the way into the loft")

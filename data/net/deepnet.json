@@ -25,9 +25,9 @@
     {"id": "sprawl_safehouse", "kind": "safehouse", "district": "sprawl", "pos": [-1100, 0, -100], "label": "Safe House",
       "links": ["core_plaza", "sprawl_chat", "gate_redline", "gate_rustjaw", "sprawl_info"]},
     {"id": "sprawl_chat", "kind": "chat", "district": "sprawl", "pos": [-1185, 0, -205], "label": "The Static Bar", "links": ["sprawl_safehouse"]},
-    {"id": "gate_redline", "kind": "gate", "district": "sprawl", "pos": [-1260, 2, -60], "label": "Redline Clinic",
+    {"id": "gate_redline", "kind": "gate", "district": "sprawl", "pos": [-1260, 2, -60], "label": "Redline Clinic", "host": "redline",
       "landmark": [-1310, 0, -40], "shape": "crystal", "color": "#ff4d99", "links": ["sprawl_safehouse"]},
-    {"id": "gate_rustjaw", "kind": "gate", "district": "sprawl", "pos": [-1040, 2, -330], "label": "Rustjaw Collective",
+    {"id": "gate_rustjaw", "kind": "gate", "district": "sprawl", "pos": [-1040, 2, -330], "label": "Rustjaw Collective", "host": "rustjaw",
       "landmark": [-1020, 0, -380], "shape": "scrap", "color": "#ff8a2a", "links": ["sprawl_safehouse"]},
     {"id": "sprawl_info", "kind": "info", "district": "sprawl", "pos": [-1220, 0, -310], "label": "Dead Drop: Noodle Row", "links": ["sprawl_safehouse"]},
 

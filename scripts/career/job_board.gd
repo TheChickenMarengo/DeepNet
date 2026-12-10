@@ -70,6 +70,7 @@ static func heist_job(lead: Dictionary) -> JobDef:
 	j.file_size = int(lead.get("size", 1))
 	j.file_node = h.vault_node()
 	j.encrypted = j.file_size >= 2
+	j.layout = absi(hash(String(j.id))) % 2
 	j.buyer = String(lead.get("buyer", ""))
 	j.briefing = "Your own job. Get the %s out of %s and sell it to %s." % [j.file_label, h.display_name, j.buyer if j.buyer != "" else "the fence"]
 	return j
@@ -84,6 +85,7 @@ static func side_job(h: HostDef, dice: Dice) -> JobDef:
 	j.file_id = StringName(String(f[0]).to_snake_case())
 	j.file_size = int(f[1])
 	j.file_node = h.vault_node()
+	j.layout = dice.d6() % 2
 	j.encrypted = dice.d6() >= 4
 	j.anonymous = dice.d6() >= 4
 	j.title = "%s: %s" % [h.display_name, f[0]]

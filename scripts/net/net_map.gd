@@ -10,7 +10,8 @@ const KINDS := [&"plaza", &"gate", &"jobs", &"info", &"chat", &"safehouse", &"ma
 const KIND_NAMES := {&"plaza": "Plaza", &"gate": "Host gate", &"jobs": "Job kiosk", &"info": "Information node",
 	&"chat": "Chat hub", &"safehouse": "Safe house", &"market": "Market", &"broker": "Info broker"}
 ## Host data by the id a gate names.
-const HOSTS := {&"kessler_mori": "res://data/host_kessler_mori.tres"}
+const HOSTS := {&"kessler_mori": "res://data/host_kessler_mori.tres", &"redline": "res://data/host_redline.tres",
+	&"rustjaw": "res://data/host_rustjaw.tres"}
 
 var start: StringName
 var districts := {}   # id -> {id, label, center: Vector3, radius, color: Color, blurb}
