@@ -36,14 +36,14 @@ func environment() -> Environment:
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color(0.04, 0.02, 0.015)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.45, 0.3, 0.22)
-	e.ambient_light_energy = 0.45
+	e.ambient_light_color = Color(0.6, 0.42, 0.3)
+	e.ambient_light_energy = 0.75
 	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	e.glow_enabled = true
 	e.glow_intensity = 0.9
 	e.fog_enabled = true
 	e.fog_light_color = Color(0.2, 0.1, 0.06)
-	e.fog_density = 0.014
+	e.fog_density = 0.007
 	return e
 
 
@@ -112,7 +112,7 @@ func build_room(kind: StringName, label: String) -> Node3D:
 	var lamp := OmniLight3D.new()
 	lamp.position = Vector3(0, 6, 0)
 	lamp.light_color = Color(1.0, 0.6, 0.3)
-	lamp.light_energy = 1.8
+	lamp.light_energy = 2.6
 	lamp.omni_range = maxf(size.x, size.z) * 0.9
 	root.add_child(lamp)
 	label3d(root, label, Vector3(0, 7.5 if kind != &"crane" else 6.0, 0), RUST * 1.6)
