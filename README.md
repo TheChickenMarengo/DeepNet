@@ -1,7 +1,7 @@
 # DeepNet builds
 
-Milestone 2 preview: your persona, the 90s look, on-foot movement and the
-easier v1.2 rules. Built from main at 0dfdfcb with Godot 4.7.2.
+Milestone 3 preview: careers in a living DeepNet, new hosts and new fights.
+Built from branch claude/milestone-3-career at 506afcb with Godot 4.7.2.
 Tap a zip, then the download button.
 
 - **Windows:** DeepNet-windows.zip. Unzip, run DeepNet.exe. If SmartScreen warns: "More info", then "Run anyway".
@@ -19,9 +19,10 @@ Tap a zip, then the download button.
 | Slide | C or Ctrl |
 | Dash (in the air too) | F |
 | Movement programs | 1–4 |
-| Operations menu / talk to a gate | E |
+| Operations menu / use a gate, kiosk or node | E |
 | Analyze host | Q |
 | Jack out | J |
+| DeepNet map | M |
 | Pause | Esc |
 
 Run into a glowing highway in the city to ride it. Air dashes, Blink,
