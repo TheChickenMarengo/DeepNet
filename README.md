@@ -1,7 +1,7 @@
 # DeepNet builds
 
 Milestone 3 preview: careers in a living DeepNet, new hosts and new fights.
-Built from branch claude/milestone-3-career at 506afcb with Godot 4.7.2.
+Built from main at 895f86c with Godot 4.7.2.
 Tap a zip, then the download button.
 
 - **Windows:** DeepNet-windows.zip. Unzip, run DeepNet.exe. If SmartScreen warns: "More info", then "Run anyway".
