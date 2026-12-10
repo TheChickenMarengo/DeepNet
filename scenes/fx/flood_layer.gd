@@ -2,6 +2,8 @@ class_name FloodLayer
 extends CanvasLayer
 ## Puts the flood shader over the screen and drives it from a RunState.
 
+@onready var _settings: Node = SettingsAccess.of(self)
+
 var run: RunState
 var controller := FloodController.new()
 var rect: ColorRect
@@ -20,7 +22,7 @@ func _ready() -> void:
 	rect.material = _mat
 	add_child(rect)
 	_apply_settings()
-	Settings.changed.connect(_apply_settings)
+	_settings.changed.connect(_apply_settings)
 
 
 func setup(p_run: RunState) -> void:
@@ -29,10 +31,10 @@ func setup(p_run: RunState) -> void:
 
 
 func _apply_settings() -> void:
-	controller.strength = Settings.flood_strength
-	controller.reduce_flashes = Settings.reduce_flashes
+	controller.strength = _settings.flood_strength
+	controller.reduce_flashes = _settings.reduce_flashes
 	if _mat:
-		_mat.set_shader_parameter("hue_speed", 0.0625 if Settings.reduce_flashes else 0.25)
+		_mat.set_shader_parameter("hue_speed", 0.0625 if _settings.reduce_flashes else 0.25)
 
 
 func _process(delta: float) -> void:

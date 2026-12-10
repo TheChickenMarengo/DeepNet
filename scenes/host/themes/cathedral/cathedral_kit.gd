@@ -15,8 +15,8 @@ const ADD := preload("res://shaders/additive.gdshader")
 const LAYOUT := {
 	&"narthex": Vector3(0, 0, 0),
 	&"nave": Vector3(0, 0, -50),
-	&"chapel": Vector3(-40, 0, -55),
-	&"choir": Vector3(42, 10, -55),
+	&"chapel": Vector3(-40, 0, -53.5),
+	&"choir": Vector3(42, 10, -53.5),
 	&"crypt": Vector3(0, -14, -106),
 }
 const SIZE := {

@@ -1,6 +1,8 @@
 class_name DiceLog
 extends PanelContainer
-## Scrolling roll log, shown when Settings.show_dice is on.
+## Scrolling roll log, shown when _settings.show_dice is on.
+
+@onready var _settings: Node = SettingsAccess.of(self)
 
 const MAX_LINES := 60
 
@@ -21,7 +23,7 @@ func _ready() -> void:
 	text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(text)
 	_apply_setting()
-	Settings.changed.connect(_apply_setting)
+	_settings.changed.connect(_apply_setting)
 
 
 func add_line(line: String) -> void:
@@ -32,4 +34,4 @@ func add_line(line: String) -> void:
 
 
 func _apply_setting() -> void:
-	visible = Settings.show_dice
+	visible = _settings.show_dice
