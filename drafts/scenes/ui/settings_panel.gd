@@ -1,0 +1,29 @@
+class_name SettingsPanel
+extends VBoxContainer
+## Flood strength, flash reduction, show dice.
+
+func _ready() -> void:
+	add_theme_constant_override("separation", 8)
+	add_child(ThemeUtil.label("Settings", 20, ThemeUtil.INK, true))
+	add_child(ThemeUtil.label("Psychedelic effects strength", 14))
+	var slider := HSlider.new()
+	slider.name = "FloodStrength"
+	slider.min_value = 0
+	slider.max_value = 100
+	slider.step = 5
+	slider.value = Settings.flood_strength * 100.0
+	slider.custom_minimum_size = Vector2(280, 32)
+	slider.value_changed.connect(func(v): Settings.flood_strength = v / 100.0; Settings.save_settings())
+	add_child(slider)
+	var flashes := CheckBox.new()
+	flashes.name = "ReduceFlashes"
+	flashes.text = "Reduce flashing"
+	flashes.button_pressed = Settings.reduce_flashes
+	flashes.toggled.connect(func(on): Settings.reduce_flashes = on; Settings.save_settings())
+	add_child(flashes)
+	var dice := CheckBox.new()
+	dice.name = "ShowDice"
+	dice.text = "Show dice rolls"
+	dice.button_pressed = Settings.show_dice
+	dice.toggled.connect(func(on): Settings.show_dice = on; Settings.save_settings())
+	add_child(dice)
