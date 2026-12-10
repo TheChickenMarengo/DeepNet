@@ -12,6 +12,9 @@ const HUNT_STANDOFF := 2.5
 
 var avatars := {}          # ICInstance -> ICAvatar
 var _last_good_position := Vector3.ZERO
+var _kinds := {}             # node id -> room kind
+var _lowest := 0.0
+const FALL_LIMIT := 25.0     # metres below the lowest floor before you're put back
 
 
 func setup(p_run: RunState) -> void:
@@ -41,32 +44,42 @@ func _build() -> void:
 		room.position = pos
 		add_child(room)
 		rooms[n.id] = room
+		_kinds[n.id] = kind
+		_lowest = minf(_lowest, pos.y)
+		var size := CathedralKit.room_size(kind)
 		var area := Area3D.new()
 		area.name = "Area_%s" % n.id
 		var cs := CollisionShape3D.new()
 		var box := BoxShape3D.new()
-		box.size = CathedralKit.room_size(kind)
+		box.size = size
 		cs.shape = box
 		area.add_child(cs)
-		area.position = pos
+		area.position = pos + Vector3(0, size.y * 0.5 - 0.5, 0)
 		var id: StringName = n.id
 		area.body_entered.connect(func(b): if b is Persona: on_persona_entered_node(id))
 		add_child(area)
 		room_areas[n.id] = area
 	for n in run.host.nodes:
 		for l in n.links:
-			add_child(CathedralKit.build_passage(room_center(n.id), room_center(l)))
+			add_child(CathedralKit.build_passage(room_center(n.id), CathedralKit.room_size(_kinds[n.id]),
+				room_center(l), CathedralKit.room_size(_kinds[l])))
 	var store := CathedralKit.build_data_store()
 	store.name = "DataStore"
 	store.position = room_center(run.job.file_node)
 	add_child(store)
 	persona = preload("res://scenes/persona/persona.tscn").instantiate()
-	persona.position = room_center(run.host.entry_node) + Vector3(0, 0, 6)
+	persona.position = room_center(run.host.entry_node) + Vector3(0, 0.1, 6)
 	add_child(persona)
 	_last_good_position = persona.position
+	# Movement programs on the deck, rolled against the host; loud moves alert IC.
+	for p in run.deck.programs:
+		if MovePrograms.is_movement(p.id):
+			persona.load_program(p.id, p.rating)
+	persona.program_handler = run.run_move_program
+	persona.noise.connect(run.make_noise)
 
 
-## Called when the persona flies into a room. Refused moves push the persona back.
+## Called when the persona runs into a room. Refused moves push the persona back.
 func on_persona_entered_node(id: StringName) -> void:
 	if id == run.current_node:
 		return
@@ -82,8 +95,11 @@ func _physics_process(_delta: float) -> void:
 	if run == null or persona == null:
 		return
 	var here: Area3D = room_areas.get(run.current_node)
-	if here and here.overlaps_body(persona):
+	if here and here.overlaps_body(persona) and persona.is_on_floor():
 		_last_good_position = persona.global_position
+	if persona.global_position.y < _lowest - FALL_LIMIT:
+		persona.velocity = Vector3.ZERO
+		persona.global_position = _last_good_position   # fell off: back to safe ground
 	var radius := run.detection_radius()
 	for who in avatars:
 		var av: ICAvatar = avatars[who]
@@ -91,6 +107,7 @@ func _physics_process(_delta: float) -> void:
 			# Inside your room it heads for you, stopping just short.
 			var to_av := av.global_position - persona.global_position
 			av.move_to_point(persona.global_position + to_av.normalized() * HUNT_STANDOFF)
+		av.set_detection_radius(radius)
 		run.report_proximity(who, who.is_active() and av.global_position.distance_to(persona.global_position) <= radius)
 
 
@@ -99,10 +116,10 @@ func _on_ic_spawned(who: ICInstance) -> void:
 	av.name = "IC_%s_%d" % [who.def.id, avatars.size()]
 	add_child(av)
 	var spread := float(avatars.size()) * 2.4
-	av.setup(who, room_center(who.node) + Vector3(cos(spread) * 3.0, 2, sin(spread) * 3.0))
+	av.setup(who, room_center(who.node) + Vector3(cos(spread) * 3.0, 3, sin(spread) * 3.0))
 	avatars[who] = av
 
 
 func _on_ic_moved(who: ICInstance) -> void:
 	if avatars.has(who):
-		avatars[who].move_to_point(room_center(who.node) + Vector3(0, 2, 0))
+		avatars[who].move_to_point(room_center(who.node) + Vector3(0, 3, 0))

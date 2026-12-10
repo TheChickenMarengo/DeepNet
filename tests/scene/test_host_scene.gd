@@ -53,9 +53,56 @@ func test_hunting_ic_closes_in_within_your_room():
 	rs.tally.add(5)   # Watcher spawns hunting in the entry room, where you are
 	var who: ICInstance = rs.ic[0]
 	var av: ICAvatar = hs.avatars[who]
-	hs.persona.global_position = hs.room_center(&"entry") + Vector3(10, 0, 10)
+	hs.persona.global_position = hs.room_center(&"entry") + Vector3(7, 0.1, 7)
 	var start := av.global_position.distance_to(hs.persona.global_position)
 	for i in 120:
 		hs._physics_process(1.0 / 60.0)
 		av._process(1.0 / 60.0)
 	assert_lt(av.global_position.distance_to(hs.persona.global_position), minf(start, rs.detection_radius()))
+
+
+func test_every_room_has_a_floor():
+	await wait_physics_frames(2)
+	var space := hs.get_world_3d().direct_space_state
+	for id in hs.rooms:
+		var c: Vector3 = hs.room_center(id) + Vector3(3, 0, 3)
+		var q := PhysicsRayQueryParameters3D.create(c + Vector3(0, 2, 0), c - Vector3(0, 2, 0))
+		q.exclude = [hs.persona.get_rid()]
+		assert_false(space.intersect_ray(q).is_empty(), "floor in %s" % id)
+
+func test_passages_are_walkable():
+	await wait_physics_frames(2)
+	var space := hs.get_world_3d().direct_space_state
+	var a := hs.room_center(&"entry")
+	var b := hs.room_center(&"nave")
+	var mid := Vector3(0, 0, -16)    # between the narthex and the nave
+	var q := PhysicsRayQueryParameters3D.create(mid + Vector3(0, 3, 0), mid - Vector3(0, 3, 0))
+	q.exclude = [hs.persona.get_rid()]
+	assert_false(space.intersect_ray(q).is_empty(), "a bridge between %s and %s" % [a, b])
+
+func test_falling_off_puts_you_back():
+	hs.persona.global_position = Vector3(500, -200, 500)
+	hs._physics_process(1.0 / 60.0)
+	assert_gt(hs.persona.global_position.y, -10.0)
+
+func test_ic_avatars_animate_and_show_their_reach():
+	_log_on()
+	rs.tally.add(5)
+	var av: ICAvatar = hs.avatars.values()[0]
+	assert_true(av.anim.has_animation("idle"))
+	assert_true(av.anim.has_animation("hunt"))
+	hs._physics_process(1.0 / 60.0)
+	assert_almost_eq(av.cone.scale.z * 9.0, rs.detection_radius(), 0.01)
+
+func test_movement_programs_on_the_deck_are_loaded():
+	var d: DeckDef = (load("res://data/deck_premade.tres") as DeckDef).duplicate(true)
+	var p := ProgramDef.new()
+	p.id = &"blink"
+	p.rating = 4
+	d.programs.append(p)
+	var rs2 := RunState.new(load("res://data/job_halvorsen_ledger.tres"), load("res://data/decker_premade.tres"), d, Dice.new(1))
+	var hs2: HostScene = preload("res://scenes/host/host_scene.tscn").instantiate()
+	add_child_autofree(hs2)
+	hs2.setup(rs2)
+	assert_eq(hs2.persona.programs.size(), 1)
+	assert_eq(hs2.persona.programs[0].id, &"blink")
