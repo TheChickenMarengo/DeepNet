@@ -1,6 +1,8 @@
 class_name Main
 extends Node
-## Game flow: Title → (Persona creator, the first time) → Briefing → Grid → Host run → Result → Title.
+## Game flow. Career: Title → New career (decker creator → persona look) or
+## Continue/Load → the DeepNet → a job's host → Result with pay → the DeepNet.
+## Quick run (milestone 1): Title → Briefing → Grid → Host run → Result → Title.
 
 const JOB_PATH := "res://data/job_halvorsen_ledger.tres"
 const DECKER_PATH := "res://data/decker_premade.tres"
@@ -28,6 +30,11 @@ var grid_message: Label
 ## DeepNet nodes you've found; kept between visits to the grid.
 var net_discovered := {}
 var net_map_screen: NetMapScreen
+## The career you're playing, or null in a quick run.
+var career: Career
+## The job you've taken (career mode), or null.
+var current_job: JobDef
+var last_payout: Payout
 
 
 func _ready() -> void:
@@ -98,7 +105,21 @@ func show_title() -> void:
 	state = &"title"
 	_title_backdrop()
 	var box := _menu_screen("DeepNet", "A decker, a deck, and a network that dreams back.", true)
-	var go := ThemeUtil.button("Jack in", _jack_in)
+	career = null
+	current_job = null
+	var latest := SaveGame.latest()
+	var cont := ThemeUtil.button("Continue", func(): load_career(latest))
+	cont.name = "Continue"
+	cont.visible = latest >= 0
+	box.add_child(cont)
+	var newc := ThemeUtil.button("New career", show_decker_creator)
+	newc.name = "NewCareer"
+	box.add_child(newc)
+	var load_b := ThemeUtil.button("Load", show_load)
+	load_b.name = "Load"
+	load_b.visible = latest >= 0
+	box.add_child(load_b)
+	var go := ThemeUtil.button("Quick run (the Halvorsen job)", _jack_in)
 	go.name = "JackIn"
 	box.add_child(go)
 	var edit := ThemeUtil.button("Persona", func(): show_creator(show_title))
@@ -106,7 +127,55 @@ func show_title() -> void:
 	box.add_child(edit)
 	box.add_child(SettingsPanel.new())
 	box.add_child(ThemeUtil.button("Quit", func(): get_tree().quit()))
-	go.grab_focus()
+	(cont if latest >= 0 else newc).grab_focus()
+
+
+# --- careers -----------------------------------------------------------------
+
+func show_decker_creator() -> void:
+	_clear()
+	state = &"decker"
+	var dc := DeckerCreator.new()
+	dc.finished.connect(func(c: Career):
+		career = c
+		look = c.look
+		show_creator(func():
+			career.look = look
+			if career.hardcore:
+				SaveGame.save(career, maxi(SaveGame.first_free(), 0))
+			enter_deepnet()))
+	dc.cancelled.connect(show_title)
+	ui.add_child(dc)
+	screen = dc
+
+
+func show_load() -> void:
+	_clear()
+	state = &"load"
+	_title_backdrop()
+	var box := _menu_screen("Load a career", "", true)
+	for i in SaveGame.SLOTS:
+		var d := SaveGame.describe(i)
+		var b := ThemeUtil.button("Slot %d: %s" % [i + 1, d if d != "" else "(empty)"], load_career.bind(i))
+		b.name = "Slot%d" % i
+		b.disabled = d == "" or d == "(unreadable)"
+		box.add_child(b)
+	box.add_child(ThemeUtil.button("Back", show_title))
+
+
+func load_career(slot: int) -> void:
+	var c := SaveGame.load_slot(slot)
+	if c == null:
+		show_title()
+		return
+	career = c
+	look = c.look
+	enter_deepnet()
+
+
+## Jack into the DeepNet with your career: your look, deck and found nodes.
+func enter_deepnet() -> void:
+	show_grid()
 
 
 ## Behind the title: a slow camera drift over the grid city.
@@ -178,11 +247,14 @@ func show_grid() -> void:
 	_clear()
 	state = &"grid"
 	var g: Grid = preload("res://scenes/grid/grid.tscn").instantiate()
-	g.setup(job, net_discovered)
+	if career:
+		g.setup(current_job, career.discovered)
+	else:
+		g.setup(job, net_discovered)
 	g.host_chosen.connect(func(_h): start_run())
 	world = g
 	add_child(g)
-	g.persona.apply_look(look, deck)
+	g.persona.apply_look(look, career.deck if career else deck)
 	# Your mark floats above you on the grid.
 	var mark := RigBuilder.sigil(look, 2.2)
 	mark.name = "GridSigil"
@@ -190,7 +262,11 @@ func show_grid() -> void:
 	mark.position = Vector3(0, 1.1, 0.6)
 	mark.rotation_degrees.y = 180.0
 	g.persona.pivot.add_child(mark)
-	grid_message = ThemeUtil.label("M opens the DeepNet map. Kessler-Mori's gold ziggurat is straight ahead: press E at its gate. Jump up at a launch pad to ride a highway to another district.", 16, ThemeUtil.INK)
+	var hint := "M opens the DeepNet map. Kessler-Mori's gold ziggurat is straight ahead: press E at its gate. Jump up at a launch pad to ride a highway to another district."
+	if career:
+		hint = "%s · %d Credits · %d karma · reputation %d. M opens the map. %s" % [career.name, career.credits, career.karma, career.reputation,
+			("Your job: %s. Go to its gate and press E." % current_job.title) if current_job else "Find a job kiosk and take a job."]
+	grid_message = ThemeUtil.label(hint, 16, ThemeUtil.INK)
 	grid_message.position = Vector2(24, 20)
 	grid_message.theme = ThemeUtil.theme()
 	ui.add_child(grid_message)
@@ -247,7 +323,12 @@ func _route_flash(text: String) -> void:
 func start_run() -> void:
 	_clear()
 	state = &"run"
-	run = RunState.new(job, decker, deck, Dice.new())
+	if career:
+		run = RunState.new(current_job, career.decker, career.deck, Dice.new())
+		run.persona.filled = career.persona_damage
+		run.body.filled = career.body_damage
+	else:
+		run = RunState.new(job, decker, deck, Dice.new())
 	var hs: HostScene = preload("res://scenes/host/host_scene.tscn").instantiate()
 	world = hs
 	add_child(hs)
@@ -293,11 +374,21 @@ func show_result(outcome: StringName, has_file: bool) -> void:
 	var tally := run.tally.value if run else 0
 	var persona_dmg := run.persona.filled if run else 0
 	var body_dmg := run.body.filled if run else 0
+	var the_job := current_job if career else job
+	last_payout = null
+	if career and run:
+		last_payout = Payout.apply(career, current_job, run, outcome)
+		current_job = null
+		if career.hardcore:
+			if outcome == &"flatlined":
+				SaveGame.delete(career.slot)
+			else:
+				SaveGame.save(career, maxi(career.slot, 0))
 	_clear()
 	state = &"result"
 	var titles := {&"success": "Success", &"failed": "Job failed", &"dumpshocked": "Dumpshocked", &"flatlined": "Flatlined"}
 	var lines := {
-		&"success": "You got out with the %s." % job.file_label,
+		&"success": "You got out with the %s." % (the_job.file_label if the_job else "data"),
 		&"failed": "You got out, but without the file.",
 		&"dumpshocked": "Thrown out of the DeepNet. Your head is ringing and the file is gone.",
 		&"flatlined": "The IC found your body through the wire. This career is over.",
@@ -306,7 +397,23 @@ func show_result(outcome: StringName, has_file: bool) -> void:
 	var outcome_label: Label = box.get_child(0)
 	outcome_label.name = "Outcome"
 	box.add_child(ThemeUtil.label("Security tally %d · persona damage %d · body damage %d" % [tally, persona_dmg, body_dmg], 14, ThemeUtil.DIM))
-	box.add_child(ThemeUtil.button("Back to title", show_title))
+	if last_payout:
+		var pay := ThemeUtil.label("\n".join(last_payout.lines), 16, ThemeUtil.GOLD)
+		pay.name = "Payout"
+		pay.autowrap_mode = TextServer.AUTOWRAP_WORD
+		box.add_child(pay)
+	if career and outcome == &"flatlined":
+		var over := "Hardcore: this career is over." if career.hardcore else "Load your last save to carry on."
+		box.add_child(ThemeUtil.label(over, 16, Color(1.0, 0.45, 0.4)))
+		career = null
+		box.add_child(ThemeUtil.button("Back to title", show_title))
+	elif career:
+		var back := ThemeUtil.button("Back to the DeepNet", enter_deepnet)
+		back.name = "BackToNet"
+		box.add_child(back)
+		box.add_child(ThemeUtil.button("Back to title (unsaved progress is lost)", show_title))
+	else:
+		box.add_child(ThemeUtil.button("Back to title", show_title))
 
 
 func result_title() -> String:

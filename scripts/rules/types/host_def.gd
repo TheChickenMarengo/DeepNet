@@ -76,3 +76,11 @@ func path_between(from: StringName, to: StringName) -> Array[StringName]:
 				return path
 			queue.append(nxt)
 	return []
+
+
+## Where a host keeps its valuable files: the node called "vault", else the last node.
+func vault_node() -> StringName:
+	for n in nodes:
+		if n.id == &"vault":
+			return n.id
+	return nodes[-1].id if nodes.size() > 0 else entry_node

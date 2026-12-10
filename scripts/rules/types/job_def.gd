@@ -10,3 +10,12 @@ extends Resource
 @export var file_node: StringName = &""
 @export var file_size: int = 1
 @export var encrypted: bool = false
+## Career fields (rules sheet §10). Zero / -1 mean "use the formula".
+@export var id: StringName = &""
+@export var objective: StringName = &"steal"   # steal (others come with new hosts)
+@export var pay: int = 0
+@export var karma: int = -1
+@export var min_reputation: int = -1
+@export_multiline var complication: String = ""
+@export var anonymous: bool = false
+@export var story: bool = false

@@ -1,0 +1,49 @@
+class_name Payout
+extends RefCounted
+## What a finished run is worth to your career (rules sheet §10): Credits,
+## karma, reputation, and the damage you carry home.
+
+var outcome: StringName = &""
+var credits := 0
+var karma := 0
+var reputation := 0
+var clean := false
+var lines: PackedStringArray = []
+
+
+## Pays a job run into the career. `job` may be null for a free run (no
+## client); then only damage and the run count change.
+static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringName) -> Payout:
+	var p := Payout.new()
+	p.outcome = p_outcome
+	var host := run.host
+	var first: int = host.tally_sheet[0].at if host.tally_sheet.size() > 0 else 9999
+	p.clean = run.tally.value < first
+	career.runs += 1
+	career.body_damage = run.body.filled
+	career.persona_damage = run.persona.filled
+	var got_it := p_outcome == &"success" and run.has_file
+	if job != null:
+		if got_it:
+			p.credits = CareerRules.job_pay(job, p.clean)
+			p.karma = CareerRules.job_karma(job, p.clean)
+			p.reputation = host.grade
+			if job.id != &"" and not career.finished_jobs.has(job.id):
+				career.finished_jobs.append(job.id)
+			p.lines.append("Paid %d Credits%s." % [p.credits, " (clean run bonus)" if p.clean else ""])
+		elif p_outcome == &"dumpshocked":
+			p.reputation = CareerRules.REP_DUMPSHOCK
+			p.lines.append("No pay. Word gets around that you got dumpshocked.")
+		else:
+			p.reputation = CareerRules.REP_FAILED
+			p.lines.append("No pay. The client is not impressed.")
+	career.credits += p.credits
+	career.karma += p.karma
+	career.reputation = maxi(0, career.reputation + p.reputation)
+	if p.karma > 0:
+		p.lines.append("+%d karma." % p.karma)
+	if p.reputation != 0:
+		p.lines.append("Reputation %+d (now %d)." % [p.reputation, career.reputation])
+	if career.body_damage > 0 or career.persona_damage > 0:
+		p.lines.append("You carry %d body and %d persona damage. Heal at the safe house." % [career.body_damage, career.persona_damage])
+	return p

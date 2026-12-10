@@ -5,6 +5,9 @@ var main: Main
 func before_each():
 	LookStore.dir = "user://test_looks"
 	LookStore.clear_all()
+	SaveGame.dir = "user://test_saves_main"
+	for i in SaveGame.SLOTS:
+		SaveGame.delete(i)
 	_new_main()
 
 func _new_main():
@@ -15,6 +18,9 @@ func after_each():
 	get_tree().paused = false
 	LookStore.clear_all()
 	LookStore.dir = LookStore.DEFAULT_DIR
+	for i in SaveGame.SLOTS:
+		SaveGame.delete(i)
+	SaveGame.dir = "user://saves"
 
 func _press(name: String):
 	var b := main.screen.find_child(name, true, false) as BaseButton
@@ -117,3 +123,49 @@ func test_map_opens_travels_and_remembers_what_you_found():
 	_press("JackIn")
 	_press("Go")
 	assert_true((main.world as Grid).discovered.has(&"harbour_market"), "found nodes are kept")
+
+
+func test_new_career_goes_creator_look_then_deepnet():
+	_press("NewCareer")
+	assert_eq(main.state, &"decker")
+	_press("Next")
+	assert_eq(main.state, &"creator")
+	_press("Done")
+	assert_eq(main.state, &"grid")
+	assert_not_null(main.career)
+	assert_eq(main.career.credits, 500)
+
+func test_career_run_pays_out_and_returns_to_the_deepnet():
+	main.career = Career.create("Vex", CareerRules.recommended_decker(), &"balanced")
+	main.career.reputation = 10
+	main.current_job = load("res://data/job_halvorsen_ledger.tres")
+	main.enter_deepnet()
+	main.start_run()
+	main.run.has_file = true
+	main.show_result(&"success", true)
+	assert_not_null(main.last_payout)
+	assert_gt(main.career.credits, 500)
+	assert_null(main.current_job, "the job is done")
+	assert_not_null(main.screen.find_child("Payout", true, false))
+	_press("BackToNet")
+	assert_eq(main.state, &"grid")
+
+func test_hardcore_flatline_deletes_the_save():
+	main.career = Career.create("Vex", CareerRules.recommended_decker(), &"balanced")
+	main.career.hardcore = true
+	SaveGame.save(main.career, 0)
+	main.career.reputation = 10
+	main.current_job = load("res://data/job_halvorsen_ledger.tres")
+	main.start_run()
+	main.show_result(&"flatlined", false)
+	assert_null(SaveGame.load_slot(0))
+	assert_null(main.career)
+
+func test_continue_loads_the_latest_save():
+	var c := Career.create("Kit", CareerRules.recommended_decker(), &"ghost")
+	c.credits = 4321
+	SaveGame.save(c, 2)
+	main.show_title()
+	_press("Continue")
+	assert_eq(main.state, &"grid")
+	assert_eq(main.career.credits, 4321)
