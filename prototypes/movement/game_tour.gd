@@ -50,24 +50,20 @@ func _setup() -> void:
 		func(): main.ops_menu.open(); return true,
 		_wait(1.2),
 		func(): main.ops_menu.close(); return _op(&"log_on"),
-		_op_done,
-		func(): return _op(&"analyze"),
-		_op_done,
+		_until(&"log_on"),
+		_until(&"analyze"),
 		func(): return _go(Vector3(0, 0, -6)),
 		func(): return _go(Vector3(0, 0, -30)),
 		func(): return _go(Vector3(0, 0, -50)),
 		func(): return _go(Vector3(-12, 0, -53.5)),
 		func(): return _go(Vector3(-38, 0, -53.5)),
-		func(): return _op(&"locate"),
-		_op_done,
+		_until(&"locate"),
 		func(): return _go(Vector3(-12, 0, -53.5)),
 		func(): return _go(Vector3(0, 0, -72)),
 		func(): return _go(Vector3(0, -14, -100)),
 		func(): return _go(Vector3(0, -14, -104)),
-		func(): return _op(&"decrypt"),
-		_op_done,
-		func(): return _op(&"download"),
-		_op_done,
+		_until(&"decrypt"),
+		_until(&"download"),
 		_log_off,
 		_wait(40.0),
 	]
@@ -94,6 +90,21 @@ func _op(op: StringName) -> bool:
 		return false
 	main.run.start_operation(op, 2)
 	return true
+
+
+## Runs an operation until it succeeds, retrying failures like a player would.
+func _until(op: StringName) -> Callable:
+	return func() -> bool:
+		var r: RunState = main.run
+		if r == null or r.ended:
+			return true
+		var done := {&"log_on": r.logged_on, &"analyze": r.analyzed, &"locate": r.file_located,
+			&"decrypt": r.file_decrypted, &"download": r.has_file}
+		if done.get(op, false):
+			return true
+		if r.encounter == null and not r.is_operating():
+			r.start_operation(op, r.hacking_pool())
+		return false
 
 
 func _op_done() -> bool:
