@@ -4,9 +4,11 @@
 simulation of 1,000 runs per play style (`tools/balance_sim.gd`) showed
 v1.1 too hard: a careful player won about 64% of runs and one who fights IC
 about 20%, almost always lost to the security tally reaching shutdown. v1.2
-changes four numbers, marked **(v1.2)** below: host security dice, the
-tally sheet spacing, IC toughness and the pre-made Breach rating. With them a
-careful player wins about 93% and a fighter about 65–70%.
+changes five numbers, marked **(v1.2)** below: host security dice, the
+tally sheet spacing, IC toughness, IC initiative and the pre-made Breach
+rating. The game also now offers your whole Hacking Pool by default. With
+these a careful player (deceives IC) wins about 95–97% of runs and one who
+attacks every IC about 67–80%.
 
 Our own rules, written fresh. They keep the structure of the 3rd-edition
 Matrix (dice pools vs target numbers, a hidden security tally, escalating IC,
@@ -203,7 +205,7 @@ When an encounter starts, real time freezes: patrols, operation timers,
 shutdown countdowns and traces all stop.
 
 - **Initiative** = Reaction + d6 × (1 + Response boost + 1 if hot). For IC:
-  rating × 2 + d6 × (1 + floor(Grade ÷ 2)).
+  rating + d6 × (1 + floor(Grade ÷ 2)) **(v1.2, was rating × 2 + …)**.
 - **Passes**: everyone with a score above 0 acts, highest first. After each
   pass, scores drop by 10, and anyone still above 0 acts again. Ties: decker
   first. When nobody is above 0, the **turn** ends: reroll initiative,

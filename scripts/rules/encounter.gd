@@ -52,7 +52,7 @@ static func decker_initiative(d: Dice, p_decker: DeckerDef, p_deck: DeckDef) -> 
 
 
 static func ic_initiative(d: Dice, rating: int, grade: int) -> int:
-	var total := rating * 2
+	var total := rating
 	for i in 1 + int(floor(grade / 2.0)):
 		total += d.d6()
 	return total

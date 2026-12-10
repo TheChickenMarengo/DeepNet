@@ -41,7 +41,7 @@ func test_decker_initiative_dice_count():
 func test_ic_initiative():
 	var d := Dice.new(1)
 	d.force_next([1, 1])
-	assert_eq(Encounter.ic_initiative(d, 5, 3), 12)              # 10 + 2d6
+	assert_eq(Encounter.ic_initiative(d, 5, 3), 7)               # 5 + 2d6 (v1.2)
 
 func test_passes_drop_by_ten():
 	assert_eq(Encounter.action_sequence(23, [12]), [&"decker", 0, &"decker", 0, &"decker"])
