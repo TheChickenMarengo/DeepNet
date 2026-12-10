@@ -11,7 +11,13 @@ const CAMERA_HEIGHT := 1.2
 
 @export var mouse_sensitivity := 0.004
 @export var tilt_limit := deg_to_rad(80.0)
-@export var body_color := Color(0.25, 0.95, 1.0)
+## How the body moves for each motion style. Speed is never affected.
+## bob: idle height wobble (m), bob_hz, bank: max roll (rad), turn: turn smoothing rate.
+const MOTION := {
+	&"smooth": {"bob": 0.05, "bob_hz": 1.5, "bank": 0.25, "turn": 8.0},
+	&"twitchy": {"bob": 0.02, "bob_hz": 4.0, "bank": 0.45, "turn": 20.0},
+	&"floaty": {"bob": 0.12, "bob_hz": 0.8, "bank": 0.15, "turn": 3.0},
+}
 
 var input_enabled := true:
 	set(v):
@@ -23,6 +29,11 @@ var pivot: Node3D
 var spring: SpringArm3D
 var camera: Camera3D
 var visual: Node3D
+var look: PersonaLook
+var deck: DeckDef
+var trail: PersonaTrail
+var _motion: Dictionary = MOTION[&"smooth"]
+var _t := 0.0
 
 
 func _ready() -> void:
@@ -33,8 +44,8 @@ func _ready() -> void:
 	capsule.height = 1.8
 	shape.shape = capsule
 	add_child(shape)
-	visual = _build_body()
-	add_child(visual)
+	if visual == null:
+		apply_look(look if look else PersonaLook.default_look(), deck)
 	pivot = Node3D.new()
 	pivot.name = "CameraPivot"
 	pivot.position.y = CAMERA_HEIGHT
@@ -48,48 +59,27 @@ func _ready() -> void:
 	spring.add_child(camera)
 
 
-func _build_body() -> Node3D:
-	var root := Node3D.new()
-	root.name = "Body"
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(body_color, 0.85)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.emission_enabled = true
-	mat.emission = body_color
-	mat.emission_energy_multiplier = 2.5
-	var parts := [
-		[SphereMesh.new(), Vector3(0, 0.7, 0), Vector3.ONE * 0.38],
-		[CapsuleMesh.new(), Vector3(0, 0.0, 0), Vector3(0.55, 0.6, 0.35)],
-		[CapsuleMesh.new(), Vector3(-0.42, 0.05, 0), Vector3(0.14, 0.45, 0.14)],
-		[CapsuleMesh.new(), Vector3(0.42, 0.05, 0), Vector3(0.14, 0.45, 0.14)],
-	]
-	for p in parts:
-		var mi := MeshInstance3D.new()
-		mi.mesh = p[0]
-		mi.position = p[1]
-		mi.scale = p[2]
-		mi.material_override = mat
-		root.add_child(mi)
-	var trail := GPUParticles3D.new()
-	trail.amount = 48
-	trail.lifetime = 0.8
-	trail.local_coords = false
-	var pm := ParticleProcessMaterial.new()
-	pm.gravity = Vector3.ZERO
-	pm.initial_velocity_min = 0.1
-	pm.initial_velocity_max = 0.4
-	pm.scale_min = 0.05
-	pm.scale_max = 0.12
-	pm.color = body_color
-	trail.process_material = pm
-	var dot := SphereMesh.new()
-	dot.radius = 0.5
-	dot.height = 1.0
-	dot.material = mat
-	trail.draw_pass_1 = dot
-	trail.position = Vector3(0, -0.4, 0.2)
-	root.add_child(trail)
-	return root
+## Rebuilds the body (and trail) from a look. Gear touches come from `p_deck`.
+func apply_look(p_look: PersonaLook, p_deck: DeckDef = null) -> void:
+	look = p_look.clamped()
+	deck = p_deck
+	_motion = MOTION.get(look.motion, MOTION[&"smooth"])
+	var facing := visual.rotation.y if visual else 0.0
+	if visual:
+		visual.queue_free()
+		remove_child(visual)
+	visual = PersonaBuilder.build(look, deck, OS.has_feature("web"))
+	visual.rotation.y = facing
+	add_child(visual)
+	if trail:
+		trail.queue_free()
+		remove_child(trail)
+		trail = null
+	if look.trail != &"none":
+		trail = PersonaTrail.new()
+		trail.name = "Trail"
+		trail.setup(look.trail, look.glow, visual.get_node("TrailAnchor"))
+		add_child(trail)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -126,8 +116,20 @@ func step(delta: float, dir: Vector3) -> void:
 	if visual and velocity.length() > 0.5:
 		var flat := Vector3(velocity.x, 0, velocity.z)
 		if flat.length() > 0.1:
-			visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-flat.x, -flat.z), clampf(8.0 * delta, 0, 1))
+			visual.rotation.y = lerp_angle(visual.rotation.y, atan2(-flat.x, -flat.z), clampf(_motion.turn * delta, 0, 1))
 
 
 func _physics_process(delta: float) -> void:
 	step(delta, input_direction() if input_enabled else Vector3.ZERO)
+
+
+## Looks only: idle bob and banking into turns.
+func _process(delta: float) -> void:
+	if visual == null:
+		return
+	_t += delta
+	visual.position.y = sin(_t * TAU * _motion.bob_hz) * _motion.bob
+	var side := 0.0
+	if velocity.length() > 0.5:
+		side = clampf(visual.global_transform.basis.x.dot(velocity) / MAX_SPEED, -1.0, 1.0)
+	visual.rotation.z = lerpf(visual.rotation.z, -side * _motion.bank, clampf(4.0 * delta, 0, 1))
