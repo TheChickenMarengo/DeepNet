@@ -117,9 +117,15 @@ https://claude.ai/artifact/5zA9LqrAtsrbHb4oQomTms).
 - **The grid (open DeepNet between systems)**: black void, neon wireframe
   grid floor, geometric nodes joined by glowing data lines. Clean and
   readable. The player picks a destination system here.
+  - **Owner decided (2026-12-10): the grid is an interactive city you can
+    explore as well as do jobs in**, not just a lobby between jobs. Things
+    to find, people to meet and places to visit live in it (milestone 3
+    plan).
 - **Inside a host**: each host is its own themed place reflecting what it
   is and who owns it. Corporate bank = glass cathedral; gang server =
-  graffiti junkyard; research lab = sterile hospital maze. Nodes, data
+  graffiti junkyard; research lab = sterile hospital maze. **Owner decided
+  (2026-12-10): every host gets its own look and its own layout** (no
+  reskinned cathedrals). Nodes, data
   stores and IC take forms native to that theme. Host themes are built
   from reusable kits (my call: start with 3 themes).
 - **The flood (psychedelic layer)**: used for meaning, not decoration (my
@@ -208,7 +214,8 @@ Exact numbers are the builder's to tune, keeping these structures:
   jobs mostly come from here, my proposal).
 - Job = objective (steal file, plant data, wipe record, open a door,
   shut down a system), target host, pay, optional complication.
-- Payout → money spent on deck hardware, programs, healing and rent.
+- Payout → money spent on deck hardware, programs, healing and rent. The
+  money is called **Credits** for now (owner decided 2026-12-10).
 - Reputation affects which jobs are offered (my call).
 
 ### 6.5 Apartment and hub
