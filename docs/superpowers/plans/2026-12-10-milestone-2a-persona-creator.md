@@ -25,7 +25,7 @@
 
 - Art stays in the house style: primitive geometry, emissive materials and shaders, with no textures. Every part is built from Godot primitive meshes (box, sphere, capsule, cylinder, prism, torus) or `ImmediateMesh` lines.
 - Original designs only.
-- Performance budget: a persona has at most 40 mesh instances and 1 trail. The web build drops `smoke` and `chrome` to a plain emissive fallback.
+- Performance budget: a persona has at most 64 mesh instances (primitive meshes; raised from 40 once wings, crowns and orbiters were counted) and 1 trail. The web build drops `smoke` and `chrome` to a plain emissive fallback.
 - Everything the player picks is saved. A look saved by an older version still loads, with defaults filled in for missing fields.
 - All randomness (the Randomize button) goes through `Dice`.
 
@@ -91,7 +91,7 @@ Locked parts show a padlock and the reason ("Earn 5,000¥", "Finish a job for…
 - Parts are placed on archetype attachment points and scaled per slot. Each surface maps to a material: on the web build, smoke and chrome fall back to emissive. Extras, the sigil (a `Sprite3D`-free mesh decal), armour plates (count = `deck.armor`), the Mask shimmer and the hot flicker are added as children with known names.
 
 **Tests:**
-- mesh count stays within 40 for the biggest possible look
+- mesh count stays within 64 for the biggest possible look
 - armour 3 gives 3 plates
 - a hot deck adds the flicker node
 - `show_gear = false` adds no plates, shimmer or flicker
