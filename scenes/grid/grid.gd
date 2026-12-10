@@ -1,62 +1,119 @@
 class_name Grid
 extends Node3D
-## The open DeepNet between hosts: a smog-lit night city you run through.
-## Corporate hosts are landmarks with an entrance gate (press E there). Towers
-## are solid, so you can wall-run along them; data highways start at launch
-## pads you jump up to catch. Layout randomness goes through a seeded Dice.
+## The DeepNet you jack into: a vast information city of districts floating in
+## the void, joined by data highways. Built from the NetMap (data/net). Gates,
+## landmarks, node markers, grounds and highways always exist; each district's
+## dense detail streams in as you come near and is freed when you leave.
+## It lives: traffic on the highways, hosts that pulse when on alert, news on
+## the towers, runners standing around, and the odd event. Layout randomness
+## goes through seeded Dice.
 
 signal host_chosen(host: HostDef)
 signal message(text: String)
+signal node_discovered(node_id: StringName)
+signal traveled(node_id: StringName)
+signal district_entered(district_id: StringName)
 
 const SKY := preload("res://shaders/smog_sky.gdshader")
 const GROUND := preload("res://shaders/grid_ground.gdshader")
-const TOWER := preload("res://shaders/tower_windows.gdshader")
-const ADD := preload("res://shaders/additive.gdshader")
-const SIGNS := ["ORBITAL LOANS", "KOBA NOODLE 24H", "SYNAPSE+", "DREAMS ON CREDIT", "VOLT",
-	"NINE LIVES INSURANCE", "BLACK LOTUS", "MEMORY CLINIC", "SODA-9", "NO REFUNDS", "HALVA TEK"]
-
-## Entrance gates, at street level in front of each landmark.
-const ICON_SPOTS := [
-	{"pos": Vector3(0, 2, -212), "landmark": Vector3(0, 0, -260), "shape": &"ziggurat", "color": Color(1.0, 0.78, 0.3), "enterable": true, "label": "Kessler-Mori Financial"},
-	{"pos": Vector3(-150, 2, -170), "landmark": Vector3(-150, 0, -200), "shape": &"rings", "color": Color(0.3, 0.95, 1.0), "enterable": false, "label": "Civic Transit Authority"},
-	{"pos": Vector3(170, 2, -90), "landmark": Vector3(200, 0, -110), "shape": &"crystal", "color": Color(1.0, 0.3, 0.6), "enterable": false, "label": "Redline Clinic"},
-	{"pos": Vector3(130, 2, -200), "landmark": Vector3(150, 0, -230), "shape": &"monolith", "color": Color(1.0, 0.15, 0.25), "enterable": false, "label": "Halberd Security"},
+const DISTRICT_SCRIPTS := {
+	&"core": preload("res://scenes/grid/districts/core_district.gd"),
+	&"sprawl": preload("res://scenes/grid/districts/sprawl_district.gd"),
+	&"harbour": preload("res://scenes/grid/districts/harbour_district.gd"),
+	&"deadzone": preload("res://scenes/grid/districts/deadzone_district.gd"),
+}
+const BUILD_MARGIN := 350.0     # build a district when you come this close to its edge
+const FREE_MARGIN := 600.0      # free it when you are further than this
+const DISCOVER_RANGE := 40.0
+const FALL_LIMIT := -45.0
+## Rideable highways: three inside the Core, and one from the Core to each district.
+const HIGHWAY_SPECS := [
+	{"color": Color(0.45, 1.0, 0.5), "points": [Vector3(6, 3.0, 4), Vector3(8, 9, -60), Vector3(4, 12, -140), Vector3(0, 4.0, -196)]},
+	{"color": Color(0.3, 0.95, 1.0), "points": [Vector3(-6, 3.0, 4), Vector3(-80, 18, -90), Vector3(-110, 22, -140), Vector3(20, 30, -180), Vector3(120, 14, -170)]},
+	{"color": Color(1.0, 0.3, 0.75), "points": [Vector3(150, 3.0, -60), Vector3(60, 20, -110), Vector3(-40, 26, -60), Vector3(-200, 30, -20)]},
+	{"color": Color(1.0, 0.31, 0.7), "to": &"sprawl", "points": [Vector3(-16, 3.0, 30), Vector3(-200, 35, 45), Vector3(-600, 45, 25), Vector3(-900, 35, -40), Vector3(-1080, 3.0, -92)]},
+	{"color": Color(0.24, 0.94, 0.82), "to": &"harbour", "points": [Vector3(16, 3.0, 30), Vector3(200, 35, 45), Vector3(600, 45, 25), Vector3(900, 35, -60), Vector3(1085, 3.0, -102)]},
+	{"color": Color(0.71, 1.0, 0.42), "to": &"deadzone", "points": [Vector3(-24, 3.0, -16), Vector3(-90, 40, -200), Vector3(-110, 55, -500), Vector3(-60, 40, -800), Vector3(0, 3.0, -905)]},
 ]
-const START := Vector3(0, 0.05, 20)
+const NEWS := [
+	"MARKETS // Kessler-Mori stock up 3% on rumours of a data-vault upgrade",
+	"WEATHER // Data storm warning for the Dead Zone tonight",
+	"CIVIC // Transit Authority blames 'rogue packets' for a 40-minute outage",
+	"HEALTH // Redline Clinic opens three more memory-care wards",
+	"SECURITY // Halberd wins the Core's patrol contract for a fifth year",
+	"HARBOUR // Container prices fall as the Exchange floods with stolen data",
+	"STREET // Rustjaw Collective denies any part in last week's blackout",
+]
 
 var job: JobDef
+var map: NetMap
 var persona: Persona
 var highways: Array[Path3D] = []
-var _near_icon: Dictionary = {}
-var _icons: Array[Area3D] = []
+var discovered := {}             # node id -> true; shared with Main so it lasts between visits
+var districts := {}              # id -> District (only the built ones)
+var current_district: StringName = &""
+var env: Environment
+var _near: Dictionary = {}       # the node you're standing at
+var _gates := {}                 # node id -> {area, light, beam, base_energy}
+var _markers: Array[Area3D] = []
+var _skylines := {}              # district id -> Node3D
 var _dice := Dice.new(77)
 var _packets: Array[MultiMeshInstance3D] = []
 var _riders: Array[Node3D] = []
 var _rider_t: Array[float] = []
 var _rings: Array[Node3D] = []
 var _searchlight: Node3D
+var _tickers: Array[Label3D] = []
+var _news: Array[String] = []
+var _ticker_text := ""
+var _ticker_off := 0
+var _ticker_t := 0.0
+var _rain: CPUParticles3D
+var _last_safe := Vector3.ZERO
+var _stream_t := 0.0
+var _event_t := 0.0
+var _event_left := 0.0
+var _event: StringName = &""
+var _convoy: MultiMeshInstance3D
+var _convoy_path: Path3D
+var _base_fog := 0.0028
 var _t := 0.0
 
 
-func setup(p_job: JobDef) -> void:
+func setup(p_job: JobDef, p_discovered: Dictionary = {}) -> void:
 	job = p_job
+	discovered = p_discovered
 
 
 func _ready() -> void:
+	if map == null:
+		map = NetMap.load_default()
 	_environment()
-	_ground()
-	for spot in ICON_SPOTS:
-		_landmark(spot)
-		_build_icon(spot)
-	_towers()
-	_ridges()
+	for did in map.districts:
+		_ground(did)
+		_skyline(did)
+	for nid in map.nodes:
+		var n: Dictionary = map.node(nid)
+		if n.kind == &"gate":
+			_landmark(n)
+			_gate(n)
+		else:
+			_marker(n)
 	_highways()
-	_rain()
+	_tickers_build()
+	_rain_build()
 	_riders_build()
 	persona = preload("res://scenes/persona/persona.tscn").instantiate()
-	persona.position = START
+	persona.position = map.node(map.start).pos + Vector3(0, 0.05, 0)
 	add_child(persona)
 	persona.pivot.rotation.x = -0.15
+	_last_safe = persona.position
+	_discover(map.start)
+	_update_streaming(true)
+	_event_t = 70.0 + CityKit.rand(_dice) * 60.0
+	for line in NEWS:
+		_news.append(line)
+	_refresh_ticker()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -65,85 +122,100 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()   # don't let Main open the ops menu with the same press
 
 
-## Returns true if a host was chosen.
+## Use whatever you're standing at. Returns true if a host was chosen.
 func try_interact() -> bool:
-	if _near_icon.is_empty():
+	if _near.is_empty():
 		return false
-	if _near_icon.enterable and job != null:
-		host_chosen.emit(job.host)
-		return true
-	message.emit("%s: no contract here." % _near_icon.label)
+	var n: Dictionary = _near
+	if n.kind == &"gate":
+		var host := map.host_def(n.id)
+		if host != null and job != null and job.host == host:
+			host_chosen.emit(host)
+			return true
+		message.emit("%s: no contract here." % n.label)
+		return false
+	var blurbs := {
+		&"plaza": "%s. Highways leave from here to the rest of the DeepNet.",
+		&"jobs": "%s. The job board opens here soon.",
+		&"info": "%s. Someone left information here. Reading it comes soon.",
+		&"chat": "%s. Runners chatting. Joining in comes soon.",
+		&"safehouse": "%s. Saving, healing and your deck screen come here soon.",
+		&"market": "%s. Programs, upgrades and a fence come here soon.",
+		&"broker": "%s. Host intel for Credits comes here soon.",
+	}
+	message.emit(String(blurbs.get(n.kind, "%s.")) % n.label)
 	return false
 
 
-static func emissive(color: Color, energy := 3.0, alpha := 1.0) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(color, alpha)
-	m.emission_enabled = true
-	m.emission = color
-	m.emission_energy_multiplier = energy
-	if alpha < 1.0:
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	return m
+func icon_area(label: String) -> Area3D:
+	for nid in _gates:
+		if map.node(nid).label == label:
+			return _gates[nid].area
+	return null
 
 
-func _r() -> float:
-	var v := 0
-	for i in 4:
-		v = v * 6 + _dice.d6() - 1
-	return float(v) / 1295.0
+## Test and scene hook: pretend the persona is at this node (by label).
+func set_near(label: String) -> void:
+	for nid in map.nodes:
+		if map.node(nid).label == label:
+			_near = map.node(nid)
 
 
-func _additive(c: Color, e: float, fade := 1.0) -> ShaderMaterial:
-	var m := ShaderMaterial.new()
-	m.shader = ADD
-	m.set_shader_parameter("color", c)
-	m.set_shader_parameter("energy", e)
-	m.set_shader_parameter("fade_axis", fade)
-	return m
+## Fast travel along the network to a node you've found. Builds the district
+## first so there's ground under you.
+func travel_to(node_id: StringName) -> bool:
+	if not map.nodes.has(node_id) or not discovered.has(node_id) or persona == null:
+		return false
+	var n: Dictionary = map.node(node_id)
+	_ensure_district(n.district)
+	var arrive: Vector3 = n.pos + Vector3(0, 0.1, 5.0)
+	if n.kind == &"gate":
+		arrive = n.pos + Vector3(0, -1.9, 9.0)
+	persona.teleport(arrive)
+	_last_safe = arrive
+	_update_streaming(true)
+	traveled.emit(node_id)
+	return true
 
 
-func _solid(size: Vector3, pos: Vector3, mat: Material) -> StaticBody3D:
-	var b := StaticBody3D.new()
-	b.position = pos
-	var cs := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = size
-	cs.shape = box
-	b.add_child(cs)
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
-	mi.material_override = mat
-	b.add_child(mi)
-	add_child(b)
-	return b
+## A host's alarm, as the city sees it: 0 calm, 1 passive, 2 active.
+func set_host_alert(node_id: StringName, level: int) -> void:
+	if _gates.has(node_id):
+		_gates[node_id].alert = clampi(level, 0, 2)
+
+
+func post_news(text: String) -> void:
+	_news.push_front(text)
+	_refresh_ticker()
+
+
+func is_built(district_id: StringName) -> bool:
+	return districts.has(district_id)
 
 
 # --- world ------------------------------------------------------------------------
 
 func _environment() -> void:
 	var we := WorldEnvironment.new()
-	var e := Environment.new()
+	env = Environment.new()
 	var sky := Sky.new()
 	var sm := ShaderMaterial.new()
 	sm.shader = SKY
 	sky.sky_material = sm
-	e.background_mode = Environment.BG_SKY
-	e.sky = sky
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.25, 0.2, 0.3)
-	e.ambient_light_energy = 0.35
-	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	e.glow_enabled = true
-	e.glow_intensity = 0.9
-	e.glow_bloom = 0.12
-	e.fog_enabled = true
-	e.fog_light_color = Color(0.11, 0.06, 0.1)
-	e.fog_density = 0.0028
-	e.fog_sky_affect = 0.25
-	we.environment = e
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.25, 0.2, 0.3)
+	env.ambient_light_energy = 0.35
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.glow_enabled = true
+	env.glow_intensity = 0.9
+	env.glow_bloom = 0.12
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.11, 0.06, 0.1)
+	env.fog_density = _base_fog
+	env.fog_sky_affect = 0.25
+	we.environment = env
 	add_child(we)
 	var moon := DirectionalLight3D.new()
 	moon.rotation_degrees = Vector3(-18, 160, 0)
@@ -152,127 +224,101 @@ func _environment() -> void:
 	add_child(moon)
 
 
-func _ground() -> void:
+## Each district stands on its own plate of grid floor; between them is void.
+## The Dead Zone has no floor at all.
+func _ground(did: StringName) -> void:
+	if did == &"deadzone":
+		return
+	var d: Dictionary = map.district(did)
+	var size: float = d.radius * 2.0 + 60.0
 	var b := StaticBody3D.new()
+	b.name = "Ground_" + String(did)
+	b.position = Vector3(d.center.x, 0, d.center.z)
 	var cs := CollisionShape3D.new()
 	var box := BoxShape3D.new()
-	box.size = Vector3(3000, 2, 3000)
+	box.size = Vector3(size, 2, size)
 	cs.shape = box
 	cs.position.y = -1.0
 	b.add_child(cs)
 	var g := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(3000, 3000)
+	pm.size = Vector2(size, size)
 	g.mesh = pm
 	var m := ShaderMaterial.new()
 	m.shader = GROUND
 	g.material_override = m
 	b.add_child(g)
+	var rim := CityKit.emissive(d.color, 2.0)
+	for s in [-1.0, 1.0]:
+		CityKit.prop(b, Vector3(size, 0.3, 0.3), Vector3(0, 0.1, size * 0.5 * s), rim)
+		CityKit.prop(b, Vector3(0.3, 0.3, size), Vector3(size * 0.5 * s, 0.1, 0), rim)
 	add_child(b)
 
 
-func _towers() -> void:
-	var mat := ShaderMaterial.new()
-	mat.shader = TOWER
-	var beacon := emissive(Color(1, 0.15, 0.1), 6.0)
-	var sign_i := 0
-	var placed := 0
-	var tries := 0
-	while placed < 80 and tries < 400:
-		tries += 1
-		var ang := (_r() - 0.5) * PI * 1.7
-		var dist := 45.0 + _r() * 420.0
-		var pos := Vector3(sin(ang) * dist, 0, -cos(ang) * dist * 0.8 + 20.0)
-		if not _clear_of_routes(pos):
+## A cheap silhouette and a beacon, seen from other districts. Hidden while
+## the real district is built.
+func _skyline(did: StringName) -> void:
+	var d: Dictionary = map.district(did)
+	var root := Node3D.new()
+	root.name = "Skyline_" + String(did)
+	root.position = d.center
+	var dice := Dice.new(hash(did) & 0xffff)
+	var mat := CityKit.tower_material()
+	var low := did == &"sprawl" or did == &"harbour"
+	for k in 14:
+		var a := CityKit.rand(dice) * TAU
+		var dist: float = CityKit.rand(dice) * d.radius * 0.8
+		var h := (8.0 + CityKit.rand(dice) * 22.0) if low else (40.0 + CityKit.rand(dice) * 150.0)
+		if did == &"deadzone":
+			h = 6.0
+			CityKit.prop(root, Vector3(20, h, 20), Vector3(cos(a) * dist, -10.0 + CityKit.rand(dice) * 30.0, sin(a) * dist),
+				CityKit.dark(Color(0.03, 0.05, 0.03)))
 			continue
-		placed += 1
-		var w := 14.0 + _r() * 24.0
-		var d := 14.0 + _r() * 24.0
-		var h := 25.0 + pow(_r(), 1.6) * 170.0
-		_solid(Vector3(w, h, d), pos + Vector3(0, h * 0.5, 0), mat)
-		if _r() < 0.35:
-			var b := MeshInstance3D.new()
-			var sm := SphereMesh.new()
-			sm.radius = 0.9
-			sm.height = 1.8
-			b.mesh = sm
-			b.material_override = beacon
-			b.position = pos + Vector3(0, h + 1.5, 0)
-			add_child(b)
-		if _r() < 0.3:
-			var l := Label3D.new()
-			l.text = SIGNS[sign_i % SIGNS.size()]
-			sign_i += 1
-			l.font_size = 200
-			l.pixel_size = 0.025
-			l.shaded = false
-			l.double_sided = true
-			l.modulate = Color.from_hsv(_r(), 0.85, 1.0) * 2.2
-			if _r() < 0.5:
-				l.text = "\n".join(l.text.replace(" ", "").split(""))
-				l.line_spacing = -40
-			l.position = pos + Vector3(0, minf(h * 0.5, 30.0) + _r() * 10.0, d * 0.5 + 0.3)
-			add_child(l)
+		CityKit.prop(root, Vector3(30, h, 30), Vector3(cos(a) * dist, h * 0.5, sin(a) * dist), mat)
+	var beam := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 10.0
+	cm.bottom_radius = 3.0
+	cm.height = 600.0
+	beam.mesh = cm
+	beam.position = Vector3(0, 300, 0)
+	beam.material_override = CityKit.additive(d.color, 0.08)
+	add_child(root)
+	root.add_child(beam)
+	var label := Label3D.new()
+	label.text = String(d.label).to_upper()
+	label.font_size = 400
+	label.pixel_size = 0.08
+	label.shaded = false
+	label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	label.modulate = (d.color as Color) * 1.5
+	label.position = Vector3(0, 230, 0)
+	root.add_child(label)
+	_skylines[did] = root
 
 
-## Keep streets open: the avenue to Kessler-Mori, the start plaza and each gate.
-func _clear_of_routes(p: Vector3) -> bool:
-	if absf(p.x) < 40.0 and p.z > -240.0:
-		return false
-	for spot in ICON_SPOTS:
-		if Vector2(p.x, p.z).distance_to(Vector2(spot.landmark.x, spot.landmark.z)) < 70.0:
-			return false
-	return true
-
-
-func _landmark(spot: Dictionary) -> void:
-	var base: Vector3 = spot.landmark
-	var black := StandardMaterial3D.new()
-	black.albedo_color = Color(0.01, 0.01, 0.012)
-	black.roughness = 0.08
-	black.metallic = 0.9
-	match spot.shape:
+func _landmark(n: Dictionary) -> void:
+	var base: Vector3 = n.landmark
+	var color: Color = n.get("color", Color.WHITE)
+	var black := CityKit.dark(Color(0.01, 0.01, 0.012), 0.9, 0.08)
+	var light := OmniLight3D.new()
+	light.light_color = color
+	light.light_energy = 6.0
+	light.omni_range = 140.0
+	var beam_mat := CityKit.additive(color, 0.2)
+	match n.shape:
 		&"ziggurat":
-			var stone := StandardMaterial3D.new()
-			stone.albedo_color = Color(0.06, 0.045, 0.03)
-			stone.roughness = 0.4
-			stone.metallic = 0.6
-			var gold := emissive(spot.color, 4.0)
+			var stone := CityKit.dark(Color(0.06, 0.045, 0.03), 0.6, 0.4)
+			var gold := CityKit.emissive(color, 4.0)
 			for k in 6:
 				var w := 76.0 - k * 12.0
 				var y := k * 13.0
-				_solid(Vector3(w, 13, w), base + Vector3(0, y + 6.5, 0), stone)
-				var band := MeshInstance3D.new()
-				var bm := BoxMesh.new()
-				bm.size = Vector3(w + 0.6, 0.7, w + 0.6)
-				band.mesh = bm
-				band.position = base + Vector3(0, y + 13, 0)
-				band.material_override = gold
-				add_child(band)
-			var beam := MeshInstance3D.new()
-			var cm := CylinderMesh.new()
-			cm.top_radius = 6.0
-			cm.bottom_radius = 2.0
-			cm.height = 500.0
-			beam.mesh = cm
-			beam.position = base + Vector3(0, 330, 0)
-			beam.material_override = _additive(spot.color, 0.25)
-			add_child(beam)
-			var kl := OmniLight3D.new()
-			kl.position = base + Vector3(0, 90, 30)
-			kl.light_color = spot.color
-			kl.light_energy = 8.0
-			kl.omni_range = 140.0
-			add_child(kl)
+				CityKit.solid(self, Vector3(w, 13, w), base + Vector3(0, y + 6.5, 0), stone)
+				CityKit.prop(self, Vector3(w + 0.6, 0.7, w + 0.6), base + Vector3(0, y + 13, 0), gold)
+			light.position = base + Vector3(0, 90, 30)
 		&"monolith":
-			_solid(Vector3(30, 210, 30), base + Vector3(0, 105, 0), black)
-			var slit := MeshInstance3D.new()
-			var sb := BoxMesh.new()
-			sb.size = Vector3(1.2, 180, 30.4)
-			slit.mesh = sb
-			slit.position = base + Vector3(0, 105, 0)
-			slit.material_override = emissive(spot.color, 5.0)
-			add_child(slit)
+			CityKit.solid(self, Vector3(30, 210, 30), base + Vector3(0, 105, 0), black)
+			CityKit.prop(self, Vector3(1.2, 180, 30.4), base + Vector3(0, 105, 0), CityKit.emissive(color, 5.0))
 			_searchlight = Node3D.new()
 			_searchlight.position = base + Vector3(0, 206, 0)
 			add_child(_searchlight)
@@ -284,10 +330,11 @@ func _landmark(spot: Dictionary) -> void:
 			cone.mesh = cc
 			cone.rotation_degrees = Vector3(70, 0, 0)
 			cone.position = Vector3(0, -70, 190)
-			cone.material_override = _additive(spot.color, 0.05)
+			cone.material_override = CityKit.additive(color, 0.05)
 			_searchlight.add_child(cone)
+			light.position = base + Vector3(0, 120, 30)
 		&"rings":
-			var cyan := emissive(spot.color, 3.5)
+			var cyan := CityKit.emissive(color, 3.5)
 			for k in 4:
 				var ring := MeshInstance3D.new()
 				var tm := TorusMesh.new()
@@ -300,7 +347,8 @@ func _landmark(spot: Dictionary) -> void:
 				ring.material_override = cyan
 				add_child(ring)
 				_rings.append(ring)
-			_solid(Vector3(4, 120, 4), base + Vector3(0, 60, 0), black)
+			CityKit.solid(self, Vector3(4, 120, 4), base + Vector3(0, 60, 0), black)
+			light.position = base + Vector3(0, 80, 30)
 		&"crystal":
 			var crystal := MeshInstance3D.new()
 			var pr := PrismMesh.new()
@@ -308,210 +356,251 @@ func _landmark(spot: Dictionary) -> void:
 			crystal.mesh = pr
 			crystal.position = base + Vector3(0, 70, 0)
 			var pink := StandardMaterial3D.new()
-			pink.albedo_color = Color(spot.color, 0.35)
+			pink.albedo_color = Color(color, 0.35)
 			pink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 			pink.emission_enabled = true
-			pink.emission = spot.color
+			pink.emission = color
 			pink.emission_energy_multiplier = 1.2
 			pink.rim_enabled = true
 			crystal.material_override = pink
 			add_child(crystal)
+			light.position = base + Vector3(0, 60, 30)
+		&"scrap":
+			# A gang server: a heap of wrecked blocks and a leaning mast.
+			var rust := CityKit.dark(Color(0.16, 0.07, 0.03), 0.5, 0.8)
+			var hot := CityKit.emissive(color, 3.0)
+			var dice := Dice.new(9)
+			for k in 18:
+				var s := Vector3(8 + CityKit.rand(dice) * 14, 4 + CityKit.rand(dice) * 8, 8 + CityKit.rand(dice) * 14)
+				var p := base + Vector3((CityKit.rand(dice) - 0.5) * 40, k * 3.2, (CityKit.rand(dice) - 0.5) * 40) * Vector3(1.0 - k / 22.0, 1, 1.0 - k / 22.0)
+				CityKit.solid(self, s, p, rust, Vector3(CityKit.rand(dice) * 0.4 - 0.2, CityKit.rand(dice) * TAU, CityKit.rand(dice) * 0.4 - 0.2))
+				if k % 3 == 0:
+					CityKit.prop(self, Vector3(s.x + 0.4, 0.3, 0.3), p + Vector3(0, s.y * 0.5, s.z * 0.5), hot)
+			CityKit.prop(self, Vector3(1.5, 90, 1.5), base + Vector3(10, 60, 0), rust, Vector3(0, 0, 0.18))
+			light.position = base + Vector3(0, 50, 30)
+	add_child(light)
+	var beam := MeshInstance3D.new()
+	var bm := CylinderMesh.new()
+	bm.top_radius = 6.0
+	bm.bottom_radius = 2.0
+	bm.height = 500.0
+	beam.mesh = bm
+	beam.position = base + Vector3(0, 330, 0)
+	beam.material_override = beam_mat
+	add_child(beam)
 	var name_label := Label3D.new()
-	name_label.text = String(spot.label).to_upper()
+	name_label.text = String(n.label).to_upper()
 	name_label.font_size = 240
 	name_label.pixel_size = 0.03
 	name_label.shaded = false
 	name_label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
-	name_label.modulate = (spot.color as Color) * 2.0
-	name_label.position = (spot.pos as Vector3) + Vector3(0, 12, 0)
+	name_label.modulate = color * 2.0
+	name_label.position = (n.pos as Vector3) + Vector3(0, 12, 0)
 	add_child(name_label)
+	_gates[n.id] = {"light": light, "beam": beam_mat, "base_energy": light.light_energy, "alert": 0}
 
 
 ## The entrance gate: a glowing frame with a trigger. Press E inside it.
-func _build_icon(spot: Dictionary) -> void:
-	var area := Area3D.new()
-	area.position = spot.pos
-	var cs := CollisionShape3D.new()
-	var sphere := SphereShape3D.new()
-	sphere.radius = 6.0
-	cs.shape = sphere
-	area.add_child(cs)
-	var frame := emissive(spot.color, 4.0)
+func _gate(n: Dictionary) -> void:
+	var color: Color = n.get("color", Color.WHITE)
+	var area := _node_area(n, 6.0)
+	var frame := CityKit.emissive(color, 4.0)
 	for side in [-1.0, 1.0]:
-		var post := MeshInstance3D.new()
-		var pm := BoxMesh.new()
-		pm.size = Vector3(0.5, 7, 0.5)
-		post.mesh = pm
-		post.position = Vector3(3.5 * side, 1.5, 0)
-		post.material_override = frame
-		area.add_child(post)
-	var lintel := MeshInstance3D.new()
-	var lm := BoxMesh.new()
-	lm.size = Vector3(7.5, 0.5, 0.5)
-	lintel.mesh = lm
-	lintel.position = Vector3(0, 5.0, 0)
-	lintel.material_override = frame
-	area.add_child(lintel)
+		CityKit.prop(area, Vector3(0.5, 7, 0.5), Vector3(3.5 * side, 1.5, 0), frame)
+	CityKit.prop(area, Vector3(7.5, 0.5, 0.5), Vector3(0, 5.0, 0), frame)
 	var veil := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(6.5, 6.5)
 	veil.mesh = q
 	veil.position = Vector3(0, 1.6, 0)
-	veil.material_override = _additive(spot.color, 0.25, 0.0)
+	veil.material_override = CityKit.additive(color, 0.25, 0.0)
 	area.add_child(veil)
 	var light := OmniLight3D.new()
-	light.light_color = spot.color
+	light.light_color = color
 	light.omni_range = 14
 	light.light_energy = 2.5
 	light.position.y = 3
 	area.add_child(light)
 	var label := Label3D.new()
-	label.text = "PRESS E" if spot.enterable else "NO CONTRACT"
+	label.text = "PRESS E" if map.host_def(n.id) != null else "NO CONTRACT"
 	label.position.y = 6.2
 	label.pixel_size = 0.012
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.modulate = spot.color
+	label.modulate = color
 	area.add_child(label)
-	area.body_entered.connect(func(b): if b is Persona: _near_icon = spot)
-	area.body_exited.connect(func(b): if b is Persona and _near_icon == spot: _near_icon = {})
-	area.set_meta("spot", spot)
-	_icons.append(area)
+	_gates[n.id].area = area
+
+
+## A marker for every non-gate node: a small structure you walk up to.
+func _marker(n: Dictionary) -> void:
+	var d: Dictionary = map.district(n.district)
+	var color: Color = d.color
+	var area := _node_area(n, 5.0)
+	var glow := CityKit.emissive(color, 3.0)
+	var body := CityKit.dark(Color(0.05, 0.05, 0.07), 0.5, 0.4)
+	var title := String(NetMap.KIND_NAMES.get(n.kind, "")).to_upper()
+	match n.kind:
+		&"plaza":
+			var ring := MeshInstance3D.new()
+			var tm := TorusMesh.new()
+			tm.inner_radius = 7.5
+			tm.outer_radius = 8.0
+			tm.rings = 48
+			ring.mesh = tm
+			ring.position.y = 0.06
+			ring.scale.y = 0.05
+			ring.material_override = glow
+			area.add_child(ring)
+			CityKit.solid(area, Vector3(1.2, 9, 1.2), Vector3(9.5, 4.5, 0), body)
+			CityKit.prop(area, Vector3(1.3, 0.3, 1.3), Vector3(9.5, 9.1, 0), glow)
+			title = "UPLINK"
+		&"jobs":
+			CityKit.solid(area, Vector3(2.4, 3.0, 0.8), Vector3(0, 1.5, -2.5), body)
+			CityKit.prop(area, Vector3(2.0, 1.4, 0.05), Vector3(0, 2.1, -2.08), CityKit.emissive(Color(0.3, 1.0, 0.5), 2.5))
+			title = "JOBS"
+		&"info":
+			var shard := MeshInstance3D.new()
+			var pm := PrismMesh.new()
+			pm.size = Vector3(1.2, 2.2, 1.2)
+			shard.mesh = pm
+			shard.position.y = 2.4
+			shard.material_override = CityKit.emissive(Color(0.6, 0.9, 1.0), 4.0)
+			shard.name = "Shard"
+			area.add_child(shard)
+			title = "DEAD DROP"
+		&"chat":
+			for s in [-1.0, 1.0]:
+				CityKit.solid(area, Vector3(0.6, 4.5, 3.0), Vector3(2.2 * s, 2.25, -2.0), body)
+			CityKit.prop(area, Vector3(5.0, 0.5, 3.0), Vector3(0, 4.7, -2.0), glow)
+			title = "CHAT"
+		&"safehouse":
+			CityKit.solid(area, Vector3(7, 4.5, 6), Vector3(0, 2.25, -6.0), body)
+			CityKit.prop(area, Vector3(2.0, 3.0, 0.1), Vector3(0, 1.5, -2.94), CityKit.emissive(Color(1.0, 0.7, 0.3), 2.0))
+			title = "SAFE HOUSE"
+		&"market":
+			for s in [-1.0, 1.0]:
+				CityKit.solid(area, Vector3(0.8, 6.0, 0.8), Vector3(4.0 * s, 3.0, -3.0), body)
+			CityKit.prop(area, Vector3(9.0, 0.8, 2.0), Vector3(0, 6.0, -3.0), glow)
+			title = "EXCHANGE"
+		&"broker":
+			CityKit.solid(area, Vector3(1.6, 7.0, 1.6), Vector3(0, 3.5, -3.0), body)
+			CityKit.prop(area, Vector3(0.2, 6.0, 1.7), Vector3(0.82, 3.5, -3.0), glow)
+			title = "BROKER"
+	var label := Label3D.new()
+	label.text = "%s\n%s" % [title, n.label]
+	label.position.y = 7.0 if n.kind != &"plaza" else 11.0
+	label.pixel_size = 0.012
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.modulate = color * 1.6
+	label.outline_size = 8
+	area.add_child(label)
+	var light := OmniLight3D.new()
+	light.light_color = color
+	light.omni_range = 10
+	light.light_energy = 1.6
+	light.position.y = 3
+	area.add_child(light)
+	_markers.append(area)
+
+
+func _node_area(n: Dictionary, radius: float) -> Area3D:
+	var area := Area3D.new()
+	area.name = "Node_" + String(n.id)
+	area.position = n.pos
+	var cs := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = radius
+	cs.shape = sphere
+	area.add_child(cs)
+	area.set_meta("node", n.id)
+	area.body_entered.connect(func(b): if b is Persona: _near = map.node(n.id))
+	area.body_exited.connect(func(b): if b is Persona and not _near.is_empty() and _near.id == n.id: _near = {})
 	add_child(area)
+	return area
 
 
-func icon_area(label: String) -> Area3D:
-	for a in _icons:
-		if a.get_meta("spot").label == label:
-			return a
-	return null
-
-
-## Test and scene hook: pretend the persona is at this gate.
-func set_near(label: String) -> void:
-	for a in _icons:
-		if a.get_meta("spot").label == label:
-			_near_icon = a.get_meta("spot")
-
-
-func _ridges() -> void:
-	var im := ImmediateMesh.new()
-	var mi := MeshInstance3D.new()
-	mi.mesh = im
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(1.0, 0.3, 0.7) * 1.3
-	mi.material_override = m
-	im.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
-	for i in 121:
-		var a := -PI * 0.75 + (i / 120.0) * PI * 1.5
-		var hgt := 40.0 + 60.0 * absf(sin(i * 0.7)) * (0.5 + 0.5 * sin(i * 0.23)) + 30.0 * _r()
-		im.surface_add_vertex(Vector3(sin(a) * 1300.0, hgt, -cos(a) * 1300.0))
-	im.surface_end()
-	add_child(mi)
-
-
-# --- data highways -----------------------------------------------------------------
+# --- highways -----------------------------------------------------------------------
 
 func _highways() -> void:
-	var specs := [
-		# From a launch pad by the start plaza straight to Kessler-Mori's gate.
-		[Color(0.45, 1.0, 0.5), [Vector3(6, 3.0, 4), Vector3(8, 9, -60), Vector3(4, 12, -140), Vector3(0, 4.0, -196)]],
-		# A loop past the transit rings and Halberd.
-		[Color(0.3, 0.95, 1.0), [Vector3(-6, 3.0, 4), Vector3(-80, 18, -90), Vector3(-130, 22, -150), Vector3(20, 30, -180), Vector3(120, 14, -170)]],
-		[Color(1.0, 0.3, 0.75), [Vector3(150, 3.0, -60), Vector3(60, 20, -110), Vector3(-40, 26, -60), Vector3(-200, 30, -20)]],
-	]
-	for spec in specs:
-		var c := Curve3D.new()
-		var pts: Array = spec[1]
-		for i in pts.size():
-			var p: Vector3 = pts[i]
-			var tangent := Vector3.ZERO
-			if i > 0 and i < pts.size() - 1:
-				tangent = ((pts[i + 1] as Vector3) - (pts[i - 1] as Vector3)) * 0.25
-			c.add_point(p, -tangent, tangent)
-		c.bake_interval = 1.0
-		var path := Path3D.new()
-		path.curve = c
-		path.add_to_group(Runner.RAIL_GROUP)
-		add_child(path)
+	for spec in HIGHWAY_SPECS:
+		var pts: Array = spec.points
+		var path := CityKit.rail(self, pts, spec.color)
 		highways.append(path)
-		add_child(_tube(c, 0.35, emissive(spec[0], 5.0)))
-		add_child(_tube(c, 1.4, _additive(spec[0], 0.12)))
-		_launch_pad(pts[0], spec[0])
+		_launch_pad(pts[0], spec.color, "RIDE TO " + String(map.district(spec.to).label).to_upper() if spec.has("to") else "JUMP TO RIDE")
+		if spec.has("to"):
+			_launch_pad(pts[-1], spec.color, "RIDE TO " + String(map.district(&"core").label).to_upper())
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		var bm := BoxMesh.new()
 		bm.size = Vector3(0.4, 0.4, 2.0)
 		mm.mesh = bm
-		mm.instance_count = 30
+		mm.instance_count = 30 if not spec.has("to") else 80
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
-		mmi.material_override = emissive((spec[0] as Color).lerp(Color.WHITE, 0.5), 6.0)
+		mmi.material_override = CityKit.emissive((spec.color as Color).lerp(Color.WHITE, 0.5), 6.0)
 		add_child(mmi)
 		_packets.append(mmi)
 
 
-func _launch_pad(rail_start: Vector3, color: Color) -> void:
+func _launch_pad(rail_point: Vector3, color: Color, text: String) -> void:
 	var pad := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = 2.2
 	cm.bottom_radius = 2.4
 	cm.height = 0.15
 	pad.mesh = cm
-	pad.position = Vector3(rail_start.x, 0.08, rail_start.z)
-	pad.material_override = emissive(color, 3.0)
+	pad.position = Vector3(rail_point.x, rail_point.y - 2.92, rail_point.z)
+	pad.material_override = CityKit.emissive(color, 3.0)
 	add_child(pad)
 	var label := Label3D.new()
-	label.text = "JUMP TO RIDE"
+	label.text = text
 	label.pixel_size = 0.01
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.modulate = color
-	label.position = Vector3(rail_start.x, 4.5, rail_start.z)
+	label.position = Vector3(rail_point.x, rail_point.y + 1.5, rail_point.z)
 	add_child(label)
 
 
-func _tube(c: Curve3D, radius: float, mat: Material) -> MeshInstance3D:
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var length := c.get_baked_length()
-	var steps := maxi(int(length / 3.0), 2)
-	var sides := 8
-	var rings: Array = []
-	for i in steps + 1:
-		var xf := c.sample_baked_with_rotation(length * i / steps)
-		var ring: Array = []
-		for s in sides:
-			var a := TAU * s / sides
-			ring.append(xf.origin + xf.basis.x * cos(a) * radius + xf.basis.y * sin(a) * radius)
-		rings.append(ring)
-	for i in steps:
-		for s in sides:
-			var a: Vector3 = rings[i][s]
-			var b: Vector3 = rings[i][(s + 1) % sides]
-			var cc: Vector3 = rings[i + 1][s]
-			var d: Vector3 = rings[i + 1][(s + 1) % sides]
-			for v in [a, cc, b, b, cc, d]:
-				st.set_uv(Vector2(0, 0.6))
-				st.add_vertex(v)
-	st.generate_normals()
-	var mi := MeshInstance3D.new()
-	mi.mesh = st.commit()
-	mi.material_override = mat
-	return mi
+# --- life ---------------------------------------------------------------------------
+
+## News crawls on boards around the Uplink Plaza.
+func _tickers_build() -> void:
+	var plaza: Vector3 = map.node(map.start).pos
+	var spots := [[Vector3(-22, 14, -30), 25.0], [Vector3(24, 18, -36), -25.0], [Vector3(0, 26, -70), 0.0]]
+	var frame := CityKit.dark(Color(0.02, 0.02, 0.03), 0.5, 0.4)
+	for s in spots:
+		var p: Vector3 = plaza + (s[0] as Vector3)
+		CityKit.prop(self, Vector3(22, 2.2, 0.4), p, frame, Vector3(0, deg_to_rad(s[1]), 0))
+		var l := Label3D.new()
+		l.font_size = 64
+		l.pixel_size = 0.02
+		l.shaded = false
+		l.modulate = Color(1.0, 0.75, 0.3) * 1.8
+		l.position = p + Vector3(0, 0, 0.25).rotated(Vector3.UP, deg_to_rad(s[1]))
+		l.rotation_degrees.y = s[1]
+		l.font = load(ThemeUtil.MONO_FONT)
+		add_child(l)
+		_tickers.append(l)
 
 
-func _rain() -> void:
-	var p := CPUParticles3D.new()
-	p.name = "Rain"
-	p.amount = 1200 if not OS.has_feature("web") else 500
-	p.lifetime = 2.5
-	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
-	p.emission_box_extents = Vector3(120, 2, 120)
-	p.direction = Vector3(0, -1, 0)
-	p.spread = 2.0
-	p.initial_velocity_min = 60.0
-	p.initial_velocity_max = 80.0
-	p.gravity = Vector3.ZERO
+func _refresh_ticker() -> void:
+	_ticker_text = "   ///   ".join(_news.slice(0, 6)) + "   ///   "
+	_ticker_off = 0
+
+
+func _rain_build() -> void:
+	_rain = CPUParticles3D.new()
+	_rain.name = "Rain"
+	_rain.amount = 1200 if not OS.has_feature("web") else 500
+	_rain.lifetime = 2.5
+	_rain.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	_rain.emission_box_extents = Vector3(120, 2, 120)
+	_rain.direction = Vector3(0, -1, 0)
+	_rain.spread = 2.0
+	_rain.initial_velocity_min = 60.0
+	_rain.initial_velocity_max = 80.0
+	_rain.gravity = Vector3.ZERO
+	_rain.local_coords = false
 	var q := QuadMesh.new()
 	q.size = Vector2(0.05, 2.0)
 	var m := StandardMaterial3D.new()
@@ -520,30 +609,176 @@ func _rain() -> void:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_FIXED_Y
 	q.material = m
-	p.mesh = q
-	p.position = Vector3(0, 120, -60)
-	add_child(p)
+	_rain.mesh = q
+	_rain.position = Vector3(0, 120, -60)
+	add_child(_rain)
 
 
-## Other deckers surfing the highways (scenery for now).
+## Other runners surfing the highways (scenery for now).
 func _riders_build() -> void:
-	for i in 3:
+	for i in (2 if OS.has_feature("web") else 5):
 		var l := PersonaLook.default_look()
 		l.kit = PersonaLook.KITS[i % 2]
-		l.primary = Color.from_hsv(_r(), 0.8, 1.0)
-		l.accent = Color.from_hsv(_r(), 0.8, 1.0)
+		l.primary = Color.from_hsv(CityKit.rand(_dice), 0.8, 1.0)
+		l.accent = Color.from_hsv(CityKit.rand(_dice), 0.8, 1.0)
 		var r := RigBuilder.build(l.clamped(), null, OS.has_feature("web"))
 		add_child(r)
 		var ap := RigBuilder.animation_player(r)
 		if ap and ap.has_animation("Crouch_Idle"):
 			ap.play("Crouch_Idle")
 		_riders.append(r)
-		_rider_t.append(_r())
+		_rider_t.append(CityKit.rand(_dice))
+
+
+# --- streaming, discovery, safety -----------------------------------------------------
+
+func _ensure_district(did: StringName) -> void:
+	if districts.has(did) or not DISTRICT_SCRIPTS.has(did):
+		return
+	var d: District = DISTRICT_SCRIPTS[did].new()
+	d.setup(map, did, 1000 + map.districts.keys().find(did))
+	d.build()
+	add_child(d)
+	districts[did] = d
+	if _skylines.has(did):
+		_skylines[did].visible = false
+	for r in d.rails:
+		if not highways.has(r):
+			highways.append(r)
+
+
+func _free_district(did: StringName) -> void:
+	if not districts.has(did):
+		return
+	var d: District = districts[did]
+	for r in d.rails:
+		highways.erase(r)
+	districts.erase(did)
+	d.queue_free()
+	if _skylines.has(did):
+		_skylines[did].visible = true
+
+
+func _update_streaming(force := false) -> void:
+	if persona == null:
+		return
+	var p := persona.global_position
+	for did in map.districts:
+		var d: Dictionary = map.district(did)
+		var dist: float = Vector2(p.x - d.center.x, p.z - d.center.z).length() - d.radius
+		if dist < BUILD_MARGIN:
+			_ensure_district(did)
+		elif dist > FREE_MARGIN:
+			_free_district(did)
+	var here := map.district_at(p)
+	if here != current_district and (here != &"" or force):
+		current_district = here
+		if here != &"":
+			district_entered.emit(here)
+
+
+func _discover(nid: StringName) -> void:
+	if discovered.has(nid):
+		return
+	discovered[nid] = true
+	node_discovered.emit(nid)
+
+
+func _check_discovery() -> void:
+	var p := persona.global_position
+	for nid in map.nodes:
+		if not discovered.has(nid) and p.distance_to(map.node(nid).pos) <= DISCOVER_RANGE:
+			_discover(nid)
+			message.emit("Found: %s (%s)" % [map.node(nid).label, NetMap.KIND_NAMES.get(map.node(nid).kind, "")])
+
+
+func _physics_process(_delta: float) -> void:
+	if persona == null:
+		return
+	if persona.is_on_floor():
+		_last_safe = persona.global_position
+	elif persona.global_position.y < FALL_LIMIT:
+		persona.teleport(_last_safe + Vector3(0, 0.5, 0))
+		message.emit("Lost your footing in the void. Back to safe ground.")
+
+
+# --- events -------------------------------------------------------------------------
+
+func _start_event() -> void:
+	var roll := CityKit.rand(_dice)
+	if roll < 0.4:
+		_event = &"storm"
+		_event_left = 25.0
+		message.emit("A data storm sweeps through %s." % map.district(current_district).get("label", "the DeepNet"))
+	elif roll < 0.75:
+		_event = &"convoy"
+		_event_left = 20.0
+		_convoy_path = highways[int(CityKit.rand(_dice) * HIGHWAY_SPECS.size()) % HIGHWAY_SPECS.size()]
+		_convoy_build()
+	else:
+		_event = &"flicker"
+		_event_left = 6.0
+
+
+func _convoy_build() -> void:
+	if _convoy:
+		_convoy.queue_free()
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var bm := BoxMesh.new()
+	bm.size = Vector3(1.6, 1.0, 5.0)
+	mm.mesh = bm
+	mm.instance_count = 12
+	_convoy = MultiMeshInstance3D.new()
+	_convoy.multimesh = mm
+	_convoy.material_override = CityKit.emissive(Color(1.0, 0.85, 0.4), 8.0)
+	add_child(_convoy)
+
+
+func _end_event() -> void:
+	if _event == &"flicker":
+		for d in districts.values():
+			for s in (d as District).signs:
+				s.visible = true
+	if _convoy:
+		_convoy.queue_free()
+		_convoy = null
+	env.fog_density = _base_fog
+	_event = &""
+
+
+func _tick_event(delta: float) -> void:
+	if _event == &"":
+		_event_t -= delta
+		if _event_t <= 0.0:
+			_event_t = 70.0 + CityKit.rand(_dice) * 70.0
+			_start_event()
+		return
+	_event_left -= delta
+	match _event:
+		&"storm":
+			var k := clampf(minf(25.0 - _event_left, _event_left) / 4.0, 0.0, 1.0)
+			env.fog_density = lerpf(_base_fog, 0.012, k)
+			_rain.speed_scale = 1.0 + k * 1.5
+		&"convoy":
+			if _convoy and is_instance_valid(_convoy_path):
+				var c := _convoy_path.curve
+				var length := c.get_baked_length()
+				for i in 12:
+					var off := fmod(_t * 60.0 + i * 7.0, length)
+					_convoy.multimesh.set_instance_transform(i, c.sample_baked_with_rotation(off))
+		&"flicker":
+			if districts.has(current_district):
+				for s in (districts[current_district] as District).signs:
+					s.visible = fmod(_t * 13.0 + s.position.x, 1.0) > 0.35
+	if _event_left <= 0.0:
+		_rain.speed_scale = 1.0
+		_end_event()
 
 
 func _process(delta: float) -> void:
 	_t += delta
-	for h in highways.size():
+	for h in mini(_packets.size(), HIGHWAY_SPECS.size()):
 		var c := highways[h].curve
 		var length := c.get_baked_length()
 		var mm := _packets[h].multimesh
@@ -551,7 +786,7 @@ func _process(delta: float) -> void:
 			var off := fmod(float(i) / mm.instance_count * length + _t * (30.0 + h * 8.0), length)
 			mm.set_instance_transform(i, c.sample_baked_with_rotation(off))
 	for i in _riders.size():
-		var c := highways[(i + 1) % highways.size()].curve
+		var c := highways[(i + 1) % HIGHWAY_SPECS.size()].curve
 		var length := c.get_baked_length()
 		var off := fmod(_rider_t[i] * length + _t * 22.0, length - 2.0)
 		var p := c.sample_baked(off)
@@ -565,3 +800,30 @@ func _process(delta: float) -> void:
 		_searchlight.rotation.y = sin(_t * 0.35) * 1.1 - 0.5
 	for i in _rings.size():
 		_rings[i].rotation.y += delta * (0.3 if i % 2 == 0 else -0.25)
+	# Hosts on alert pulse: faster and brighter the higher the alarm.
+	for nid in _gates:
+		var g: Dictionary = _gates[nid]
+		var lvl: int = g.alert
+		var pulse := 1.0 if lvl == 0 else 1.0 + lvl * (0.6 + 0.6 * sin(_t * (4.0 + lvl * 4.0)))
+		g.light.light_energy = g.base_energy * pulse
+		(g.beam as ShaderMaterial).set_shader_parameter("energy", 0.2 * pulse)
+	for m in _markers:
+		var shard := m.get_node_or_null("Shard")
+		if shard:
+			shard.rotation.y += delta * 1.5
+			shard.position.y = 2.4 + sin(_t * 2.0) * 0.25
+	_ticker_t += delta
+	if _ticker_t > 0.12 and _ticker_text.length() > 0:
+		_ticker_t = 0.0
+		_ticker_off = (_ticker_off + 1) % _ticker_text.length()
+		var window := (_ticker_text + _ticker_text).substr(_ticker_off, 44)
+		for l in _tickers:
+			l.text = window
+	if persona:
+		_rain.global_position = persona.global_position + Vector3(0, 90, 0)
+		_stream_t += delta
+		if _stream_t > 0.25:
+			_stream_t = 0.0
+			_update_streaming()
+			_check_discovery()
+	_tick_event(delta)

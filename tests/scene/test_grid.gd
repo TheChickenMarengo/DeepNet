@@ -47,3 +47,86 @@ func test_the_avenue_to_kessler_mori_is_open():
 	var q := PhysicsRayQueryParameters3D.create(Vector3(0, 1.0, 15), Vector3(0, 1.0, -205))
 	q.exclude = [grid.persona.get_rid()]
 	assert_true(space.intersect_ray(q).is_empty(), "nothing blocks the street")
+
+func test_only_nearby_districts_are_built():
+	assert_true(grid.is_built(&"core"))
+	assert_false(grid.is_built(&"sprawl"))
+	assert_false(grid.is_built(&"deadzone"))
+
+func test_start_node_is_discovered_others_are_not():
+	assert_true(grid.discovered.has(&"core_plaza"))
+	assert_false(grid.discovered.has(&"sprawl_safehouse"))
+
+func test_cannot_travel_to_an_undiscovered_node():
+	assert_false(grid.travel_to(&"sprawl_safehouse"))
+
+func test_travel_builds_the_district_and_frees_the_old_one():
+	grid.discovered[&"sprawl_safehouse"] = true
+	watch_signals(grid)
+	assert_true(grid.travel_to(&"sprawl_safehouse"))
+	assert_signal_emitted(grid, "traveled")
+	assert_true(grid.is_built(&"sprawl"))
+	assert_false(grid.is_built(&"core"), "the Core is far away now")
+	assert_eq(grid.current_district, &"sprawl")
+	assert_lt(grid.persona.global_position.distance_to(grid.map.node(&"sprawl_safehouse").pos), 8.0)
+
+func test_you_land_on_floor_after_travel():
+	grid.discovered[&"harbour_market"] = true
+	grid.travel_to(&"harbour_market")
+	await wait_physics_frames(3)
+	for i in 40:
+		grid.persona.step(1.0 / 60.0)
+	assert_true(grid.persona.is_on_floor())
+
+func test_dead_zone_landing_is_solid():
+	grid.discovered[&"dead_landing"] = true
+	grid.travel_to(&"dead_landing")
+	await wait_physics_frames(3)
+	for i in 40:
+		grid.persona.step(1.0 / 60.0)
+	assert_true(grid.persona.is_on_floor())
+	assert_almost_eq(grid.persona.global_position.y, 0.0, 0.3)
+
+func test_dead_zone_chains_are_jumpable():
+	grid.discovered[&"dead_landing"] = true
+	grid.travel_to(&"dead_landing")
+	var dz: DeadZoneDistrict = grid.districts[&"deadzone"]
+	assert_gt(dz.tiles.size(), 20)
+	# Every tile has a neighbour within a running jump (except where chains start).
+	for t in dz.tiles:
+		var best := INF
+		for o in dz.tiles:
+			if o == t:
+				continue
+			var flat := Vector2(o.position.x - t.position.x, o.position.z - t.position.z).length()
+			if o.position.y - t.position.y <= DeadZoneDistrict.MAX_RISE + 0.01:
+				best = minf(best, flat)
+		assert_lt(best, 30.0, "a tile near %s" % t.position)
+
+func test_walking_near_a_node_discovers_it():
+	watch_signals(grid)
+	grid.persona.global_position = grid.map.node(&"core_jobs").pos + Vector3(3, 0.1, 3)
+	grid._check_discovery()
+	assert_true(grid.discovered.has(&"core_jobs"))
+	assert_signal_emitted(grid, "node_discovered")
+
+func test_falling_into_the_void_puts_you_back():
+	grid.persona.global_position = Vector3(0, -200, 2000)
+	grid._physics_process(1.0 / 60.0)
+	assert_gt(grid.persona.global_position.y, -10.0)
+
+func test_host_alert_makes_its_gate_pulse():
+	grid.set_host_alert(&"gate_kessler", 2)
+	grid._process(0.3)
+	var g: Dictionary = grid._gates[&"gate_kessler"]
+	assert_ne(g.light.light_energy, g.base_energy)
+
+func test_news_reaches_the_tickers():
+	grid.post_news("TEST // A breach at Redline")
+	assert_true(grid._ticker_text.begins_with("TEST // A breach at Redline"))
+
+func test_other_public_nodes_describe_themselves():
+	watch_signals(grid)
+	grid.set_near("Safe House")
+	assert_false(grid.try_interact())
+	assert_signal_emitted(grid, "message")

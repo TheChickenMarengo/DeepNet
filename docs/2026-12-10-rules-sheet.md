@@ -1,4 +1,4 @@
-# DeepNet: rules sheet v1.2 (v1.0 approved 2026-12-10; v1.1 movement programs and loud moves approved 2026-12-10; v1.2 easier balance, owner asked 2026-12-10)
+# DeepNet: rules sheet v1.3 (v1.0 approved 2026-12-10; v1.1 movement programs and loud moves approved 2026-12-10; v1.2 easier balance, owner asked 2026-12-10; v1.3 career numbers approved 2026-12-10)
 
 **v1.2 balance pass.** The owner asked for the game to be easier. A rules-level
 simulation of 1,000 runs per play style (`tools/balance_sim.gd`) showed
@@ -230,9 +230,9 @@ encrypted, 3 size units, in the vault node. To succeed: locate, decrypt,
 download, then log off or jack out with the file. Leaving without it is a
 failed job. Getting forced out loses it.
 
-## 10. Career (v1.3 DRAFT, waiting for the owner's approval)
+## 10. Career (v1.3, approved by the owner 2026-12-10)
 
-Nothing here is coded until the owner says OK. Numbers will be checked with
+Numbers will be re-checked with
 a career simulation (`tools/balance_sim.gd`) once the career code exists.
 
 **Character creation**

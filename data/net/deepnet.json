@@ -1,0 +1,45 @@
+{
+  "start": "core_plaza",
+  "districts": {
+    "core": {"label": "Corporate Core", "center": [0, 0, -120], "radius": 420, "color": "#ffc65a",
+      "blurb": "Glass data spires, the big corporations' gates and the fastest highways."},
+    "sprawl": {"label": "The Sprawl", "center": [-1150, 0, -150], "radius": 380, "color": "#ff4fb4",
+      "blurb": "Low, dense and cluttered. Rooftops, gaps, rails and small public nodes."},
+    "harbour": {"label": "Data Harbour", "center": [1150, 0, -150], "radius": 380, "color": "#3cf0d0",
+      "blurb": "Stacks of container data blocks and crane arms. Information is bought and sold here."},
+    "deadzone": {"label": "Dead Zone", "center": [0, 0, -1250], "radius": 380, "color": "#b6ff6a",
+      "blurb": "Broken, abandoned grid floating over the void. Old caches hide out here."}
+  },
+  "nodes": [
+    {"id": "core_plaza", "kind": "plaza", "district": "core", "pos": [0, 0, 20], "label": "Uplink Plaza",
+      "links": ["gate_kessler", "gate_transit", "gate_halberd", "core_jobs", "core_info", "sprawl_safehouse", "harbour_market", "dead_landing"]},
+    {"id": "gate_kessler", "kind": "gate", "district": "core", "pos": [0, 2, -212], "label": "Kessler-Mori Financial",
+      "host": "kessler_mori", "landmark": [0, 0, -260], "shape": "ziggurat", "color": "#ffc74d", "links": ["core_plaza"]},
+    {"id": "gate_transit", "kind": "gate", "district": "core", "pos": [-150, 2, -170], "label": "Civic Transit Authority",
+      "landmark": [-150, 0, -200], "shape": "rings", "color": "#4cf2ff", "links": ["core_plaza"]},
+    {"id": "gate_halberd", "kind": "gate", "district": "core", "pos": [130, 2, -200], "label": "Halberd Security",
+      "landmark": [150, 0, -230], "shape": "monolith", "color": "#ff2640", "links": ["core_plaza"]},
+    {"id": "core_jobs", "kind": "jobs", "district": "core", "pos": [55, 0, -30], "label": "Core Job Kiosk", "links": ["core_plaza"]},
+    {"id": "core_info", "kind": "info", "district": "core", "pos": [-62, 0, -95], "label": "Dead Drop: Spire Alley", "links": ["core_plaza"]},
+
+    {"id": "sprawl_safehouse", "kind": "safehouse", "district": "sprawl", "pos": [-1100, 0, -100], "label": "Safe House",
+      "links": ["core_plaza", "sprawl_chat", "gate_redline", "gate_rustjaw", "sprawl_info"]},
+    {"id": "sprawl_chat", "kind": "chat", "district": "sprawl", "pos": [-1185, 0, -205], "label": "The Static Bar", "links": ["sprawl_safehouse"]},
+    {"id": "gate_redline", "kind": "gate", "district": "sprawl", "pos": [-1260, 2, -60], "label": "Redline Clinic",
+      "landmark": [-1310, 0, -40], "shape": "crystal", "color": "#ff4d99", "links": ["sprawl_safehouse"]},
+    {"id": "gate_rustjaw", "kind": "gate", "district": "sprawl", "pos": [-1040, 2, -330], "label": "Rustjaw Collective",
+      "landmark": [-1020, 0, -380], "shape": "scrap", "color": "#ff8a2a", "links": ["sprawl_safehouse"]},
+    {"id": "sprawl_info", "kind": "info", "district": "sprawl", "pos": [-1220, 0, -310], "label": "Dead Drop: Noodle Row", "links": ["sprawl_safehouse"]},
+
+    {"id": "harbour_market", "kind": "market", "district": "harbour", "pos": [1100, 0, -110], "label": "Harbour Exchange",
+      "links": ["core_plaza", "harbour_broker", "harbour_jobs", "harbour_info"]},
+    {"id": "harbour_broker", "kind": "broker", "district": "harbour", "pos": [1210, 0, -240], "label": "The Broker", "links": ["harbour_market"]},
+    {"id": "harbour_jobs", "kind": "jobs", "district": "harbour", "pos": [1040, 0, -30], "label": "Dockside Job Kiosk", "links": ["harbour_market"]},
+    {"id": "harbour_info", "kind": "info", "district": "harbour", "pos": [1250, 0, -60], "label": "Dead Drop: Crane Nine", "links": ["harbour_market"]},
+
+    {"id": "dead_landing", "kind": "plaza", "district": "deadzone", "pos": [0, 0, -930], "label": "Last Stable Node",
+      "links": ["core_plaza", "dead_info", "dead_chat"]},
+    {"id": "dead_info", "kind": "info", "district": "deadzone", "pos": [-90, 18, -1180], "label": "Dead Drop: The Fracture", "links": ["dead_landing"]},
+    {"id": "dead_chat", "kind": "chat", "district": "deadzone", "pos": [70, 30, -1400], "label": "Ghost Channel", "links": ["dead_landing"]}
+  ]
+}

@@ -25,6 +25,9 @@ var encounter_panel: EncounterPanel
 var flood: FloodLayer
 var pause_menu: PanelContainer
 var grid_message: Label
+## DeepNet nodes you've found; kept between visits to the grid.
+var net_discovered := {}
+var net_map_screen: NetMapScreen
 
 
 func _ready() -> void:
@@ -54,7 +57,7 @@ func _clear() -> void:
 	if is_instance_valid(creator):
 		creator.queue_free()
 		creator = null
-	for n in [hud, ops_menu, dice_log, encounter_panel, pause_menu, grid_message]:
+	for n in [hud, ops_menu, dice_log, encounter_panel, pause_menu, grid_message, net_map_screen]:
 		if is_instance_valid(n):
 			n.queue_free()
 	if is_instance_valid(flood):
@@ -175,7 +178,7 @@ func show_grid() -> void:
 	_clear()
 	state = &"grid"
 	var g: Grid = preload("res://scenes/grid/grid.tscn").instantiate()
-	g.setup(job)
+	g.setup(job, net_discovered)
 	g.host_chosen.connect(func(_h): start_run())
 	world = g
 	add_child(g)
@@ -187,12 +190,58 @@ func show_grid() -> void:
 	mark.position = Vector3(0, 1.1, 0.6)
 	mark.rotation_degrees.y = 180.0
 	g.persona.pivot.add_child(mark)
-	grid_message = ThemeUtil.label("Run to Kessler-Mori's gold ziggurat and press E at its gate. Jump up at a launch pad to ride a data highway.", 16, ThemeUtil.INK)
+	grid_message = ThemeUtil.label("M opens the DeepNet map. Kessler-Mori's gold ziggurat is straight ahead: press E at its gate. Jump up at a launch pad to ride a highway to another district.", 16, ThemeUtil.INK)
 	grid_message.position = Vector2(24, 20)
 	grid_message.theme = ThemeUtil.theme()
 	ui.add_child(grid_message)
 	g.message.connect(func(t): grid_message.text = t)
+	g.district_entered.connect(func(did):
+		var d: Dictionary = g.map.district(did)
+		grid_message.text = "%s. %s" % [d.label, d.blurb])
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## The DeepNet map over the grid. Travel rides you to a node you've found.
+func open_map() -> void:
+	if state != &"grid" or world == null or is_instance_valid(net_map_screen):
+		return
+	var g: Grid = world
+	net_map_screen = NetMapScreen.new()
+	net_map_screen.setup(g.map, net_discovered, g.persona.global_position)
+	ui.add_child(net_map_screen)
+	g.persona.input_enabled = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	net_map_screen.closed.connect(close_map)
+	net_map_screen.travel_requested.connect(func(nid):
+		close_map()
+		if g.travel_to(nid):
+			_route_flash("ROUTED // %s" % g.map.node(nid).label))
+
+
+func close_map() -> void:
+	if is_instance_valid(net_map_screen):
+		net_map_screen.queue_free()
+	net_map_screen = null
+	if state == &"grid" and world is Grid:
+		(world as Grid).persona.input_enabled = true
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## A quick white-out with the destination, as you arrive.
+func _route_flash(text: String) -> void:
+	var flash := ColorRect.new()
+	flash.color = Color(0.7, 0.95, 1.0, 0.85)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var l := ThemeUtil.label(text, 34, ThemeUtil.CYAN, true)
+	l.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	l.position -= Vector2(260, 20)
+	flash.add_child(l)
+	ui.add_child(flash)
+	var tw := flash.create_tween()
+	tw.tween_property(flash, "color:a", 0.0, 0.5)
+	tw.tween_property(l, "modulate:a", 0.0, 1.2)
+	tw.tween_callback(flash.queue_free)
 
 
 func start_run() -> void:
@@ -311,7 +360,9 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if state != &"run" or run == null:
-		if state == &"grid" and event.is_action_pressed("menu"):
+		if state == &"grid" and event.is_action_pressed("map"):
+			open_map()
+		elif state == &"grid" and event.is_action_pressed("menu"):
 			show_title()
 		return
 	if event.is_action_pressed("menu"):

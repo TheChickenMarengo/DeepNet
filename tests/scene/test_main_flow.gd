@@ -98,3 +98,22 @@ func test_encounter_freezes_the_screen():
 	assert_gt(main.retro.freeze, 0.5)
 	main.run.encounter_ended.emit(&"cleared")
 	assert_eq(main.retro.freeze, 0.0)
+
+func test_map_opens_travels_and_remembers_what_you_found():
+	_press("JackIn")
+	_press("Done")
+	_press("Go")
+	main.open_map()
+	assert_not_null(main.net_map_screen)
+	assert_false((main.world as Grid).persona.input_enabled)
+	main.net_discovered[&"harbour_market"] = true
+	main.net_map_screen.select(&"harbour_market")
+	main.net_map_screen._on_travel()
+	assert_null(main.net_map_screen)
+	var g: Grid = main.world
+	assert_true(g.persona.input_enabled)
+	assert_eq(g.current_district, &"harbour")
+	main.show_title()
+	_press("JackIn")
+	_press("Go")
+	assert_true((main.world as Grid).discovered.has(&"harbour_market"), "found nodes are kept")
