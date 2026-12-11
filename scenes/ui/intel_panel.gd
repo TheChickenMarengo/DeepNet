@@ -5,7 +5,7 @@ extends NodePanel
 ## blackmail someone with it, or leak it).
 
 const TIER_COLORS := IntelWeb.TIER_COLORS
-const USED := {"sold": "sold", "leaked": "leaked", "blackmailed": "used for blackmail", "burned": "they called your bluff"}
+const USED := {"sold": "sold", "leaked": "leaked", "blackmailed": "used for blackmail", "burned": "they called your bluff", "offered": "given to the Wire Saint"}
 
 var selected := ""
 var dice := Dice.new()

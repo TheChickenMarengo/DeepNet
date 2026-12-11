@@ -36,6 +36,17 @@ static func host_of(person: String) -> String:
 	return ""
 
 
+## A readable name for the place a decker guards: a company, or a ruin's host name.
+static func place_name(host_id: String) -> String:
+	var e := Lore.entity(host_id)
+	if not e.is_empty():
+		return String(e.name)
+	var path: String = NetMap.HOSTS.get(StringName(host_id), "")
+	if path != "":
+		return (load(path) as HostDef).display_name
+	return host_id
+
+
 static func make_def(host_id: String) -> ICDef:
 	var d := for_host(host_id)
 	var def := ICDef.new()

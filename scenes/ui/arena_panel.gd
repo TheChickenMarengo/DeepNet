@@ -41,9 +41,29 @@ func _build() -> void:
 		b.disabled = s == _stake
 		row_box.add_child(b)
 	body.add_child(row_box)
-	row("Bet %d on the runner (pays ×2)" % _stake, "Back the runner", "BetRunner", _bet.bind(true), career.can_afford(_stake))
-	row("Bet %d on the IC (pays ×2)" % _stake, "Back the IC", "BetIC", _bet.bind(false), career.can_afford(_stake))
+	var odds := payouts(c)
+	row("Bet %d on the runner (pays ×%.1f)" % [_stake, odds[0]], "Back the runner", "BetRunner", _bet.bind(true), career.can_afford(_stake))
+	row("Bet %d on the IC (pays ×%.1f)" % [_stake, odds[1]], "Back the IC", "BetIC", _bet.bind(false), career.can_afford(_stake))
 	line("%d bets left this run." % bets_left(), ThemeUtil.DIM, 12)
+
+
+const MARGIN := 0.9      # the house keeps 10%
+const ODDS_SAMPLES := 40
+
+
+## The bookmaker's chance for the runner, from simulated rematches.
+static func runner_chance(card: Array) -> float:
+	var wins := 0
+	for s in ODDS_SAMPLES:
+		if simulate(card[1], load(card[2]), card[3], Dice.new(9000 + s)):
+			wins += 1
+	return clampf(float(wins) / ODDS_SAMPLES, 0.05, 0.95)
+
+
+## What each side pays per Credit staked, [runner, IC]: favourites pay little.
+static func payouts(card: Array) -> Array:
+	var p := runner_chance(card)
+	return [snappedf(clampf(MARGIN / p, 1.05, 10.0), 0.1), snappedf(clampf(MARGIN / (1.0 - p), 1.05, 10.0), 0.1)]
 
 
 ## Simulates the fight with the real rules: true if the runner wins.
@@ -73,11 +93,13 @@ func _bet(on_runner: bool) -> void:
 	var bets: Dictionary = career.flags.get("arena_bets", {})
 	bets[str(career.runs)] = int(bets.get(str(career.runs), 0)) + 1
 	career.flags["arena_bets"] = bets
+	var odds := payouts(c)
 	var runner_won := simulate(c[1], load(c[2]), c[3], dice)
 	var won := runner_won == on_runner
+	var pay := int(round(_stake * float(odds[0] if on_runner else odds[1])))
 	if won:
-		career.credits += _stake * 2
-	_log = "%s %s! %s" % [c[0], "takes it" if runner_won else "goes down", ("You win %d Credits." % (_stake * 2)) if won else "You lose your stake."]
+		career.credits += pay
+	_log = "%s %s! %s" % [c[0], "takes it" if runner_won else "goes down", ("You win %d Credits." % pay) if won else "You lose your stake."]
 	changed.emit()
 	rebuild()
 	say(_log)

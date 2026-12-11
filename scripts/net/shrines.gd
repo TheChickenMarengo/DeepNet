@@ -13,6 +13,16 @@ static func used_this_run(c: Career) -> bool:
 	return c.has_item("shrine", str(c.runs))
 
 
+## An offering made this run whose favour you haven't chosen yet (kept in
+## the career, so closing the window doesn't lose it).
+static func pending(c: Career) -> bool:
+	return int(c.flags.get("shrine_pending", -1)) == c.runs
+
+
+static func _grant(c: Career) -> void:
+	c.flags.erase("shrine_pending")
+
+
 ## Secrets the Saint would take: private or worse, not yet used.
 static func secret_offerings(c: Career) -> Array:
 	var out := []
@@ -33,20 +43,24 @@ static func offer(c: Career, secret: String) -> bool:
 	elif not c.spend(CREDIT_OFFERING):
 		return false
 	c.add_item("shrine", str(c.runs))
+	c.flags["shrine_pending"] = c.runs
 	return true
 
 
 static func cool(c: Career, entity: String) -> int:
+	_grant(c)
 	var before := Intel.heat(c, entity)
 	Intel.add_heat(c, entity, -COOL)
 	return before - Intel.heat(c, entity)
 
 
 static func reveal_layout(c: Career, host_id: String) -> void:
+	_grant(c)
 	c.add_item("intel", host_id)
 
 
 static func show_the_way(c: Career, map: NetMap) -> int:
+	_grant(c)
 	var n := 0
 	for nid in map.nodes_in(&"deadzone"):
 		if not c.discovered.has(nid):

@@ -16,7 +16,7 @@ func _build() -> void:
 	if _log != "":
 		line(_log, ThemeUtil.INK, 14)
 	heading("Overflow")
-	line("Two dice each. Beat the house: win your stake. Doubles that beat the house: win three times your stake. Ties go to the house.", ThemeUtil.DIM, 13)
+	line("Two dice each. Beat the house: win your stake. Doubles that beat the house: win twice your stake. Ties go to the house (it always has the edge).", ThemeUtil.DIM, 13)
 	var row_box := HBoxContainer.new()
 	for s in STAKES:
 		var b := ThemeUtil.button("Stake %d" % s, func(): _stake = s; rebuild())
@@ -43,7 +43,7 @@ static func overflow(stake: int, d: Dice) -> Array:
 	var theirs := h1 + h2
 	var net := -stake
 	if mine > theirs:
-		net = stake * (3 if a == b else 1)
+		net = stake * (2 if a == b else 1)
 	return [net, a, b, h1, h2]
 
 

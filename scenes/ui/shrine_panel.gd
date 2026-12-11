@@ -2,10 +2,8 @@ class_name ShrinePanel
 extends NodePanel
 ## A shrine of the Wire Saint: prayers runners left, an offering, a favour.
 
-var _offered := false
-
-
 func _build() -> void:
+	var _offered := Shrines.pending(career)
 	line("Prayers scroll around the shrine: LET ME THROUGH · WATCH MY BACK · BLIND THE WATCHERS · ONE MORE RUN · REMEMBER ME", ThemeUtil.PHOSPHOR, 13)
 	line("WIRE_SAINT: \"%s\"" % ("Ask." if _offered else "Everything out here is free, except what matters. Leave something, and ask."), Color(1.0, 0.72, 0.3), 16)
 	if Shrines.used_this_run(career) and not _offered:
@@ -36,7 +34,6 @@ func _build() -> void:
 
 func _offer(secret: String) -> void:
 	if Shrines.offer(career, secret):
-		_offered = true
 		changed.emit()
 		rebuild()
 		say("The Saint accepts.")
@@ -58,7 +55,6 @@ func _way() -> void:
 
 
 func _done(text: String) -> void:
-	_offered = false
 	changed.emit()
 	rebuild()
 	say(text)

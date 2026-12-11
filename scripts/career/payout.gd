@@ -25,6 +25,7 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 	# A crash spends the persona track (the dumpshock hit your body instead).
 	career.persona_damage = 0 if run.persona.is_full() else run.persona.filled
 	career.flags.erase("in_run")
+	p.lines.append_array(Intel.after_run(career))   # old grudges cool first; this run's heat lands in full
 	var got_it := p_outcome == &"success" and run.has_file
 	# Paydata comes home if you got out on your own feet (not forced out).
 	if run.paydata_units > 0:
@@ -103,7 +104,6 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 		for gid in m.nodes_of_kind(&"gate"):
 			if m.node(gid).get("host", &"") == host.id and career.add_item("trophies", String(gid)):
 				p.lines.append("Your sigil now floats at %s's gate." % host.display_name)
-	p.lines.append_array(Intel.after_run(career))   # old grudges cool first
 	if Relics.has(career, "patchwork") and career.persona_damage > 0:
 		career.persona_damage = maxi(0, career.persona_damage - Relics.PATCH)
 		p.lines.append("Patchwork mends your persona.")
