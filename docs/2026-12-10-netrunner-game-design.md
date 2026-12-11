@@ -245,6 +245,15 @@ Exact numbers are the builder's to tune, keeping these structures:
   secrets.
 - You can dig up information on people and companies and **use it**:
   blackmail people, or sell it for a high price. See the lore and intel plan.
+- Built (2026-12-11): the lore bible (`docs/lore/world.md`, `data/lore/`:
+  26 entities, 105 people, 12 connections); secrets come in four tiers
+  (public, private, damaging, explosive). Sources: "Dig for dirt" in host
+  rooms (worse secrets deeper), the Broker, chat-room gossip, public records
+  and intel jobs. Uses: sell (rivals pay double, the fence least), blackmail
+  (Credits, a cut every run, or a password; they may pay, haggle, call your
+  bluff or retaliate), leak (news, small fish fired). Each company tracks heat;
+  at 8+ it puts a bounty on you and its hosts start on alert. Avatar licences
+  (Street, Licensed, Charter) cap what your persona shows.
 
 ### 6.6 Story
 
