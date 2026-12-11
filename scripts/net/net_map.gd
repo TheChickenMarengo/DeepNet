@@ -6,9 +6,9 @@ extends RefCounted
 ## data/net/deepnet.json so the DeepNet can keep growing.
 
 const DEFAULT_PATH := "res://data/net/deepnet.json"
-const KINDS := [&"plaza", &"gate", &"jobs", &"info", &"chat", &"safehouse", &"market", &"broker"]
+const KINDS := [&"plaza", &"gate", &"jobs", &"info", &"chat", &"safehouse", &"market", &"broker", &"bazaar"]
 const KIND_NAMES := {&"plaza": "Plaza", &"gate": "Host gate", &"jobs": "Gig board", &"info": "Message board",
-	&"chat": "Chat lounge", &"safehouse": "Your server", &"market": "Market", &"broker": "Info broker"}
+	&"chat": "Chat lounge", &"safehouse": "Your server", &"market": "Market", &"broker": "Info broker", &"bazaar": "Goods market"}
 ## Host data by the id a gate names.
 const HOSTS := {&"kessler_mori": "res://data/host_kessler_mori.tres", &"redline": "res://data/host_redline.tres",
 	&"rustjaw": "res://data/host_rustjaw.tres"}

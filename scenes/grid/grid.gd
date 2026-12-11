@@ -666,6 +666,17 @@ func _marker(n: Dictionary) -> void:
 			CityKit.prop(area, Vector3(9.0, 0.8, 2.0), Vector3(0, 6.0, -3.0), glow)
 			title = "EXCHANGE"
 			NetTouches.assistant(area, Vector3(-2.6, 0, -2.0), "TALLY", "licensed exchange clerk")
+		&"bazaar":
+			# Market stalls: awnings of light, each with its clerk.
+			for k in 3:
+				var x := (k - 1) * 4.0
+				CityKit.solid(area, Vector3(3.0, 1.1, 1.4), Vector3(x, 0.55, -3.0), body)
+				CityKit.prop(area, Vector3(3.4, 0.15, 2.0), Vector3(x, 3.0, -2.8), CityKit.emissive(Color.from_hsv(k * 0.3 + 0.1, 0.7, 1.0), 2.5))
+			var mk := Trade.market(String(n.id))
+			for k in (mk.get("clerks", []) as Array).size():
+				var cl: Array = mk.clerks[k]
+				NetTouches.assistant(area, Vector3(-4.0 + k * 8.0, 0, -4.2), cl[0], cl[1])
+			title = "MARKET"
 		&"broker":
 			CityKit.solid(area, Vector3(1.6, 7.0, 1.6), Vector3(0, 3.5, -3.0), body)
 			CityKit.prop(area, Vector3(0.2, 6.0, 1.7), Vector3(0.82, 3.5, -3.0), glow)

@@ -170,6 +170,8 @@ static func _go_public(c: Career, id: String) -> String:
 	var t: int = TIER_VALUE[tier(id)]
 	add_heat(c, s.entity, t + 1)
 	var headline := "%s // %s" % [String(e.get("name", "?")).to_upper(), String(Lore.fact(id).text)]
+	if t >= 2:
+		Trade.scandal(c, s.entity)     # the markets react
 	var news: Array = c.flags.get("news", [])
 	news.push_front(headline)
 	c.flags["news"] = news.slice(0, 6)
@@ -325,6 +327,7 @@ static func add_heat(c: Career, entity: String, n: int) -> void:
 	h[entity] = clampi(before + n, 0, HEAT_MAX)
 	c.flags["heat"] = h
 	if before < BOUNTY_HEAT and h[entity] >= BOUNTY_HEAT:
+		Trade.security_scare(c)
 		message(c, "Static Lounge", "Word is %s has put a bounty on you. Their hosts will be on alert the moment you log on." % Lore.entity(entity).name)
 
 

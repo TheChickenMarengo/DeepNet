@@ -8,6 +8,11 @@ func _build() -> void:
 	heading("Intel files")
 	row("%d secrets on file. Sell them, blackmail people, or leak them." % Intel.dossier(career).size(), "Open intel files", "Intel",
 		func(): intel_requested.emit())
+	if not Trade.stock(career).is_empty():
+		var parts: PackedStringArray = []
+		for id in Trade.stock(career):
+			parts.append("%s × %d" % [Trade.good(id).name, int(Trade.stock(career)[id])])
+		line("Goods in storage (%d/%d): %s. Sell them at the Bazaar or Pawn // Data." % [Trade.used_space(career), Trade.SPACE, ", ".join(parts)])
 	heading("Rest")
 	if career.hardcore:
 		line("Hardcore: your career saves itself after every run.", ThemeUtil.GOLD)
