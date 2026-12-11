@@ -850,7 +850,8 @@ func _facade(area: Area3D, n: Dictionary, color: Color) -> String:
 		if absf(x) < 3.0:
 			continue
 		CityKit.prop(area, Vector3(2.4, 1.6, 0.1), Vector3(x, sz.y * 0.55, -3.98), CityKit.emissive(c.darkened(0.3), 1.3))
-	var sign := CityKit.sign_label(area, String(n.label).to_upper(), Vector3(0, sz.y + 1.4, -4.0), c, 120)
+	# The building's name on its roofline (the node's own label floats lower, by the door).
+	var sign := CityKit.sign_label(area, String(n.label).to_upper(), Vector3(0, sz.y - 1.2, -3.95), c, 90)
 	sign.name = "FacadeSign"
 	return FACADE_TITLES.get(kind, "")
 

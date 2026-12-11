@@ -24,10 +24,14 @@ func _build() -> void:
 		if nid == landing:
 			continue
 		var target := to_local_pos(map.node(nid).pos)
+		var gate: bool = map.node(nid).kind == &"gate"
+		if gate:
+			target.y -= 2.0      # gates float 2 m above their floor, as in the city
 		var first := tiles.size()
 		_chain(lp + Vector3(0, 0, -25), target, slab, edge)
 		_side_cache(tiles.slice(first), slab, edge)
-		_tile(target, Vector2(16, 16), slab, edge)   # a platform to stand on at the node
+		# A platform to stand on at the node; gates get room for where travel puts you.
+		_tile(target + (Vector3(0, 0, 4) if gate else Vector3.ZERO), Vector2(24, 26) if gate else Vector2(16, 16), slab, edge)
 	_debris(dim)
 	_pylons(edge)
 	loiterers(map.node(landing).pos + Vector3(0, 0, -8), 2)

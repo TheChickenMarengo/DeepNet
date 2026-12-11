@@ -106,3 +106,15 @@ func test_dashing_scatters_the_cookie_drones():
 	g.persona.velocity = Vector3(30, 0, 0)
 	await wait_process_frames(2)
 	assert_gt(g.touches.scatter, 0.0)
+
+
+func test_travelling_to_a_ruin_lands_you_on_its_platform():
+	var g := _grid()
+	for nid in g.map.nodes:
+		g.discovered[nid] = true
+	await wait_process_frames(2)
+	for gid in [&"gate_commons", &"gate_friendloop", &"gate_mutual"]:
+		assert_true(g.travel_to(gid))
+		await wait_physics_frames(40)
+		assert_gt(g.persona.global_position.y, g.map.node(gid).pos.y - 4.0, "%s: still standing" % gid)
+		assert_true(g.persona.is_on_floor(), String(gid))
