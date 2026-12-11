@@ -84,4 +84,3 @@ func test_strip_district_builds():
 	add_child_autofree(d)
 	d.build()
 	assert_not_null(d.find_child("OrchidSign", true, false))
-	assert_gte(d.talkers.size(), 6, "Pulse Hall and Lucky 8 regulars")

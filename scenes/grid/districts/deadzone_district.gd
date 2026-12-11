@@ -119,3 +119,16 @@ func _pylons(edge: Material) -> void:
 		var h := 40.0 + r() * 60.0
 		CityKit.prop(self, Vector3(2.0, h, 2.0), p + Vector3(0, -h * 0.5 + 20.0, 0), metal, Vector3(r() * 0.3, 0, r() * 0.3))
 		CityKit.prop(self, Vector3(8.0, 0.3, 0.3), p + Vector3(0, 18.0, 0), edge, Vector3(0, r() * TAU, 0.4))
+
+
+## The Dead Zone gets no city dressing: only broken things live here.
+func _decor_trees() -> int:
+	return 0
+
+
+func _decor_posts() -> int:
+	return 0
+
+
+func _decor_koi() -> int:
+	return 4

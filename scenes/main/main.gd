@@ -341,16 +341,66 @@ func _refresh_grid_hint() -> void:
 
 
 func open_node_panel(nid: StringName) -> void:
-	if state != &"grid" or career == null or is_instance_valid(node_panel) or not (world is Grid):
+	if not _in_city() or career == null or is_instance_valid(node_panel):
 		return
-	var g: Grid = world
-	var n := g.map.node(nid)
+	var n := NetMap.load_default().node(nid) if not (world is Grid) else (world as Grid).map.node(nid)
+	if state == &"grid" and InteriorScene.enterable(n.kind):
+		enter_interior(nid)      # buildings: walk inside first
+		return
 	_show_node_panel(NodePanels.make(n.kind, n, career))
+
+
+## True while you're walking around the DeepNet (outside, or inside a building).
+func _in_city() -> bool:
+	return (state == &"grid" and world is Grid) or (state == &"interior" and world is InteriorScene)
+
+
+var interior_node: StringName = &""
+
+
+## Walk into a building (lounge, market, your server...). Inside, E uses
+## things and talks to people; the door brings you back out.
+func enter_interior(nid: StringName) -> void:
+	var m := NetMap.load_default()
+	var n := m.node(nid)
+	_clear()
+	state = &"interior"
+	interior_node = nid
+	var s := InteriorScene.new().setup(n, career, m.district(n.district).color)
+	s.name = "Interior"
+	world = s
+	add_child(s)
+	s.persona.apply_look(_worn_look(), career.deck)
+	s.panel_used.connect(func(kind: StringName, at: StringName):
+		if is_instance_valid(node_panel):
+			return
+		var pn := m.node(at)
+		if pn.is_empty():
+			pn = n
+		_show_node_panel(NodePanels.make(kind, {"id": at, "label": pn.get("label", "")}, career)))
+	s.talk_used.connect(open_talk)
+	s.exit_requested.connect(leave_interior)
+	grid_message = ThemeUtil.label("%s · walk up to people and things and press E · the glowing door leads out" % n.label, 16, ThemeUtil.INK)
+	grid_message.position = Vector2(24, 20)
+	grid_message.theme = ThemeUtil.theme()
+	ui.add_child(grid_message)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func leave_interior() -> void:
+	var nid := interior_node
+	interior_node = &""
+	enter_deepnet()
+	if world is Grid and nid != &"":
+		var g: Grid = world
+		g.persona.global_position = g.map.node(nid).pos + Vector3(0, 0.1, 6.0)
+		g.persona.velocity = Vector3.ZERO
+		g._update_streaming(true)
 
 
 ## Talk to someone in a lounge, or an AI assistant at a kiosk.
 func open_talk(info: Dictionary) -> void:
-	if state != &"grid" or career == null or is_instance_valid(node_panel) or not (world is Grid):
+	if not _in_city() or career == null or is_instance_valid(node_panel):
 		return
 	var p := TalkPanel.new().open_talk(String(info.room), String(info.handle))
 	p.setup(String(info.handle), career)
@@ -361,13 +411,13 @@ func open_talk(info: Dictionary) -> void:
 func open_intel() -> void:
 	close_grid_menu()
 	close_node_panel()
-	if state != &"grid" or career == null or not (world is Grid):
+	if not _in_city() or career == null:
 		return
 	_show_node_panel(NodePanels.make(&"intel", {"id": &"intel", "label": "Intel files"}, career))
 
 
 func _show_node_panel(panel: NodePanel) -> void:
-	var g: Grid = world
+	var g = world
 	node_panel = panel
 	if node_panel == null:
 		return
@@ -382,22 +432,24 @@ func _show_node_panel(panel: NodePanel) -> void:
 		_refresh_grid_hint())
 	node_panel.job_taken.connect(func(j: JobDef):
 		current_job = j
-		g.job = j
+		if g is Grid:
+			g.job = j
 		if city_hud:
 			city_hud.job = j
 		_refresh_grid_hint())
 	node_panel.intel_requested.connect(open_intel.call_deferred)
 	node_panel.courier_requested.connect(func():
 		close_node_panel()
-		g.start_courier())
+		if g is Grid:
+			g.start_courier())
 
 
 func close_node_panel() -> void:
 	if is_instance_valid(node_panel):
 		node_panel.queue_free()
 	node_panel = null
-	if state == &"grid" and world is Grid:
-		(world as Grid).persona.input_enabled = true
+	if _in_city():
+		world.persona.input_enabled = true
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -435,8 +487,8 @@ func toggle_grid_menu() -> void:
 		show_title())
 	box.add_child(quit)
 	ui.add_child(grid_menu)
-	if world is Grid:
-		(world as Grid).persona.input_enabled = false
+	if _in_city():
+		world.persona.input_enabled = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -444,8 +496,8 @@ func close_grid_menu() -> void:
 	if is_instance_valid(grid_menu):
 		grid_menu.queue_free()
 	grid_menu = null
-	if state == &"grid" and world is Grid:
-		(world as Grid).persona.input_enabled = true
+	if _in_city():
+		world.persona.input_enabled = true
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -473,8 +525,8 @@ func close_map() -> void:
 	if is_instance_valid(net_map_screen):
 		net_map_screen.queue_free()
 	net_map_screen = null
-	if state == &"grid" and world is Grid:
-		(world as Grid).persona.input_enabled = true
+	if _in_city():
+		world.persona.input_enabled = true
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -693,7 +745,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if state != &"run" or run == null:
 		if state == &"grid" and event.is_action_pressed("map"):
 			open_map()
-		elif state == &"grid" and event.is_action_pressed("menu"):
+		elif (state == &"grid" or state == &"interior") and event.is_action_pressed("menu"):
 			toggle_grid_menu()
 		return
 	if event.is_action_pressed("menu"):

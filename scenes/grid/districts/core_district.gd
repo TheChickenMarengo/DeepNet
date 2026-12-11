@@ -30,7 +30,12 @@ func _build() -> void:
 		var sx := 14.0 + r() * 24.0
 		var sz := 14.0 + r() * 24.0
 		var h := 25.0 + pow(r(), 1.6) * 170.0
-		CityKit.solid(self, Vector3(sx, h, sz), p + Vector3(0, h * 0.5, 0), mat)
+		var variant := absi(hash(Vector2i(int(p.x), int(p.z)))) % 10
+		if variant < 5:
+			# Not every tower is a box: setbacks, round towers, twisted stacks, spires.
+			Decor.tower_variant(self, p, minf(sx, sz), h, variant, mat, Color.from_hsv(float(variant) / 5.0, 0.6, 1.0))
+		else:
+			CityKit.solid(self, Vector3(sx, h, sz), p + Vector3(0, h * 0.5, 0), mat)
 		if r() < 0.35:
 			var b := MeshInstance3D.new()
 			var sm := SphereMesh.new()
@@ -44,6 +49,7 @@ func _build() -> void:
 			add_sign(SIGNS[sign_i % SIGNS.size()], p + Vector3(0, minf(h * 0.5, 30.0) + r() * 10.0, sz * 0.5 + 0.3),
 				Color.from_hsv(r(), 0.85, 1.0), r() < 0.5)
 			sign_i += 1
+	Decor.holo_statue(self, to_local_pos(Vector3(60, 0, 70)), Color(1.0, 0.82, 0.45), "SÉRAPHINE VALCOURT // FOREVER, BEAUTIFULLY")
 	# Caches float on the Core's own highways: grab them as you ride past.
 	for spec in Grid.HIGHWAY_SPECS:
 		if spec.has("to"):
@@ -60,3 +66,11 @@ func _on_plot(w: Vector3) -> bool:
 		if Vector2(w.x - c.x, w.z - c.z).length() < float(plot[3]) * 0.75 + 30.0:
 			return true
 	return false
+
+
+func _decor_trees() -> int:
+	return 16
+
+
+func _decor_koi() -> int:
+	return 10

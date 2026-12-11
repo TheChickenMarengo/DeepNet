@@ -24,7 +24,11 @@ func _build() -> void:
 		placed += 1
 		var sx := 14.0 + r() * 16.0
 		var h := 20.0 + pow(r(), 1.4) * 90.0
-		CityKit.solid(self, Vector3(sx, h, sx), p + Vector3(0, h * 0.5, 0), mat)
+		var variant := absi(hash(Vector2i(int(p.x), int(p.z)))) % 8
+		if variant < 4:
+			Decor.tower_variant(self, p, sx, h, variant, mat, Color.from_hsv(float(variant) / 4.0 + 0.1, 0.8, 1.0))
+		else:
+			CityKit.solid(self, Vector3(sx, h, sx), p + Vector3(0, h * 0.5, 0), mat)
 		if r() < 0.6:
 			# A giant screen on the street face.
 			var col := Color.from_hsv(r(), 0.75, 1.0)
@@ -86,3 +90,15 @@ func _karaoke(c: Vector3) -> void:
 		CityKit.prop(self, Vector3(6.5, 5, 0.1), p + Vector3(0, 0, 4.05), CityKit.emissive(col, 1.4))
 	var l := add_sign("LUCKY 8 // KARAOKE", c + Vector3(0, 30, 4.2), Color(1.0, 0.8, 0.3), false, 220)
 	l.name = "Lucky8Sign"
+
+
+func _decor_trees() -> int:
+	return 18
+
+
+func _decor_posts() -> int:
+	return 16
+
+
+func _decor_koi() -> int:
+	return 12

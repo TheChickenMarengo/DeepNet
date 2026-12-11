@@ -680,31 +680,8 @@ func _marker(n: Dictionary) -> void:
 			shard.name = "Shard"
 			area.add_child(shard)
 			title = "BOARD"
-		&"chat":
-			for s in [-1.0, 1.0]:
-				CityKit.solid(area, Vector3(0.6, 4.5, 3.0), Vector3(2.2 * s, 2.25, -2.0), body)
-			CityKit.prop(area, Vector3(5.0, 0.5, 3.0), Vector3(0, 4.7, -2.0), glow)
-			title = "LOUNGE"
-		&"safehouse":
-			CityKit.solid(area, Vector3(7, 4.5, 6), Vector3(0, 2.25, -6.0), body)
-			CityKit.prop(area, Vector3(2.0, 3.0, 0.1), Vector3(0, 1.5, -2.94), CityKit.emissive(Color(1.0, 0.7, 0.3), 2.0))
-			title = "YOUR SERVER"
-			_assistant(area, Vector3(2.8, 0, -3.0), "HOMEBOT")
-		&"market":
-			for s in [-1.0, 1.0]:
-				CityKit.solid(area, Vector3(0.8, 6.0, 0.8), Vector3(4.0 * s, 3.0, -3.0), body)
-			CityKit.prop(area, Vector3(9.0, 0.8, 2.0), Vector3(0, 6.0, -3.0), glow)
-			title = "EXCHANGE"
-			_assistant(area, Vector3(-2.6, 0, -2.0), "TALLY")
-		&"arena", &"casino", &"arcade":
-			# A venue door: a frame of moving light and a screen.
-			var vc: Color = {&"arena": Color(1.0, 0.4, 0.3), &"casino": Color(0.75, 0.3, 1.0), &"arcade": Color(0.4, 1.0, 1.0)}[n.kind]
-			var vm := CityKit.emissive(vc, 3.0)
-			for sd in [-1.0, 1.0]:
-				CityKit.solid(area, Vector3(0.7, 5.0, 0.7), Vector3(3.0 * sd, 2.5, -3.0), body)
-			CityKit.prop(area, Vector3(6.6, 0.5, 0.8), Vector3(0, 5.2, -3.0), vm)
-			CityKit.prop(area, Vector3(5.0, 2.6, 0.1), Vector3(0, 2.4, -3.3), CityKit.emissive(vc.darkened(0.4), 1.5))
-			title = {&"arena": "ARENA", &"casino": "CASINO", &"arcade": "ARCADE"}[n.kind]
+		&"chat", &"safehouse", &"market", &"arena", &"casino", &"arcade":
+			title = _facade(area, n, color)
 		&"shrine":
 			# A shrine of the Wire Saint: a turning glyph ring over a slab of light.
 			var amber := CityKit.emissive(Color(1.0, 0.72, 0.3), 3.0)
@@ -720,24 +697,8 @@ func _marker(n: Dictionary) -> void:
 			halo.name = "Shard"
 			area.add_child(halo)
 			title = "SHRINE"
-		&"bazaar":
-			# Market stalls: awnings of light, each with its clerk.
-			for k in 3:
-				var x := (k - 1) * 4.0
-				CityKit.solid(area, Vector3(3.0, 1.1, 1.4), Vector3(x, 0.55, -3.0), body)
-				CityKit.prop(area, Vector3(3.4, 0.15, 2.0), Vector3(x, 3.0, -2.8), CityKit.emissive(Color.from_hsv(k * 0.3 + 0.1, 0.7, 1.0), 2.5))
-			var mk := Trade.market(String(n.id))
-			for k in (mk.get("clerks", []) as Array).size():
-				var cl: Array = mk.clerks[k]
-				if Lounges.assistant(cl[0]).is_empty():
-					NetTouches.assistant(area, Vector3(-4.0 + k * 8.0, 0, -4.2), cl[0], cl[1])
-				else:
-					_assistant(area, Vector3(-4.0 + k * 8.0, 0, -4.2), cl[0])
-			title = "MARKET"
-		&"broker":
-			CityKit.solid(area, Vector3(1.6, 7.0, 1.6), Vector3(0, 3.5, -3.0), body)
-			CityKit.prop(area, Vector3(0.2, 6.0, 1.7), Vector3(0.82, 3.5, -3.0), glow)
-			title = "BROKER"
+		&"bazaar", &"broker":
+			title = _facade(area, n, color)
 	var label := Label3D.new()
 	label.text = "%s\n%s" % [title, n.label] + ("\n" + String(n.address) if n.has("address") else "")
 	label.position.y = 7.0 if n.kind != &"plaza" else 11.0
@@ -753,6 +714,47 @@ func _marker(n: Dictionary) -> void:
 	light.position.y = 3
 	area.add_child(light)
 	_markers.append(area)
+
+
+const FACADE_TITLES := {&"chat": "LOUNGE", &"safehouse": "YOUR SERVER", &"market": "EXCHANGE", &"arena": "ARENA",
+	&"casino": "CASINO", &"arcade": "ARCADE", &"bazaar": "MARKET", &"broker": "BROKER"}
+const FACADE_SIZES := {&"chat": Vector3(22, 10, 16), &"safehouse": Vector3(14, 8, 12), &"market": Vector3(26, 14, 16),
+	&"arena": Vector3(26, 16, 18), &"casino": Vector3(20, 18, 14), &"arcade": Vector3(18, 9, 12), &"bazaar": Vector3(24, 10, 16),
+	&"broker": Vector3(10, 12, 10)}
+
+
+## A building you can walk into: a block behind the node with a glowing door
+## facing it, a sign and lit windows. Press E at the door to go inside.
+func _facade(area: Area3D, n: Dictionary, color: Color) -> String:
+	var kind: StringName = n.kind
+	var sz: Vector3 = FACADE_SIZES.get(kind, Vector3(16, 9, 12))
+	var c: Color = {&"arena": Color(1.0, 0.4, 0.3), &"casino": Color(0.75, 0.3, 1.0), &"arcade": Color(0.4, 1.0, 1.0),
+		&"bazaar": Color(1.0, 0.85, 0.4), &"safehouse": Color(1.0, 0.65, 0.3), &"broker": Color(0.85, 0.6, 1.0)}.get(kind, color)
+	var back := Vector3(0, 0, -4.0 - sz.z * 0.5)
+	var wall := CityKit.dark(Color(0.05, 0.05, 0.07), 0.4, 0.5)
+	# The block, split round a doorway so the door glows in the front face.
+	CityKit.solid(area, Vector3(sz.x, sz.y, sz.z - 0.6), back + Vector3(0, sz.y * 0.5, -0.3), wall)
+	var door := CityKit.emissive(Color(0.4, 1.0, 0.9), 3.0)
+	for sd in [-1.0, 1.0]:
+		CityKit.prop(area, Vector3(0.3, 4.2, 0.4), Vector3(sd * 2.2, 2.1, -4.0), door)
+	CityKit.prop(area, Vector3(4.7, 0.3, 0.4), Vector3(0, 4.2, -4.0), door)
+	var veil := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(4.1, 4.0)
+	veil.mesh = q
+	veil.material_override = CityKit.additive(Color(0.4, 1.0, 0.9), 0.35, 0.0)
+	veil.position = Vector3(0, 2.0, -3.9)
+	area.add_child(veil)
+	# Trim and lit windows on the front.
+	CityKit.prop(area, Vector3(sz.x + 0.3, 0.3, 0.3), Vector3(0, sz.y, -4.0), CityKit.emissive(c, 3.0))
+	for k in int(sz.x / 4.0):
+		var x := -sz.x * 0.5 + 2.0 + k * 4.0
+		if absf(x) < 3.0:
+			continue
+		CityKit.prop(area, Vector3(2.4, 1.6, 0.1), Vector3(x, sz.y * 0.55, -3.98), CityKit.emissive(c.darkened(0.3), 1.3))
+	var sign := CityKit.sign_label(area, String(n.label).to_upper(), Vector3(0, sz.y + 1.4, -4.0), c, 120)
+	sign.name = "FacadeSign"
+	return FACADE_TITLES.get(kind, "")
 
 
 ## A licensed AI assistant you can talk to (and try to jailbreak).

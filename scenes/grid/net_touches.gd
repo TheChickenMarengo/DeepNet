@@ -88,6 +88,7 @@ func _process(delta: float) -> void:
 			d.look_at(p + Vector3(0, 1.5, 0), Vector3.UP, true)
 	_tick_ad(delta, on, p)
 	_tick_flicker(delta)
+	_tick_decor()
 
 
 func _tick_ad(delta: float, on: bool, p: Vector3) -> void:
@@ -173,3 +174,15 @@ static func assistant(parent: Node3D, pos: Vector3, name: String, role: String) 
 	root.add_child(tag)
 	parent.add_child(root)
 	return root
+
+
+## Koi swim lazy loops; hologram trees sway a little.
+func _tick_decor() -> void:
+	for k in get_tree().get_nodes_in_group(&"koi"):
+		var c: Vector3 = k.get_meta("centre")
+		var a: float = _t * 0.35 + float(k.get_meta("phase"))
+		var r: float = k.get_meta("radius")
+		k.position = c + Vector3(cos(a) * r, sin(a * 2.0) * 0.6, sin(a) * r)
+		k.rotation.y = -a
+	for t in get_tree().get_nodes_in_group(&"holo_sway"):
+		t.rotation.z = sin(_t * 0.8 + t.position.x * 0.1) * 0.03

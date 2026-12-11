@@ -1,0 +1,479 @@
+class_name InteriorRooms
+extends RefCounted
+## Builds the furnished rooms you walk into. Every room is a hall with a
+## floor, walls and ceiling (solid), neon trim, wall screens and lights; then
+## each kind of place gets its own furniture, people and things to use.
+
+const DOOR_W := 4.0
+
+
+static func build(s: InteriorScene, kind: StringName, nid: String) -> void:
+	match kind:
+		&"safehouse": _server(s)
+		&"chat": _lounge(s, nid)
+		&"bazaar": _bazaar(s, nid)
+		&"market": _exchange(s)
+		&"broker": _broker(s)
+		&"arena": _arena(s)
+		&"casino": _casino(s)
+		&"arcade": _arcade(s)
+		_: _shell(s, Vector3(20, 8, 20), s.colour, "")
+
+
+# --- shell and helpers ---------------------------------------------------------
+
+## The hall: floor, walls with a doorway in the front (+Z), ceiling, trim,
+## the door out, lights and the room's own sky.
+static func _shell(s: InteriorScene, size: Vector3, col: Color, title: String, floor_col := Color(0.04, 0.045, 0.07),
+		wall_col := Color(0.05, 0.05, 0.08), ambient := 0.5) -> void:
+	s.size = size
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.01, 0.01, 0.02)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = col.lerp(Color(0.6, 0.55, 0.6), 0.5)
+	e.ambient_light_energy = ambient
+	e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	e.glow_enabled = true
+	e.glow_intensity = 0.8
+	e.glow_bloom = 0.1
+	env.environment = e
+	s.add_child(env)
+	var fl := CityKit.dark(floor_col.lerp(col, 0.06), 0.2, 0.35)
+	var wall := CityKit.dark(wall_col.lerp(col, 0.12), 0.05, 0.8)
+	CityKit.solid(s, Vector3(size.x, 1, size.z), Vector3(0, -0.5, 0), fl)
+	CityKit.solid(s, Vector3(size.x, 1, size.z), Vector3(0, size.y + 0.5, 0), wall)
+	CityKit.solid(s, Vector3(size.x, size.y, 1), Vector3(0, size.y * 0.5, -size.z * 0.5 - 0.5), wall)
+	for sd in [-1.0, 1.0]:
+		CityKit.solid(s, Vector3(1, size.y, size.z), Vector3(sd * (size.x * 0.5 + 0.5), size.y * 0.5, 0), wall)
+		# The front wall, either side of the doorway.
+		var seg := (size.x - DOOR_W) * 0.5
+		CityKit.solid(s, Vector3(seg, size.y, 1), Vector3(sd * (DOOR_W * 0.5 + seg * 0.5), size.y * 0.5, size.z * 0.5 + 0.5), wall)
+	CityKit.solid(s, Vector3(DOOR_W, size.y - 4.0, 1), Vector3(0, 4.0 + (size.y - 4.0) * 0.5, size.z * 0.5 + 0.5), wall)
+	var trim := CityKit.emissive(col, 2.5)
+	# Neon trim along the floor and ceiling edges, and a grid on the floor.
+	for sd in [-1.0, 1.0]:
+		CityKit.prop(s, Vector3(size.x, 0.08, 0.08), Vector3(0, 0.05, sd * (size.z * 0.5 - 0.05)), trim)
+		CityKit.prop(s, Vector3(0.08, 0.08, size.z), Vector3(sd * (size.x * 0.5 - 0.05), 0.05, 0), trim)
+		CityKit.prop(s, Vector3(size.x, 0.12, 0.12), Vector3(0, size.y - 0.1, sd * (size.z * 0.5 - 0.1)), trim)
+		CityKit.prop(s, Vector3(0.12, 0.12, size.z), Vector3(sd * (size.x * 0.5 - 0.1), size.y - 0.1, 0), trim)
+	var faint := CityKit.emissive(col.darkened(0.5), 0.8)
+	for k in range(-int(size.x / 6.0), int(size.x / 6.0) + 1):
+		CityKit.prop(s, Vector3(0.04, 0.01, size.z), Vector3(k * 6.0, 0.01, 0), faint)
+	for k in range(-int(size.z / 6.0), int(size.z / 6.0) + 1):
+		CityKit.prop(s, Vector3(size.x, 0.01, 0.04), Vector3(0, 0.01, k * 6.0), faint)
+	# The doorway: a frame of light and the way out.
+	var door := CityKit.emissive(Color(0.4, 1.0, 0.9), 3.0)
+	for sd in [-1.0, 1.0]:
+		CityKit.prop(s, Vector3(0.3, 4.0, 0.3), Vector3(sd * DOOR_W * 0.5, 2.0, size.z * 0.5), door)
+	CityKit.prop(s, Vector3(DOOR_W, 0.3, 0.3), Vector3(0, 4.0, size.z * 0.5), door)
+	var veil := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(DOOR_W, 4.0)
+	veil.mesh = q
+	veil.material_override = CityKit.additive(Color(0.4, 1.0, 0.9), 0.4, 0.0)
+	veil.position = Vector3(0, 2.0, size.z * 0.5 + 0.4)
+	s.add_child(veil)
+	CityKit.solid(s, Vector3(DOOR_W, 4, 0.4), Vector3(0, 2, size.z * 0.5 + 1.2), wall)   # nothing beyond
+	s.add_use(Vector3(0, 1, size.z * 0.5 - 1.0), {"kind": "exit", "label": "Leave"}, 1.6)
+	if title != "":
+		var t := CityKit.sign_label(s, title, Vector3(0, size.y - 1.2, -size.z * 0.5 + 0.1), col, 120)
+		t.pixel_size = 0.012
+		t.name = "RoomTitle"
+	# Ceiling lights.
+	for x in [-1.0, 1.0]:
+		for z in [-1.0, 1.0]:
+			var l := OmniLight3D.new()
+			l.light_color = col.lerp(Color.WHITE, 0.5)
+			l.light_energy = 1.2
+			l.omni_range = maxf(size.x, size.z) * 0.6
+			l.position = Vector3(x * size.x * 0.25, size.y - 1.5, z * size.z * 0.25)
+			s.add_child(l)
+
+
+## A wall screen with text on it (scrolling chat, prices, a view out).
+static func _screen(s: Node3D, pos: Vector3, rot_y: float, w: float, h: float, col: Color, text: String, font := 38) -> void:
+	var back := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(w, h, 0.1)
+	back.mesh = bm
+	back.material_override = CityKit.emissive(col.darkened(0.75), 1.0)
+	back.position = pos
+	back.rotation.y = rot_y
+	s.add_child(back)
+	var l := Label3D.new()
+	l.text = text
+	l.font_size = font
+	l.pixel_size = 0.01
+	l.width = w * 92.0
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	l.modulate = col.lightened(0.3) * 1.3
+	l.position = pos + Vector3(sin(rot_y), 0, cos(rot_y)) * 0.08
+	l.rotation.y = rot_y
+	l.shaded = false
+	s.add_child(l)
+
+
+static func _sofa(s: Node3D, pos: Vector3, rot_y: float, col: Color, w := 3.2) -> void:
+	var cloth := CityKit.dark(col.darkened(0.6), 0.1, 0.8)
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = rot_y
+	s.add_child(root)
+	CityKit.solid(root, Vector3(w, 0.5, 1.0), Vector3(0, 0.25, 0), cloth)
+	CityKit.solid(root, Vector3(w, 0.9, 0.3), Vector3(0, 0.6, -0.5), cloth)
+	CityKit.prop(root, Vector3(w, 0.05, 0.05), Vector3(0, 0.08, 0.52), CityKit.emissive(col, 2.0))
+
+
+static func _table(s: Node3D, pos: Vector3, col: Color, r := 0.7) -> void:
+	var t := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = r
+	cm.bottom_radius = r
+	cm.height = 0.08
+	t.mesh = cm
+	t.material_override = CityKit.emissive(col, 1.5, 0.8)
+	t.position = pos + Vector3(0, 0.75, 0)
+	s.add_child(t)
+	CityKit.solid(s, Vector3(0.15, 0.75, 0.15), pos + Vector3(0, 0.37, 0), CityKit.dark())
+
+
+## A person standing (or sitting) here you can talk to.
+static func _person(s: InteriorScene, pos: Vector3, face: Vector3, look: PersonaLook, info: Dictionary, clip := "Idle") -> void:
+	var web := OS.has_feature("web")
+	var rig := RigBuilder.build(look.clamped(), null, web)
+	rig.position = pos
+	rig.rotation.y = atan2(face.x - pos.x, face.z - pos.z)
+	rig.name = "Person_" + String(info.get("label", "x")).replace("?", "Q").replace("/", "_")
+	rig.add_to_group(&"avatars")
+	s.add_child(rig)
+	var ap := RigBuilder.animation_player(rig)
+	if ap and ap.has_animation(clip):
+		ap.play(clip)
+		ap.seek(float(absi(hash(info.get("label", ""))) % 20) / 10.0, true)
+	s.add_use(pos + Vector3(0, 1, 0), info, 2.0)
+
+
+static func _look(primary: String, accent: String, kit := "ghost") -> PersonaLook:
+	var l := PersonaLook.default_look()
+	l.kit = StringName(kit)
+	l.primary = Color(primary)
+	l.accent = Color(accent)
+	return l
+
+
+## A crowd of cheap, flat avatars standing around (scenery).
+static func _crowd(s: Node3D, centre: Vector3, count: int, radius: float, seed_value: int, face := Vector3.ZERO) -> void:
+	var d := Dice.new(seed_value)
+	var web := OS.has_feature("web")
+	for i in (mini(count, 3) if web else count):
+		var l := PersonaLook.default_look()
+		l.kit = PersonaLook.KITS[d.d6() % 2]
+		l.primary = Color.from_hsv(CityKit.rand(d), 0.7, 1.0)
+		l.accent = Color.from_hsv(CityKit.rand(d), 0.7, 1.0)
+		var rig := RigBuilder.build(l.clamped().licensed(0), null, true)
+		var a := CityKit.rand(d) * TAU
+		var p := centre + Vector3(cos(a), 0, sin(a)) * (1.5 + CityKit.rand(d) * radius)
+		rig.position = p
+		var f := face if face != Vector3.ZERO else centre
+		rig.rotation.y = atan2(f.x - p.x, f.z - p.z) + (CityKit.rand(d) - 0.5) * 0.6
+		rig.add_to_group(&"avatars")
+		s.add_child(rig)
+		var ap := RigBuilder.animation_player(rig)
+		if ap:
+			var clip: String = ["Idle", "Spell_Simple_Idle", "Idle"][d.d6() % 3]
+			if ap.has_animation(clip):
+				ap.play(clip)
+				ap.seek(CityKit.rand(d) * 2.0, true)
+
+
+static func _plant(s: Node3D, pos: Vector3, col: Color) -> void:
+	CityKit.solid(s, Vector3(0.7, 0.6, 0.7), pos + Vector3(0, 0.3, 0), CityKit.dark(Color(0.08, 0.08, 0.1)))
+	Decor.holo_tree(s, pos + Vector3(0, 0.6, 0), col, 1.6, absi(hash(pos)) % 997 + 1)
+
+
+# --- the rooms -----------------------------------------------------------------
+
+## Your server: a private room. Terminal (save, heal, deck, training), the
+## intel wall, storage racks, HOMEBOT, a window on the Tangle.
+static func _server(s: InteriorScene) -> void:
+	var col := Color(1.0, 0.65, 0.3)
+	_shell(s, Vector3(20, 7, 18), col, "YOUR SERVER // home://you", Color(0.05, 0.04, 0.04), Color(0.06, 0.05, 0.05), 0.6)
+	# Terminal desk with three screens.
+	CityKit.solid(s, Vector3(5, 0.9, 1.4), Vector3(-5, 0.45, -6.5), CityKit.dark(Color(0.08, 0.07, 0.07)))
+	for k in 3:
+		_screen(s, Vector3(-6.6 + k * 1.6, 1.9, -7.0), 0.0, 1.4, 0.9, col, ["SAVE // HEAL", "DECK // TRAIN", "HEIST BOARD"][k], 20)
+	s.add_use(Vector3(-5, 1, -5.4), {"kind": "panel", "panel": "safehouse", "label": "Terminal"})
+	# The intel wall: a big screen of pinned faces and lines.
+	_screen(s, Vector3(5, 3.2, -8.9), 0.0, 7.0, 3.6, Color(0.4, 1.0, 0.6), "INTEL // people · companies · secrets\n%d on file" % Intel.dossier(s.career).size() if s.career else "INTEL", 44)
+	s.add_use(Vector3(5, 1, -7.2), {"kind": "panel", "panel": "intel", "label": "Intel wall"})
+	# Storage racks along the left wall, lit by how full they are.
+	var full := float(Trade.used_space(s.career)) / Trade.SPACE if s.career else 0.0
+	for k in 4:
+		CityKit.solid(s, Vector3(1.2, 4.0, 2.2), Vector3(-9.0, 2.0, -3.0 + k * 2.6), CityKit.dark(Color(0.05, 0.05, 0.06)))
+		for j in 6:
+			var lit := (k * 6 + j) < int(full * 24.0)
+			CityKit.prop(s, Vector3(0.05, 0.25, 1.6), Vector3(-8.37, 0.6 + j * 0.6, -3.0 + k * 2.6), CityKit.emissive(Color(0.3, 1.0, 0.5) if lit else Color(0.2, 0.3, 0.3), 2.0 if lit else 0.5))
+	# A window on the Tangle (a live feed of the skyline).
+	_screen(s, Vector3(9.4, 3.0, 0), -PI * 0.5, 9.0, 3.5, Color(1.0, 0.4, 0.75), "▙▟▙▟▟▙▟▙▙▟▟▙▟▙▟▙\n▟▙▟▙▙▟▙▟▟▙▙▟▙▟▙▟\nTHE TANGLE // live view", 60)
+	_sofa(s, Vector3(5, 0, 3.5), PI, col)
+	_table(s, Vector3(5, 0, 1.8), col, 0.6)
+	_plant(s, Vector3(8.4, 0, 7.5), Color(0.4, 1.0, 0.7))
+	_plant(s, Vector3(-8.4, 0, 7.5), Color(1.0, 0.5, 0.9))
+	NetTouches.assistant(s, Vector3(0, 0, -6.5), "HOMEBOT", "your server's assistant")
+	s.add_use(Vector3(0, 1, -6.5), {"kind": "talk", "room": "assistant", "handle": "HOMEBOT", "label": "HOMEBOT"})
+
+
+## A chat lounge: booths and sofas, walls of scrolling chat, a moderator's
+## desk; the regulars around the room. Pulse Hall gets a stage and a crowd,
+## Lucky 8 karaoke booths, the Ghost Channel a broken dark room.
+static func _lounge(s: InteriorScene, nid: String) -> void:
+	var chat: Dictionary = ChatPanel.content().get(nid, {})
+	var col := s.colour
+	var ghost := nid == "dead_chat"
+	var concert := nid == "strip_concert"
+	var karaoke := nid == "strip_karaoke"
+	var size := Vector3(34, 10, 30) if concert else Vector3(28, 8, 26)
+	_shell(s, size, col, String(chat.get("title", s.node.label)), Color(0.03, 0.03, 0.05), Color(0.04, 0.04, 0.06), 0.25 if ghost else 0.5)
+	var amb: Array = chat.get("ambient", [])
+	for k in 2:
+		var lines: PackedStringArray = []
+		for i in mini(amb.size(), 6):
+			var l: Array = amb[(i + k * 3) % amb.size()]
+			lines.append("<%s> %s" % [l[0], l[1]])
+		_screen(s, Vector3((k * 2 - 1) * (size.x * 0.5 - 0.15), 3.6, -2.0), (1 - k * 2) * PI * 0.5, 12.0, 4.5, col, "\n".join(lines), 30)
+	s.add_use(Vector3(-size.x * 0.5 + 1.6, 1, -2.0), {"kind": "panel", "panel": "chat", "label": "Room chat"})
+	if concert:
+		# The stage: a lit platform, light beams, the band, a crowd facing it.
+		CityKit.solid(s, Vector3(16, 1.0, 6), Vector3(0, 0.5, -size.z * 0.5 + 3.5), CityKit.dark(Color(0.06, 0.05, 0.08)))
+		CityKit.prop(s, Vector3(16, 0.08, 0.1), Vector3(0, 1.02, -size.z * 0.5 + 6.5), CityKit.emissive(col, 3.0))
+		for k in 5:
+			var beam := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.15
+			cm.bottom_radius = 1.8
+			cm.height = size.y - 1.0
+			beam.mesh = cm
+			beam.material_override = CityKit.additive(Color.from_hsv(0.12 * k, 0.7, 1.0), 0.15)
+			beam.position = Vector3(-6.0 + k * 3.0, (size.y - 1.0) * 0.5 + 0.5, -size.z * 0.5 + 4.0)
+			beam.rotation.z = (k - 2) * 0.12
+			s.add_child(beam)
+		_crowd(s, Vector3(0, 0, 0), 14, 6.0, 77, Vector3(0, 0, -size.z * 0.5))
+	elif karaoke:
+		# Private karaoke booths along the back, each with a lit screen.
+		for k in 4:
+			var x := -9.0 + k * 6.0
+			CityKit.solid(s, Vector3(0.3, 3.5, 4.5), Vector3(x - 2.6, 1.75, -size.z * 0.5 + 2.4), CityKit.dark(Color(0.07, 0.05, 0.08)))
+			_screen(s, Vector3(x, 2.4, -size.z * 0.5 + 0.2), 0.0, 4.0, 2.0, Color.from_hsv(0.1 * k, 0.6, 1.0), "♪ ROOM %d ♪\nnow singing: %s" % [k + 1, ["somebody", "Mama Rust (!)", "nobody, mercifully", "DJ KILOWATT"][k]], 26)
+			_sofa(s, Vector3(x, 0, -size.z * 0.5 + 3.8), PI, Color.from_hsv(0.1 * k, 0.6, 1.0), 3.0)
+	elif ghost:
+		# Broken floor tiles hanging in the dark and old glyphs drifting.
+		for k in 18:
+			var d := Dice.new(k + 3)
+			var p := Vector3((CityKit.rand(d) - 0.5) * size.x, 1.5 + CityKit.rand(d) * 5.0, (CityKit.rand(d) - 0.5) * size.z)
+			CityKit.prop(s, Vector3(1.2, 0.1, 1.2), p, CityKit.emissive(col.darkened(0.4), 1.2), Vector3(CityKit.rand(d), CityKit.rand(d), 0))
+	else:
+		# The moderator's desk (no drinks: it's the DeepNet) and booths.
+		CityKit.solid(s, Vector3(8, 1.1, 1.2), Vector3(0, 0.55, -size.z * 0.5 + 4.0), CityKit.dark(Color(0.06, 0.06, 0.08)))
+		CityKit.prop(s, Vector3(8, 0.06, 1.25), Vector3(0, 1.12, -size.z * 0.5 + 4.0), CityKit.emissive(col, 2.5))
+		_screen(s, Vector3(0, 4.2, -size.z * 0.5 + 0.2), 0.0, 10.0, 2.4, col, "HOUSE RULES: no tracers · no bots · no corp scrapers", 40)
+		for k in 3:
+			_sofa(s, Vector3(size.x * 0.5 - 2.0, 0, -6.0 + k * 5.0), -PI * 0.5, col)
+			_table(s, Vector3(size.x * 0.5 - 3.6, 0, -6.0 + k * 5.0), col, 0.5)
+		_sofa(s, Vector3(-6, 0, 6), 0.0, col)
+		_sofa(s, Vector3(-6, 0, 9), PI, col)
+		_table(s, Vector3(-6, 0, 7.5), col)
+	_plant(s, Vector3(size.x * 0.5 - 1.5, 0, size.z * 0.5 - 2.0), col.lightened(0.2))
+	_plant(s, Vector3(-size.x * 0.5 + 1.5, 0, size.z * 0.5 - 2.0), col.lightened(0.2))
+	# The regulars, spread around the room.
+	var people := Lounges.people(nid)
+	var spots := [Vector3(0, 0, -size.z * 0.5 + 5.6), Vector3(size.x * 0.5 - 3.5, 0, -3.5), Vector3(-6, 0, 4.5),
+		Vector3(6, 0, 6), Vector3(-size.x * 0.5 + 4.0, 0, -8.0), Vector3(3, 0, -2.0)]
+	if concert:
+		spots = [Vector3(0, 1.0, -size.z * 0.5 + 3.5), Vector3(-9, 0, 4), Vector3(10, 0, 2)]
+	var i := 0
+	for handle in people:
+		if OS.has_feature("web") and i >= 3:
+			break
+		var w: Dictionary = people[handle]
+		var at: Vector3 = spots[i % spots.size()]
+		_person(s, at, Vector3(0, 0, 4), _look(String(w.get("primary", "#ffffff")), String(w.get("accent", "#ffffff")), String(w.get("kit", "ghost"))),
+			{"kind": "talk", "room": nid, "handle": String(handle), "label": String(handle)}, ["Idle", "Spell_Simple_Idle"][i % 2])
+		i += 1
+
+
+## The Bazaar or Pawn // Data: rows of stalls with awnings, each with a clerk.
+static func _bazaar(s: InteriorScene, nid: String) -> void:
+	var m := Trade.market(nid)
+	var pawn := nid == "sprawl_pawn"
+	var col := Color(1.0, 0.85, 0.4) if not pawn else Color(1.0, 0.45, 0.3)
+	_shell(s, Vector3(32, 9, 28), col, String(m.get("name", "MARKET")).to_upper(), Color(0.05, 0.045, 0.03), Color(0.05, 0.04, 0.04), 0.55)
+	var kinds := ["SOFTWARE", "SKINS", "FAB FILES", "MEDIA", "DATA", "GREY GOODS" if pawn else "LICENCES"]
+	for k in 6:
+		var x := -10.0 + (k % 3) * 10.0
+		var z := -7.0 + (k / 3) * 9.0
+		var c := Color.from_hsv(0.08 + k * 0.13, 0.65, 1.0)
+		CityKit.solid(s, Vector3(5.0, 1.0, 1.6), Vector3(x, 0.5, z), CityKit.dark(Color(0.07, 0.06, 0.05)))
+		CityKit.prop(s, Vector3(5.4, 0.15, 2.6), Vector3(x, 3.4, z - 0.4), CityKit.emissive(c, 2.0))
+		for sd in [-1.0, 1.0]:
+			CityKit.prop(s, Vector3(0.12, 3.4, 0.12), Vector3(x + sd * 2.6, 1.7, z - 1.4), CityKit.dark())
+		var sign := CityKit.sign_label(s, kinds[k], Vector3(x, 3.9, z + 0.9), c, 110)
+		sign.pixel_size = 0.012
+		# Goods floating over the counter.
+		for g in 3:
+			var cube := MeshInstance3D.new()
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.4, 0.4, 0.4)
+			cube.mesh = bm
+			cube.material_override = CityKit.emissive(c.lightened(0.2), 2.0)
+			cube.position = Vector3(x - 1.5 + g * 1.5, 1.5, z)
+			cube.rotation = Vector3(0.5, g, 0.3)
+			s.add_child(cube)
+		s.add_use(Vector3(x, 1, z + 1.6), {"kind": "panel", "panel": "bazaar", "node": nid, "label": kinds[k].capitalize() + " stall"})
+	var clerks: Array = m.get("clerks", [])
+	for k in clerks.size():
+		var cl: Array = clerks[k]
+		var pos := Vector3(-13.0 + k * 26.0, 0, -11.0)
+		if Lounges.assistant(cl[0]).is_empty():
+			_person(s, pos, Vector3.ZERO, _look("#ffb070", "#ffe0a0", "punk"), {"kind": "panel", "panel": "bazaar", "node": nid, "label": cl[0]})
+		else:
+			NetTouches.assistant(s, pos, cl[0], cl[1])
+			s.add_use(pos + Vector3(0, 1, 0), {"kind": "talk", "room": "assistant", "handle": cl[0], "label": cl[0]})
+	_crowd(s, Vector3(0, 0, 3), 8, 9.0, 31)
+
+
+## The Harbour Exchange: a trading floor of tickers, the program counter.
+static func _exchange(s: InteriorScene) -> void:
+	var col := Color(0.3, 1.0, 0.9)
+	_shell(s, Vector3(30, 11, 26), col, "HARBOUR EXCHANGE", Color(0.03, 0.05, 0.05), Color(0.04, 0.05, 0.06), 0.5)
+	for k in 3:
+		_screen(s, Vector3(-10 + k * 10, 6.5, -12.9), 0.0, 9.0, 3.5, col, ["PROGRAMS ▲ SPIKE +3% ▲ BLINK +1%\nDECK CORES ▼ 2%", "FENCE RATES\nGRADE 1 ▲ · GRADE 2 ▲ · GRADE 3 ▼", "MOTHER OF PEARL // 0.000002s per trade\nPEARL HOLDINGS ???"][k], 34)
+	CityKit.solid(s, Vector3(12, 1.1, 1.4), Vector3(0, 0.55, -6), CityKit.dark(Color(0.05, 0.07, 0.07)))
+	CityKit.prop(s, Vector3(12, 0.06, 1.45), Vector3(0, 1.12, -6), CityKit.emissive(col, 2.5))
+	s.add_use(Vector3(0, 1, -4.6), {"kind": "panel", "panel": "market", "label": "Exchange counter"})
+	NetTouches.assistant(s, Vector3(-4, 0, -7.5), "TALLY", "licensed exchange clerk")
+	s.add_use(Vector3(-4, 1, -7.5), {"kind": "talk", "room": "assistant", "handle": "TALLY", "label": "TALLY"})
+	# Trading desks with traders hunched over them.
+	for k in 4:
+		var p := Vector3(-9 + k * 6, 0, 4)
+		CityKit.solid(s, Vector3(3.5, 0.9, 1.5), p + Vector3(0, 0.45, 0), CityKit.dark(Color(0.06, 0.06, 0.07)))
+		_screen(s, p + Vector3(0, 1.5, -0.5), 0.0, 2.6, 0.9, col, "▲▼▲▲▼ %d.%02d" % [100 + k * 37, k * 13 % 100], 24)
+	_crowd(s, Vector3(0, 0, 6), 6, 7.0, 55, Vector3(0, 0, 0))
+
+
+## The Broker's office: dim, a desk, files glowing in the dark.
+static func _broker(s: InteriorScene) -> void:
+	var col := Color(0.85, 0.6, 1.0)
+	_shell(s, Vector3(16, 6, 16), col, "", Color(0.03, 0.02, 0.04), Color(0.03, 0.02, 0.04), 0.18)
+	CityKit.solid(s, Vector3(4, 0.9, 1.6), Vector3(0, 0.45, -4.5), CityKit.dark(Color(0.06, 0.04, 0.03), 0.2, 0.5))
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color(1.0, 0.8, 0.5)
+	lamp.light_energy = 2.0
+	lamp.omni_range = 5.0
+	lamp.position = Vector3(0, 2.0, -4.5)
+	s.add_child(lamp)
+	_person(s, Vector3(0, 0, -6.0), Vector3(0, 0, 4), _look("#2a2030", "#c0a0ff"), {"kind": "panel", "panel": "broker", "label": "The Broker"})
+	for k in 14:
+		var d := Dice.new(k + 11)
+		var p := Vector3((CityKit.rand(d) - 0.5) * 12.0, 1.0 + CityKit.rand(d) * 3.5, -7.5 + CityKit.rand(d) * 3.0)
+		CityKit.prop(s, Vector3(0.5, 0.65, 0.02), p, CityKit.emissive(col, 1.5, 0.7), Vector3(0, CityKit.rand(d) - 0.5, 0))
+
+
+## The Arena: stands round a pit where a fight replays as a hologram.
+static func _arena(s: InteriorScene) -> void:
+	var col := Color(1.0, 0.45, 0.3)
+	_shell(s, Vector3(36, 14, 34), col, "THE ARENA // LIVE", Color(0.05, 0.03, 0.03), Color(0.05, 0.03, 0.03), 0.4)
+	var pit := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 7.0
+	cm.bottom_radius = 7.0
+	cm.height = 0.1
+	pit.mesh = cm
+	pit.material_override = CityKit.additive(col, 0.35, 0.0)
+	pit.position = Vector3(0, 0.06, -3)
+	s.add_child(pit)
+	# Tiered stands on three sides.
+	for tier in 3:
+		var y := 0.5 + tier * 1.0
+		var r := 10.0 + tier * 2.5
+		CityKit.solid(s, Vector3(r * 2.0, 1.0, 1.6), Vector3(0, y, -3 - r), CityKit.dark(Color(0.06, 0.05, 0.05)))
+		for sd in [-1.0, 1.0]:
+			CityKit.solid(s, Vector3(1.6, 1.0, r * 1.6), Vector3(sd * r, y, -3), CityKit.dark(Color(0.06, 0.05, 0.05)))
+	_crowd(s, Vector3(0, 1.0, -15.5), 8, 5.0, 91, Vector3(0, 0, -3))
+	_crowd(s, Vector3(-11.5, 1.0, -3), 5, 3.0, 92, Vector3(0, 0, -3))
+	# The fight: a runner hologram and an IC shape facing off.
+	var fighter := RigBuilder.build(_look("#4cf2ff", "#ffffff", "punk").clamped(), null, true)
+	fighter.position = Vector3(-2.5, 0, -3)
+	fighter.rotation.y = PI * 0.5
+	s.add_child(fighter)
+	var ic := MeshInstance3D.new()
+	var pm := PrismMesh.new()
+	pm.size = Vector3(1.4, 2.4, 1.4)
+	ic.mesh = pm
+	ic.material_override = CityKit.emissive(Color(1.0, 0.2, 0.25), 3.0)
+	ic.position = Vector3(2.5, 1.2, -3)
+	s.add_child(ic)
+	_screen(s, Vector3(0, 9.0, -16.9), 0.0, 16.0, 4.0, col, "LIVE // NEXT FIGHT · ODDS EVEN · BETS AT THE WINDOW", 48)
+	CityKit.solid(s, Vector3(4, 1.2, 1.2), Vector3(12, 0.6, 9), CityKit.dark())
+	_screen(s, Vector3(12, 2.4, 8.4), 0.0, 4.0, 1.4, col, "BETTING WINDOW", 40)
+	s.add_use(Vector3(12, 1, 10.4), {"kind": "panel", "panel": "arena", "label": "Betting window"})
+
+
+## The Black Orchid: dark velvet, a chandelier of light, gaming tables, the
+## high rollers' corner.
+static func _casino(s: InteriorScene) -> void:
+	var col := Color(0.75, 0.3, 1.0)
+	_shell(s, Vector3(30, 10, 28), col, "THE BLACK ORCHID", Color(0.04, 0.02, 0.05), Color(0.06, 0.02, 0.06), 0.35)
+	var ch := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 3.0
+	tm.outer_radius = 3.4
+	ch.mesh = tm
+	ch.material_override = CityKit.emissive(Color(1.0, 0.85, 0.6), 3.0)
+	ch.position = Vector3(0, 8.0, -2)
+	s.add_child(ch)
+	for k in 4:
+		var p := Vector3(-8 + (k % 2) * 16, 0, -6 + (k / 2) * 9)
+		var t := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 1.8
+		cm.bottom_radius = 1.6
+		cm.height = 0.9
+		t.mesh = cm
+		t.material_override = CityKit.dark(Color(0.05, 0.25, 0.12), 0.1, 0.8)
+		t.position = p + Vector3(0, 0.45, 0)
+		s.add_child(t)
+		CityKit.prop(s, Vector3(3.8, 0.05, 0.05), p + Vector3(0, 0.92, 0), CityKit.emissive(col, 2.0))
+		s.add_use(p + Vector3(0, 1, 2.4), {"kind": "panel", "panel": "casino", "label": "Overflow table %d" % (k + 1)})
+	_crowd(s, Vector3(-8, 0, -6), 4, 2.5, 13, Vector3(-8, 0, -6))
+	_crowd(s, Vector3(8, 0, 3), 4, 2.5, 14, Vector3(8, 0, 3))
+	# The high rollers' corner, behind a curtain of light.
+	var curtain := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(8, 6)
+	curtain.mesh = q
+	curtain.material_override = CityKit.additive(col, 0.3, 0.0)
+	curtain.position = Vector3(10, 3, -10)
+	s.add_child(curtain)
+	_sofa(s, Vector3(10, 0, -12.5), 0.0, Color(1.0, 0.8, 0.4), 4.0)
+	_crowd(s, Vector3(10, 0, -12.0), 3, 1.5, 15, Vector3(10, 0, -10))
+	s.add_use(Vector3(10, 1, -8.6), {"kind": "panel", "panel": "casino", "label": "High rollers' corner"})
+	_person(s, Vector3(0, 0, 9), Vector3(0, 0, 14), _look("#ff8ad8", "#ffffff", "punk"), {"kind": "panel", "panel": "casino", "label": "Hostess"})
+
+
+## An arcade: rows of glowing cabinets, a neon floor.
+static func _arcade(s: InteriorScene) -> void:
+	var col := Color(0.4, 1.0, 1.0)
+	_shell(s, Vector3(26, 8, 24), col, String(s.node.label).to_upper(), Color(0.02, 0.03, 0.06), Color(0.03, 0.03, 0.07), 0.3)
+	for row in 2:
+		for k in 5:
+			var p := Vector3(-8 + k * 4, 0, -6 + row * 8)
+			var c := Color.from_hsv(0.12 * k + row * 0.4, 0.7, 1.0)
+			CityKit.solid(s, Vector3(1.6, 2.4, 1.2), p + Vector3(0, 1.2, 0), CityKit.dark(Color(0.05, 0.05, 0.08)))
+			_screen(s, p + Vector3(0, 1.7, 0.62), 0.0, 1.2, 0.9, c, ["ICEBREAKER", "SPIKE!", "GRID RUN", "DATA SNAKE", "GHOSTS"][k], 20)
+			CityKit.prop(s, Vector3(1.62, 0.06, 1.22), p + Vector3(0, 2.4, 0), CityKit.emissive(c, 2.5))
+			if k == 0:
+				s.add_use(p + Vector3(0, 1, 1.6), {"kind": "panel", "panel": "arcade", "label": "ICEBREAKER cabinet %d" % (row + 1)})
+	_crowd(s, Vector3(0, 0, 2), 6, 6.0, 41, Vector3(0, 0, -6))

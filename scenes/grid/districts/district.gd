@@ -26,9 +26,20 @@ func setup(p_map: NetMap, district_id: StringName, seed_value: int) -> District:
 
 func build() -> void:
 	_build()
-	for nid in map.nodes_in(id):
-		if map.node(nid).kind == &"chat" and not Lounges.people(String(nid)).is_empty():
-			LoungeScene.build(self, map.node(nid))
+	Decor.dress(self, _decor_trees(), _decor_posts(), _decor_koi())
+
+
+## How much decor each district gets (subclasses override).
+func _decor_trees() -> int:
+	return 10
+
+
+func _decor_posts() -> int:
+	return 10
+
+
+func _decor_koi() -> int:
+	return 6
 
 
 func _build() -> void:
@@ -62,8 +73,8 @@ func is_clear(p: Vector3, node_room := 24.0, landmark_room := 70.0) -> bool:
 			return false
 		if n.has("landmark") and Vector2(w.x - n.landmark.x, w.z - n.landmark.z).length() < landmark_room:
 			return false
-		# Lounges spread out behind their chat node.
-		if n.kind == &"chat" and Vector2(w.x - n.pos.x, w.z - (n.pos.z - 17.0)).length() < 15.0 + node_room * 0.5:
+		# Buildings you can enter stand behind their node.
+		if InteriorScene.enterable(n.kind) and Vector2(w.x - n.pos.x, w.z - (n.pos.z - 13.0)).length() < 15.0 + node_room * 0.5:
 			return false
 	for seg in Grid.HIGHWAY_SPECS:
 		var pts: Array = seg.points

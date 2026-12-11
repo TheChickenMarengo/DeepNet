@@ -63,16 +63,6 @@ func test_jailbreak_outcomes():
 	assert_false(Lounges.can_jailbreak(c, "HOMEBOT"), "your own assistant has nothing to leak")
 
 
-func test_lounge_builds_regulars_you_can_talk_to():
-	var m := NetMap.load_default()
-	var d := SprawlDistrict.new().setup(m, &"sprawl", 5)
-	add_child_autofree(d)
-	d.build()
-	assert_gte(d.talkers.size(), 5)
-	assert_not_null(d.find_child("Regular_STATIC_MARY", true, false))
-	assert_eq(String(d.talkers[0].get_meta("talk").room), "sprawl_chat")
-
-
 func test_talk_panel_asks_and_trades():
 	Intel.add_fact(c, "lucien_debts", "t")
 	var p := TalkPanel.new().open_talk("sprawl_chat", "VOLTA")
