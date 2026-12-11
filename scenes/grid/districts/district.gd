@@ -86,7 +86,8 @@ func loiterers(world_pos: Vector3, count: int) -> void:
 		l.kit = PersonaLook.KITS[int(r() * 2.0) % 2]
 		l.primary = Color.from_hsv(r(), 0.8, 1.0)
 		l.accent = Color.from_hsv(r(), 0.8, 1.0)
-		var rig := RigBuilder.build(l.clamped(), null, web)
+		# Street runners wear cheap, flat personas (status you can see).
+		var rig := RigBuilder.build(l.clamped().licensed(0), null, true)
 		var a := r() * TAU
 		rig.position = to_local_pos(world_pos) + Vector3(cos(a), 0, sin(a)) * (5.0 + r() * 4.0)
 		rig.rotation.y = a + PI * 0.5 + (r() - 0.5)

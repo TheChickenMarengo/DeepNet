@@ -31,6 +31,7 @@ func _build() -> void:
 	_debris(dim)
 	_pylons(edge)
 	loiterers(map.node(landing).pos + Vector3(0, 0, -8), 2)
+	LoreScenery.wire_saint(self, Vector3(0, 45, -1060))
 
 
 func _landing_node() -> StringName:

@@ -24,6 +24,16 @@ func _build() -> void:
 		var price2 := CareerRules.stat_price(cur + 1, career.decker.electronics)
 		row("%s %d → %d" % [String(stat).capitalize(), cur, cur + 1], "Upgrade (%d Cr)" % price2, "Stat_" + String(stat),
 			func(): _did(career.raise_stat(stat), "Upgraded."), career.can_afford(price2) and cur < career.deck.core)
+	heading("Avatar licence")
+	var lv := career.licence()
+	var names := PersonaLook.LICENCES.map(func(l): return l[0])
+	if lv + 1 < Career.LICENCE_PRICES.size():
+		var price3: int = Career.LICENCE_PRICES[lv + 1]
+		row("You hold a %s licence. %s lets your persona show more of its look (brighter glow, more trails and pulses). People judge you on sight." % [
+			names[lv], names[lv + 1]], "Buy %s (%d Cr)" % [names[lv + 1], price3], "Licence",
+			func(): _did(career.buy_licence(), "Licence upgraded. The DeepNet sees you differently now."), career.can_afford(price3))
+	else:
+		line("You hold a Charter licence: your persona shows everything.", ThemeUtil.GOLD)
 	heading("The fence")
 	if career.loot().is_empty():
 		line("Nothing to sell. Data from your own heists goes here.")

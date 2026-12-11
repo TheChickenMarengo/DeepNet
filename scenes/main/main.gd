@@ -237,11 +237,17 @@ func show_creator(then: Callable) -> void:
 	state = &"creator"
 	creator = PersonaCreator.new()
 	creator.setup(look, deck, Dice.new())
+	creator.licence = career.licence() if career else -1
 	creator.finished.connect(func(l: PersonaLook):
 		look = l
 		then.call())
 	ui.add_child(creator)
 	screen = creator
+
+
+## Your look as your avatar licence lets you wear it in the DeepNet.
+func _worn_look() -> PersonaLook:
+	return look.licensed(career.licence()) if career else look
 
 
 func show_briefing() -> void:
@@ -288,7 +294,7 @@ func show_grid() -> void:
 		start_run())
 	world = g
 	add_child(g)
-	g.persona.apply_look(look, career.deck if career else deck)
+	g.persona.apply_look(_worn_look(), career.deck if career else deck)
 	# Your mark floats above you on the grid.
 	var mark := RigBuilder.sigil(look, 2.2)
 	mark.name = "GridSigil"
@@ -360,7 +366,7 @@ func _show_node_panel(panel: NodePanel) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	node_panel.closed.connect(close_node_panel)
 	node_panel.changed.connect(func():
-		g.persona.apply_look(look, career.deck)
+		g.persona.apply_look(_worn_look(), career.deck)
 		if career.hardcore and career.slot >= 0:
 			SaveGame.save(career, career.slot)      # hardcore keeps every purchase
 		_refresh_grid_hint())
@@ -516,7 +522,7 @@ func start_run(p_job: JobDef = null) -> void:
 	world = hs
 	add_child(hs)
 	hs.setup(run)
-	hs.persona.apply_look(look, career.deck if career else deck)
+	hs.persona.apply_look(_worn_look(), career.deck if career else deck)
 	flood = FloodLayer.new()
 	add_child(flood)
 	flood.setup(run)

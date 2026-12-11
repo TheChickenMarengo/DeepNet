@@ -68,6 +68,8 @@ func _build() -> void:
 	for nid in map.nodes_in(id):
 		if map.node(nid).kind == &"market":
 			loiterers(map.node(nid).pos, 4)
+	LoreScenery.district_staff(self)
+	LoreScenery.mother_of_pearl(self, Vector3(1150, 70, -150))
 
 
 ## Caches on the highest stacks you can climb to: from the ground you can get

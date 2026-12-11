@@ -15,13 +15,16 @@ func _build() -> void:
 	var tries := 0
 	var sign_i := 0
 	var radius: float = info.radius - 30.0
+	for plot in LoreScenery.CORE_PLOTS:
+		LoreScenery.corp_tower(self, plot[0], plot[1], plot[2], plot[3], plot[4], plot[5])
+	LoreScenery.district_staff(self)
 	while placed < count and tries < 500:
 		tries += 1
 		var p := Vector3((r() - 0.5) * 2.0 * radius, 0, (r() - 0.5) * 2.0 * radius)
 		var w: Vector3 = p + info.center
 		if p.length() > radius or (absf(w.x) < 40.0 and w.z > -240.0 and w.z < 60.0):
 			continue
-		if not is_clear(p, 26.0):
+		if not is_clear(p, 26.0) or _on_plot(w):
 			continue
 		placed += 1
 		var sx := 14.0 + r() * 24.0
@@ -48,3 +51,12 @@ func _build() -> void:
 		var c := CityKit.curve_through(spec.points)
 		var at := c.sample_baked(c.get_baked_length() * 0.6)
 		cache_points.append(to_local_pos(at) + Vector3(0, 0.9, 0))
+
+
+## Keep the random towers off the corps' plots.
+func _on_plot(w: Vector3) -> bool:
+	for plot in LoreScenery.CORE_PLOTS:
+		var c: Vector3 = plot[1]
+		if Vector2(w.x - c.x, w.z - c.z).length() < float(plot[3]) * 0.75 + 30.0:
+			return true
+	return false

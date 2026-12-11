@@ -57,6 +57,7 @@ func _build() -> void:
 		var k: StringName = map.node(nid).kind
 		if k == &"safehouse" or k == &"chat":
 			loiterers(map.node(nid).pos, 3)
+	LoreScenery.district_staff(self)
 
 
 ## Rails and cables between nearby roofs of similar height.

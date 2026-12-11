@@ -157,6 +157,23 @@ func repair() -> bool:
 	return true
 
 
+## Avatar licence (0 Street, 1 Licensed, 2 Charter): how much of your look
+## the DeepNet lets you show. Prices by level.
+const LICENCE_PRICES := [0, 2500, 9000]
+
+
+func licence() -> int:
+	return int(flags.get("licence", 0))
+
+
+func buy_licence() -> bool:
+	var next := licence() + 1
+	if next >= LICENCE_PRICES.size() or not spend(LICENCE_PRICES[next]):
+		return false
+	flags["licence"] = next
+	return true
+
+
 # --- what you've found ------------------------------------------------------------
 
 ## A set-like list stored in flags (read info nodes, asked questions, caches...).

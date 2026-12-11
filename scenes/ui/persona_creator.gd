@@ -35,6 +35,9 @@ var _last_key := ""
 var _preset_name: LineEdit
 var _preset_list: OptionButton
 var _status: Label
+## Your avatar licence (-1: no career, show everything). Locked options still
+## save; they just don't show in the DeepNet until you buy a better licence.
+var licence := -1
 
 
 func setup(p_look: PersonaLook, p_deck: DeckDef, p_dice: Dice) -> void:
@@ -112,6 +115,13 @@ func _ready() -> void:
 	col.add_child(_row([_preset_list, _button("Load", "LoadPreset", _load_preset)]))
 	_status = ThemeUtil.label("", 13, ThemeUtil.GOLD)
 	col.add_child(_status)
+	if licence >= 0 and licence < PersonaLook.LICENCES.size() - 1:
+		var l: Array = PersonaLook.LICENCES[licence]
+		var note := ThemeUtil.label("Avatar licence: %s. In the DeepNet your glow is capped at %.1f, and only these show: trails %s; pulses %s. Better licences at the Harbour Exchange." % [
+			l[0], l[1], ", ".join((l[2] as Array).map(func(x): return String(x))), ", ".join((l[3] as Array).map(func(x): return String(x)))], 12, ThemeUtil.DIM)
+		note.name = "LicenceNote"
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD
+		col.add_child(note)
 	var done := _button("Done", "Done", _done)
 	done.custom_minimum_size = Vector2(0, 44)
 	col.add_child(done)

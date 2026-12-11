@@ -2,7 +2,7 @@
 
 > **For agentic workers:** use superpowers:executing-plans. Steps use `- [ ]` checkboxes. TDD for everything with logic; visual tasks end with a look check and a short video for the owner.
 
-**Status:** owner answered (2026-12-10): blackmail as proposed (worst is a bounty and hostile hosts, never death outside a run); rename the Sprawl to **the Tangle**; tone is **a mix** (noir with satirical corporate culture); invent the top megacorp; do this **before** the apartment and hub. Task 1 under way.
+**Status:** owner answered (2026-12-10): blackmail as proposed (worst is a bounty and hostile hosts, never death outside a run); rename the Sprawl to **the Tangle**; tone is **a mix** (noir with satirical corporate culture); invent the top megacorp; do this **before** the apartment and hub. Tasks 1–6 built (2026-12-11). Not yet: hunters in the city for bounties (bounties make hosts hostile for now), dead drops for dirt, favours as blackmail demands.
 
 **Goal:** The DeepNet becomes a world of people and power. Every corporation, company and entity is fleshed out: what it does, who runs it, who works there, what it shows the public and what it hides. You dig up information on them, piece it together, and use it: sell it for a high price, blackmail people for money or favours, or leak it and watch the city react. The look and the culture of the DeepNet take more from 1980s and 1990s cyberpunk.
 
@@ -58,42 +58,42 @@ We take the mood, the themes and the *kinds* of things. We never copy names, inv
 
 **Files:** `scripts/intel/intel.gd` (pure), `scripts/intel/dossier.gd`, tests
 
-- [ ] **Step 1:** A **fact** is one piece of information about a person or entity. It has a value tier: public, private, damaging or explosive.
-- [ ] **Step 2:** Your **dossiers** hold the facts you've found, by person and by entity, with where each came from. They're saved in the career.
-- [ ] **Step 3:** **Connections:** some secrets only appear when you hold two related facts. For example, "the CFO meets someone every Thursday" plus "a Halberd officer's hotel bills" reveals an affair. Connections are data in the lore bible.
+- [x] **Step 1:** A **fact** is one piece of information about a person or entity. It has a value tier: public, private, damaging or explosive.
+- [x] **Step 2:** Your **dossiers** hold the facts you've found, by person and by entity, with where each came from. They're saved in the career.
+- [x] **Step 3:** **Connections:** some secrets only appear when you hold two related facts. For example, "the CFO meets someone every Thursday" plus "a Halberd officer's hotel bills" reveals an affair. Connections are data in the lore bible.
 
 ### Task 3: Digging it up
 
-- [ ] **In hosts:** new data stores in rooms that make sense: personnel files in Records, emails in the executive suite, security logs, research notes. A new operation, "Dig for dirt", pulls a fact. It is a test against the room's subsystem and costs tally like any operation. The rarest facts sit deepest.
-- [ ] **In the city:** dead drops, chat rooms (runners trade gossip), the Broker (sells facts), and the Archivist (answers "who is X?" with public facts, for a fee).
-- [ ] **Jobs that are about information:** "find out who the leak is", "get me something on the new VP".
+- [x] **In hosts:** new data stores in rooms that make sense: personnel files in Records, emails in the executive suite, security logs, research notes. A new operation, "Dig for dirt", pulls a fact. It is a test against the room's subsystem and costs tally like any operation. The rarest facts sit deepest.
+- [x] **In the city:** dead drops, chat rooms (runners trade gossip), the Broker (sells facts), and the Archivist (answers "who is X?" with public facts, for a fee).
+- [x] **Jobs that are about information:** "find out who the leak is", "get me something on the new VP".
 
 ### Task 4: Using it
 
-- [ ] **Sell it.** Each fact has a price by tier and by how important the person is. Rivals pay more: Halberd pays double for dirt on Kessler-Mori. Buyers are the fence, the Broker, rival corps (through Suits) and the media network.
-- [ ] **Blackmail.** Send a message to the person, choosing what you want:
+- [x] **Sell it.** Each fact has a price by tier and by how important the person is. Rivals pay more: Halberd pays double for dirt on Kessler-Mori. Buyers are the fence, the Broker, rival corps (through Suits) and the media network.
+- [x] **Blackmail.** Send a message to the person, choosing what you want:
   - Credits, once or every week;
   - a password or a back door into their host (big bonus dice there);
   - a favour: their IC stand down for one run, a discount, a job offer, someone else's secret.
   - **Their reaction** depends on their personality and how bad the fact is. They may pay, bargain, call your bluff, or retaliate: hire runners against you, put a bounty on you, make their corp hunt your persona.
-- [ ] **Leak it.** Sell it to the news, or put it out for free. The tickers report it, the corp's heat changes, people may be fired or replaced (the dossiers update), and a rival may gain.
-- [ ] **Heat.** Each corp tracks how much it hates you. Heat rises with heists, blackmail and leaks against it, and falls with time and favours. High heat means its hosts start on alert, its Suits won't hire you, and at the top it sends hunters into the city (question 1).
+- [x] **Leak it.** Sell it to the news, or put it out for free. The tickers report it, the corp's heat changes, people may be fired or replaced (the dossiers update), and a rival may gain.
+- [x] **Heat.** Each corp tracks how much it hates you. Heat rises with heists, blackmail and leaks against it, and falls with time and favours. High heat means its hosts start on alert, its Suits won't hire you, and at the top it sends hunters into the city (question 1).
 
 ### Task 5: The Intel screen
 
-- [ ] At the safe house and on your deck: **people**, **entities** and **facts**, with a relationship web drawn as a node graph (you can see who reports to whom and who's sleeping with whom, as far as you know).
-- [ ] From any fact: sell, blackmail or leak, with an expected price and risk.
-- [ ] Messages: replies from people you blackmailed, offers from Suits and threats.
+- [x] At the safe house and on your deck: **people**, **entities** and **facts**, with a relationship web drawn as a node graph (you can see who reports to whom and who's sleeping with whom, as far as you know).
+- [x] From any fact: sell, blackmail or leak, with an expected price and risk.
+- [x] Messages: replies from people you blackmailed, offers from Suits and threats.
 
 ## Look and feel
 
 ### Task 6: Visuals and culture
 
-- [ ] **Status you can see:** avatar quality tiers. Cheap personas get a lower-poly, flat-shaded look; buying better "avatar licences" unlocks the persona creator's best options. Corp employees in the city wear their company's style.
-- [ ] **A city of real estate:** each corp's plot in the Corporate Core matches its power, with its logo on the skyline. Small companies get storefronts in the Tangle and the Harbour. The Deed Registry has a building of its own.
-- [ ] **A more abstract DeepNet:** more pure data geometry in the Dead Zone and between districts: monoliths of glyphs, rivers of light, impossible shapes. The two AIs show up there as strange presences.
-- [ ] **The High Stack:** an elite arcology host floating far above the Core, visible from everywhere, where the Charter megacorp lives (entering it is a later milestone).
-- [ ] **People in the city:** employees of the corps walk the districts with name tags you can look up (scenery for now, as decided).
+- [x] **Status you can see:** avatar quality tiers. Cheap personas get a lower-poly, flat-shaded look; buying better "avatar licences" unlocks the persona creator's best options. Corp employees in the city wear their company's style.
+- [x] **A city of real estate:** each corp's plot in the Corporate Core matches its power, with its logo on the skyline. Small companies get storefronts in the Tangle and the Harbour. The Deed Registry has a building of its own.
+- [x] **A more abstract DeepNet:** more pure data geometry in the Dead Zone and between districts: monoliths of glyphs, rivers of light, impossible shapes. The two AIs show up there as strange presences.
+- [x] **The High Stack:** an elite arcology host floating far above the Core, visible from everywhere, where the Charter megacorp lives (entering it is a later milestone).
+- [x] **People in the city:** employees of the corps walk the districts with name tags you can look up (scenery for now, as decided).
 
 ### Task 7: Review, builds and video
 

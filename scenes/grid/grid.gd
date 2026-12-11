@@ -115,6 +115,7 @@ func _ready() -> void:
 		else:
 			_marker(n)
 	_highways()
+	LoreScenery.high_stack(self)
 	_tickers_build()
 	_rain_build()
 	_riders_build()
