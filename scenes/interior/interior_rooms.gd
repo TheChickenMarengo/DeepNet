@@ -38,6 +38,11 @@ static func _shell(s: InteriorScene, size: Vector3, col: Color, title: String, f
 	e.glow_enabled = true
 	e.glow_intensity = 0.8
 	e.glow_bloom = 0.1
+	# Haze: the room's air holds a little of its colour.
+	e.fog_enabled = true
+	e.fog_light_color = col.darkened(0.88)
+	e.fog_density = 0.011
+	e.fog_sky_affect = 0.0
 	env.environment = e
 	s.add_child(env)
 	var fl := CityKit.dark(floor_col.lerp(col, 0.06), 0.2, 0.35)
@@ -81,15 +86,53 @@ static func _shell(s: InteriorScene, size: Vector3, col: Color, title: String, f
 		var t := CityKit.sign_label(s, title, Vector3(0, size.y - 1.2, -size.z * 0.5 + 0.1), col, 120)
 		t.pixel_size = 0.012
 		t.name = "RoomTitle"
-	# Ceiling lights.
+	# Ceiling lights: a lamp, a shaft of light down through the haze, and a
+	# pool of light on the floor beneath.
+	var lamp_col := col.lerp(Color.WHITE, 0.5)
 	for x in [-1.0, 1.0]:
 		for z in [-1.0, 1.0]:
+			var at := Vector3(x * size.x * 0.25, size.y - 0.1, z * size.z * 0.25)
 			var l := OmniLight3D.new()
-			l.light_color = col.lerp(Color.WHITE, 0.5)
+			l.light_color = lamp_col
 			l.light_energy = 1.2
 			l.omni_range = maxf(size.x, size.z) * 0.6
-			l.position = Vector3(x * size.x * 0.25, size.y - 1.5, z * size.z * 0.25)
+			l.position = at + Vector3(0, -1.4, 0)
 			s.add_child(l)
+			CityKit.prop(s, Vector3(1.2, 0.12, 1.2), at, CityKit.emissive(lamp_col, 3.0))
+			Decor.light_shaft(s, at, Vector3.DOWN, size.y - 0.2, 2.2, lamp_col, 0.0, 0.16, false)
+			var pool := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 2.4
+			cm.bottom_radius = 2.4
+			cm.height = 0.02
+			pool.mesh = cm
+			pool.material_override = CityKit.additive(lamp_col, 0.22, 0.0)
+			pool.position = Vector3(at.x, 0.03, at.z)
+			s.add_child(pool)
+	# Dust drifting in the air, catching the light.
+	var dust := CPUParticles3D.new()
+	dust.name = "Dust"
+	dust.amount = 60 if OS.has_feature("web") else 160
+	dust.lifetime = 10.0
+	dust.preprocess = 10.0
+	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	dust.emission_box_extents = Vector3(size.x * 0.45, size.y * 0.45, size.z * 0.45)
+	dust.position = Vector3(0, size.y * 0.5, 0)
+	dust.direction = Vector3(0.3, 1, 0.1)
+	dust.spread = 180.0
+	dust.initial_velocity_min = 0.05
+	dust.initial_velocity_max = 0.25
+	dust.gravity = Vector3.ZERO
+	var dq := QuadMesh.new()
+	dq.size = Vector2(0.05, 0.05)
+	var dm := StandardMaterial3D.new()
+	dm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	dm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	dm.albedo_color = Color(lamp_col.r, lamp_col.g, lamp_col.b, 0.55)
+	dm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	dq.material = dm
+	dust.mesh = dq
+	s.add_child(dust)
 
 
 ## A wall screen with text on it (scrolling chat, prices, a view out).
@@ -114,6 +157,14 @@ static func _screen(s: Node3D, pos: Vector3, rot_y: float, w: float, h: float, c
 	l.rotation.y = rot_y
 	l.shaded = false
 	s.add_child(l)
+	# Big screens throw their colour onto the room.
+	if w >= 3.0:
+		var glow := OmniLight3D.new()
+		glow.light_color = col
+		glow.light_energy = 0.7
+		glow.omni_range = w * 0.9
+		glow.position = pos + Vector3(sin(rot_y), 0, cos(rot_y)) * 1.2
+		s.add_child(glow)
 
 
 static func _sofa(s: Node3D, pos: Vector3, rot_y: float, col: Color, w := 3.2) -> void:

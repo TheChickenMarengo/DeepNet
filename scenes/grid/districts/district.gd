@@ -93,6 +93,11 @@ static func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
 func add_sign(text: String, pos: Vector3, color: Color, vertical := false, size := 200) -> Label3D:
 	var l := CityKit.sign_label(self, text, pos, color, size, vertical)
 	signs.append(l)
+	# Hologram signs aren't all steady: some buzz, scroll, pulse or are half broken.
+	var anim := absi((hash(text + str(pos)) * 2654435761) >> 13) % 6        # 0, 1: steady (hash mixed: string hashes run in order)
+	l.set_meta("anim", anim)
+	l.set_meta("text", l.text)
+	l.set_meta("base", l.modulate)
 	return l
 
 

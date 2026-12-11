@@ -102,6 +102,13 @@ var _event: StringName = &""
 var _convoy: MultiMeshInstance3D
 var _convoy_path: Path3D
 var _base_fog := 0.0028
+## Each district's air: the fog and horizon take its colour as you move.
+const DISTRICT_FOG := {
+	&"core": [Color(0.17, 0.11, 0.05), 0.0026], &"sprawl": [Color(0.17, 0.05, 0.13), 0.0034],
+	&"harbour": [Color(0.03, 0.13, 0.14), 0.0030], &"strip": [Color(0.17, 0.08, 0.04), 0.0028],
+	&"deadzone": [Color(0.06, 0.13, 0.04), 0.0045],
+}
+var _sky_mat: ShaderMaterial
 var _t := 0.0
 
 
@@ -480,6 +487,7 @@ func _environment() -> void:
 	var sm := ShaderMaterial.new()
 	sm.shader = SKY
 	sky.sky_material = sm
+	_sky_mat = sm
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -729,6 +737,8 @@ func _gate(n: Dictionary) -> void:
 	label.modulate = color
 	area.add_child(label)
 	_gates[n.id].area = area
+	# A slow beam of the company's colour rakes the air above its gate.
+	Decor.light_shaft(area, Vector3(0, 0.2, -2.0), Vector3(0.25, 1.0, -0.35), 90.0, 9.0, color, 0.25, 0.18, false)
 
 
 ## A marker for every non-gate node: a small structure you walk up to.
@@ -810,6 +820,26 @@ const FACADE_TITLES := {&"chat": "LOUNGE", &"safehouse": "YOUR SERVER", &"market
 const FACADE_SIZES := {&"chat": Vector3(22, 10, 16), &"safehouse": Vector3(14, 8, 12), &"market": Vector3(26, 14, 16),
 	&"arena": Vector3(26, 16, 18), &"casino": Vector3(20, 18, 14), &"arcade": Vector3(18, 9, 12), &"bazaar": Vector3(24, 10, 16),
 	&"broker": Vector3(10, 12, 10)}
+
+
+## The air follows you: fog colour and density blend to the district you're
+## in, the sky's horizon takes the same tint, and the High Stack's glow sits
+## where the Stack is.
+func _tick_air(delta: float) -> void:
+	if persona == null or env == null:
+		return
+	var did := map.district_at(persona.global_position)
+	var want: Array = DISTRICT_FOG.get(did, [Color(0.08, 0.05, 0.09), 0.0035])
+	var k := minf(1.0, delta * 0.8)
+	env.fog_light_color = env.fog_light_color.lerp(want[0], k)
+	if _event != &"storm":
+		_base_fog = lerpf(_base_fog, float(want[1]), k)
+		env.fog_density = _base_fog
+	if _sky_mat:
+		_sky_mat.set_shader_parameter("tint", Vector3(env.fog_light_color.r, env.fog_light_color.g, env.fog_light_color.b) * 1.6)
+		var to: Vector3 = LoreScenery.HIGH_STACK_POS + Vector3(0, 60, 0) - persona.global_position
+		_sky_mat.set_shader_parameter("stack_dir", to.normalized())
+		_sky_mat.set_shader_parameter("stack_glow", clampf(1.4 - to.length() / 1600.0, 0.2, 1.2))
 
 
 ## Test and event hook: start a city event now (storm, blackout, convoy, flicker).
@@ -1215,6 +1245,7 @@ func _process(delta: float) -> void:
 			_update_streaming()
 			_check_discovery()
 	_tick_event(delta)
+	_tick_air(delta)
 	_tap_cd = maxf(0.0, _tap_cd - delta)
 	_spray_cd = maxf(0.0, _spray_cd - delta)
 	if persona:

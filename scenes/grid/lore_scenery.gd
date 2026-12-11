@@ -82,6 +82,11 @@ static func high_stack(parent: Node3D) -> Node3D:
 	beam.material_override = CityKit.additive(GOLD, 0.06)
 	beam.position = Vector3(0, -60 - bm.height * 0.5, 0)
 	root.add_child(beam)
+	# Searchlights sweep down from the Stack over the Core.
+	for k in 4:
+		var a := TAU * k / 4.0 + 0.4
+		Decor.light_shaft(root, Vector3(cos(a) * 60.0, -10.0, sin(a) * 60.0), Vector3(cos(a) * 0.45, -1.0, sin(a) * 0.45), 330.0, 26.0,
+			GOLD, 0.35, 0.22, false)
 	var l := Label3D.new()
 	l.text = "THE HIGH STACK"
 	l.font_size = 400
