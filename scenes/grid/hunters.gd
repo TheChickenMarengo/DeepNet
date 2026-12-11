@@ -54,6 +54,8 @@ func active() -> bool:
 func _process(delta: float) -> void:
 	if grid == null or grid.persona == null:
 		return
+	if not grid.persona.input_enabled:
+		return         # you're in a menu, a shop or the map: the world waits
 	if not active():
 		if bounties().is_empty() or grid.courier_active():
 			return
@@ -136,8 +138,9 @@ func _chase(delta: float) -> void:
 	var mid := (at + Vector3(0, 1.2, 0) + me + Vector3(0, 1.0, 0)) * 0.5
 	var len := (me - at).length()
 	_line.global_position = mid
+	var flat_len := Vector2(me.x - at.x, me.z - at.z).length()
 	if len > 0.2:
-		_line.look_at(me + Vector3(0, 1.0, 0), Vector3.UP)
+		_line.look_at(me + Vector3(0, 1.0, 0), Vector3.UP if flat_len > len * 0.05 else Vector3.FORWARD)
 	_line.scale = Vector3(1, 1, len)
 	if d < CATCH_RANGE:
 		_close_t += delta

@@ -372,12 +372,29 @@ func _on_hunter_caught(info: Dictionary) -> void:
 		return
 	if is_instance_valid(node_panel):
 		close_node_panel()
+	close_grid_menu()
+	if is_instance_valid(net_map_screen):
+		close_map()
 	var p := HunterPanel.new().for_hunter(info)
 	p.setup("Caught: %s" % info.name, career)
 	_show_node_panel(p)
 	p.sent_home.connect(func():
 		close_node_panel()
 		enter_interior(&"sprawl_safehouse"))
+
+
+## After decorating: the pet you just called (or dismissed) appears at once.
+func _refresh_pet() -> void:
+	if not _in_city():
+		return
+	var old := world.get_node_or_null("Pet")
+	var want := Home.pet(career) if career else ""
+	if old and (old as PetDaemon).kind == want:
+		return
+	if old:
+		world.remove_child(old)
+		old.queue_free()
+	_add_pet(world, world.persona)
 
 
 ## Your pet daemon follows your persona (Home).
@@ -456,6 +473,7 @@ func _show_node_panel(panel: NodePanel) -> void:
 	node_panel.closed.connect(close_node_panel)
 	node_panel.changed.connect(func():
 		g.persona.apply_look(_worn_look(), career.deck)
+		_refresh_pet()
 		if career.hardcore and career.slot >= 0:
 			SaveGame.save(career, career.slot)      # hardcore keeps every purchase
 		_refresh_grid_hint())

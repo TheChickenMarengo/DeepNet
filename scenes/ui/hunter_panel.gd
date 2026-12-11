@@ -14,7 +14,28 @@ func for_hunter(p_info: Dictionary) -> HunterPanel:
 	return self
 
 
+## No walking away: Close and Esc are gone until it's settled, and after a
+## loss the only way out is home.
+func _ready() -> void:
+	super._ready()
+	_close_visible()
+
+
+func _close_visible() -> void:
+	var c := find_child("Close", true, false) as Button
+	if c:
+		c.visible = not _result.is_empty() and bool(_result.won)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("menu"):
+		get_viewport().set_input_as_handled()
+		if not _result.is_empty() and _result.won:
+			closed.emit()
+
+
 func _build() -> void:
+	_close_visible()
 	if not _result.is_empty():
 		line(String(_result.text), ThemeUtil.GOLD if _result.won else Color(1.0, 0.45, 0.4), 16)
 		if not _result.won:

@@ -18,8 +18,9 @@ var _flicker_t := 3.0
 var _ad: Label3D
 var _ad_left := 0.0
 var _offline: Array = []      # [node, seconds until back]
-var scatter := 0.0
-var _sign_t := 0.0            # seconds the cookie drones keep away (you dashed through them)
+var scatter := 0.0            # seconds the cookie drones keep away (you dashed through them)
+var _sign_t := 0.0            # throttles the sign animation (a tick every 0.08 s)
+var _sign_district: StringName = &""
 
 
 func setup(g: Grid) -> void:
@@ -243,8 +244,18 @@ func _tick_signs(delta: float) -> void:
 	if _sign_t < 0.08:
 		return
 	_sign_t = 0.0
-	if grid.weather and grid.weather.active():
-		return        # storms and blackouts drive the signs themselves
+	if (grid.weather and grid.weather.active()) or grid._event != &"":
+		return        # storms, blackouts and flicker events drive the signs themselves
+	if grid.current_district != _sign_district:
+		# Leaving a district: put its signs back to rest, whole and lit.
+		var old: District = grid.districts.get(_sign_district)
+		if old:
+			for s in old.signs:
+				if is_instance_valid(s):
+					s.visible = true
+					s.text = s.get_meta("text", s.text)
+					s.modulate = s.get_meta("base", s.modulate)
+		_sign_district = grid.current_district
 	var d: District = grid.districts.get(grid.current_district)
 	if d == null:
 		return
