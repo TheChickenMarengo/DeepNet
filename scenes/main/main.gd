@@ -16,6 +16,8 @@ var deck: DeckDef
 var look: PersonaLook
 var creator: PersonaCreator
 var retro: RetroFX
+## Distance blur and colour bleed over the 3D world (under the UI).
+var distance_fx: DistanceFX
 var run: RunState
 var world: Node            # current 3D scene
 var ui: CanvasLayer
@@ -57,6 +59,9 @@ func _ready() -> void:
 	retro = RetroFX.new()
 	add_child(retro)
 	retro.follow_settings()
+	distance_fx = DistanceFX.new()
+	add_child(distance_fx)
+	distance_fx.follow_settings()
 	show_title()
 
 

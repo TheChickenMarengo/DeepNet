@@ -12,6 +12,10 @@ uniform float grain = 0.05;
 uniform float curve = 0.06;
 uniform float desaturate = 0.0;
 uniform float impact = 0.0;   // impact frame: inverts the picture for a frame or two
+// "Filmed on a phone": moiré bands that drift, a fine slanted line pattern
+// and the screen's RGB subpixels showing through.
+uniform float moire = 0.07;
+uniform float subpixel = 0.1;
 
 float bayer4(vec2 p) {
 	int x = int(mod(p.x, 4.0));
@@ -39,6 +43,13 @@ void fragment() {
 	float d = bayer4(cell) - 0.5;
 	vec3 q = floor(col * levels + 0.5 + d) / levels;
 	col = mix(col, q, strength);
+	vec2 fc = uv * res;
+	float beat = sin(dot(fc, vec2(0.031, 0.042)) + TIME * 0.35) * sin(dot(fc, vec2(-0.017, 0.029)) - TIME * 0.2);
+	float fine = 0.5 + 0.5 * sin(dot(fc, vec2(0.55, 1.62)));
+	col *= 1.0 - moire * strength * (0.6 * (0.5 + 0.5 * beat) + 0.4 * fine);
+	float sub = mod(fc.x, 3.0);
+	vec3 mask = sub < 1.0 ? vec3(1.0, 0.75, 0.75) : (sub < 2.0 ? vec3(0.75, 1.0, 0.75) : vec3(0.75, 0.75, 1.0));
+	col *= mix(vec3(1.0), mask, subpixel * strength);
 	float sl = 0.5 + 0.5 * cos(uv.y * res.y * 3.14159 / ps);
 	col *= 1.0 - scan * strength * (1.0 - sl);
 	float n = fract(sin(dot(cell + floor(TIME * 24.0) * 7.0, vec2(12.9898, 78.233))) * 43758.5453);
