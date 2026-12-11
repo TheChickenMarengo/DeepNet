@@ -94,3 +94,20 @@ func test_main_offers_the_choice_and_losing_sends_you_home():
 	await wait_process_frames(2)
 	assert_eq(main.state, &"interior")
 	assert_eq(main.interior_node, &"sprawl_safehouse")
+
+
+func test_a_hunter_can_flatline_you():
+	var main: Main = load("res://scenes/main/main.tscn").instantiate()
+	add_child_autofree(main)
+	await wait_process_frames(1)
+	main.career = c
+	main.look = c.look
+	main.enter_deepnet()
+	await wait_process_frames(2)
+	main._on_hunter_caught({"name": "SNARE", "entity": "halberd", "company": "Halberd Security", "rating": 6})
+	await wait_process_frames(1)
+	(main.node_panel as HunterPanel).flatlined.emit()
+	await wait_process_frames(2)
+	assert_eq(main.state, &"result")
+	assert_eq(main.result_title(), "Flatlined")
+	assert_null(main.career, "the career ends here")

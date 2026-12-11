@@ -15,7 +15,7 @@ func test_depth_map_reads_near_and_far():
 	add_child_autofree(fx)
 	await wait_physics_frames(2)
 	fx.sample(cam)
-	var near := fx._img.get_pixel(2, fx.rows / 2).r
+	var near := fx._img.get_pixel(fx.cols / 2 - 3, fx.rows / 2).r
 	var far := fx._img.get_pixel(fx.cols - 2, fx.rows / 2).r
 	assert_almost_eq(near, 10.0, 1.5, "the wall")
 	assert_eq(far, DistanceFX.FAR, "open sky")

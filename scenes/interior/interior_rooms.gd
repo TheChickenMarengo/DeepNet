@@ -272,11 +272,12 @@ static func _server(s: InteriorScene) -> void:
 	s.add_use(Vector3(hx - 2.6, 1, hz - 5.0), {"kind": "panel", "panel": "home", "label": "Decorate"})
 	# Storage racks along the left wall, lit by how full they are.
 	var full := float(Trade.used_space(c)) / Trade.space(c) if c else 0.0
-	var racks := 4 + Home.tier(c) * 2
+	var racks := 0
+	for k in 4 + Home.tier(c) * 2:
+		if -hz + 5.5 + k * 2.6 <= hz - 4.0:
+			racks += 1          # as many as fit along the wall
 	for k in racks:
 		var z := -hz + 5.5 + k * 2.6
-		if z > hz - 4.0:
-			break
 		CityKit.solid(s, Vector3(1.2, 4.0, 2.2), Vector3(-hx + 1.0, 2.0, z), CityKit.dark(Color(0.05, 0.05, 0.06)))
 		for j in 6:
 			var lit := (k * 6 + j) < int(full * racks * 6.0)
@@ -324,7 +325,7 @@ static func _home_item(s: InteriorScene, item: String, col: Color, size: Vector3
 			for k in 3:
 				Decor.holo_tree(s, p + Vector3((k - 1) * 1.4, 0, (k % 2) * 1.0), Decor.TREE_COLOURS[k + 1], 2.4 + k * 0.4, k + 40)
 		"news_wall":
-			_screen(s, p + Vector3(0, 4.2, 0.12), 0.0, 9.0, 2.6, col, "YOUR FEED\n" + "\n".join((s.career.news() if s.career else []).slice(0, 3)), 30)
+			_screen(s, p + Vector3(0, 4.2, 0.12), 0.0, 7.0, 2.6, col, "YOUR FEED\n" + "\n".join((s.career.news() if s.career else []).slice(0, 3)), 30)
 		"name_sign":
 			var l := CityKit.sign_label(s, (s.career.name if s.career else "RUNNER").to_upper(), p + Vector3(0, 5.2, -0.15), col, 200)
 			l.pixel_size = 0.014
