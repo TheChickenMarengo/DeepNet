@@ -18,8 +18,8 @@ static func make(p_kind: String, p_target: Node3D) -> PetDaemon:
 
 func _ready() -> void:
 	var col: Color = Home.PETS.get(kind, Home.PETS["orb"]).colour
-	var glow := CityKit.emissive(col, 2.5)
-	var eye := CityKit.emissive(Color.WHITE, 5.0)
+	var glow := CityKit.emissive(col, 1.2)
+	var eye := CityKit.emissive(Color.WHITE, 2.0)
 	match kind:
 		"cat", "fox":
 			var body := MeshInstance3D.new()
@@ -84,7 +84,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(target):
 		return
 	_t += delta
-	var want := target.global_position + Vector3(0.9 * cos(_t * 0.6), 1.7 + sin(_t * 2.2) * 0.12, 0.9 * sin(_t * 0.6))
+	var want := target.global_position + Vector3(1.3 * cos(_t * 0.6), 1.9 + sin(_t * 2.2) * 0.12, 1.3 * sin(_t * 0.6))
 	if global_position.distance_to(want) > 40.0:
 		global_position = want        # you travelled: it catches up at once
 	global_position = global_position.lerp(want, minf(1.0, delta * 3.0))

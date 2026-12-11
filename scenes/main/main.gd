@@ -329,6 +329,7 @@ func _hook_career_grid(g: Grid) -> void:
 	ui.add_child(city_hud)
 	g.node_used.connect(open_node_panel)
 	g.talk_used.connect(open_talk)
+	g.hunters.caught.connect(_on_hunter_caught)
 	g.career_changed.connect(_refresh_grid_hint)
 	g.courier_tick.connect(func(left, target):
 		if is_instance_valid(grid_message):
@@ -358,6 +359,20 @@ func _in_city() -> bool:
 
 
 var interior_node: StringName = &""
+
+
+## A bounty hunter caught you: pay, or fight. Losing wakes you up on your server.
+func _on_hunter_caught(info: Dictionary) -> void:
+	if not _in_city() or career == null:
+		return
+	if is_instance_valid(node_panel):
+		close_node_panel()
+	var p := HunterPanel.new().for_hunter(info)
+	p.setup("Caught: %s" % info.name, career)
+	_show_node_panel(p)
+	p.sent_home.connect(func():
+		close_node_panel()
+		enter_interior(&"sprawl_safehouse"))
 
 
 ## Your pet daemon follows your persona (Home).

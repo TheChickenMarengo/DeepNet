@@ -62,6 +62,8 @@ var map: NetMap
 var touches: NetTouches
 ## Data storms and blackouts.
 var weather: CityWeather
+## Bounty hunters (when a company has a bounty on you).
+var hunters: Hunters
 ## The career playing (null in a quick run): public nodes, caches, couriers, taps.
 var career: Career
 var courier_target: StringName = &""
@@ -132,6 +134,11 @@ func _ready() -> void:
 	weather.name = "Weather"
 	add_child(weather)
 	weather.setup(self)
+	hunters = Hunters.new()
+	hunters.name = "Hunters"
+	add_child(hunters)
+	hunters.setup(self)
+	hunters.note.connect(message.emit)
 	_tickers_build()
 	_rain_build()
 	_riders_build()
