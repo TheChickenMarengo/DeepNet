@@ -18,7 +18,8 @@ var _flicker_t := 3.0
 var _ad: Label3D
 var _ad_left := 0.0
 var _offline: Array = []      # [node, seconds until back]
-var scatter := 0.0            # seconds the cookie drones keep away (you dashed through them)
+var scatter := 0.0
+var _sign_t := 0.0            # seconds the cookie drones keep away (you dashed through them)
 
 
 func setup(g: Grid) -> void:
@@ -97,6 +98,7 @@ func _process(delta: float) -> void:
 	_tick_ad(delta, on, p)
 	_tick_flicker(delta)
 	_tick_decor()
+	_tick_signs(delta)
 
 
 func _tick_ad(delta: float, on: bool, p: Vector3) -> void:
@@ -211,6 +213,10 @@ func _tick_decor() -> void:
 			a.rotation.y = lerp_angle(a.rotation.y, base + want, dt * 2.0)
 	for tr in get_tree().get_nodes_in_group(&"trophies"):
 		tr.rotation.y += dt * 0.8
+	for sw in get_tree().get_nodes_in_group(&"sweep"):
+		var base: Basis = sw.get_meta("base")
+		var a: float = sin(_t * 0.25 + float(sw.get_meta("phase"))) * float(sw.get_meta("sweep"))
+		sw.basis = Basis(Vector3.UP, a) * base
 	for k in get_tree().get_nodes_in_group(&"koi"):
 		var c: Vector3 = k.get_meta("centre")
 		var a: float = _t * 0.35 + float(k.get_meta("phase"))
@@ -228,3 +234,43 @@ func _tick_decor() -> void:
 		var s := 1.0 + sin(_t * 9.0) * 0.08 * ripple
 		t.scale = Vector3(s, 1.0 + sin(_t * 9.0 + 1.0) * 0.06 * ripple, s)
 		t.rotation.y += dt * 1.5 * ripple
+
+
+## Hologram signs in the district you're in come alive: 2 buzz and flicker,
+## 3 scroll like a marquee, 4 have a broken letter, 5 pulse.
+func _tick_signs(delta: float) -> void:
+	_sign_t += delta
+	if _sign_t < 0.08:
+		return
+	_sign_t = 0.0
+	if grid.weather and grid.weather.active():
+		return        # storms and blackouts drive the signs themselves
+	var d: District = grid.districts.get(grid.current_district)
+	if d == null:
+		return
+	var tick := int(_t * 12.5)
+	for s in d.signs:
+		if not is_instance_valid(s):
+			continue
+		var anim: int = s.get_meta("anim", 0)
+		var text: String = s.get_meta("text", s.text)
+		var h := absi(hash(text))
+		match anim:
+			2:
+				# Buzz: now and then it drops out for a moment.
+				s.visible = (tick + h) % 37 > 1 and not ((tick + h) % 53 == 0)
+				var base: Color = s.get_meta("base")
+				s.modulate = base * (0.85 + 0.15 * float((tick * 7 + h) % 5) / 4.0)
+			3:
+				if text.length() > 8 and not text.contains("\n"):
+					var off := (tick / 2 + h) % (text.length() + 3)
+					var padded := text + "   "
+					s.text = (padded + padded).substr(off, text.length())
+			4:
+				# A broken letter flickering in and out.
+				var i := h % maxi(text.length(), 1)
+				if text[i] != " " and text[i] != "\n":
+					s.text = text if (tick + h) % 6 < 3 else text.substr(0, i) + "_" + text.substr(i + 1)
+			5:
+				var base2: Color = s.get_meta("base")
+				s.modulate = base2 * (0.65 + 0.35 * (0.5 + 0.5 * sin(_t * 2.5 + float(h % 10))))

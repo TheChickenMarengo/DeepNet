@@ -241,3 +241,68 @@ static func _blocked(d: District, p: Vector3, room: float) -> bool:
 		if c is StaticBody3D and Vector2(c.position.x - p.x, c.position.z - p.z).length() < room + 10.0:
 			return true
 	return false
+
+
+const SHAFT := preload("res://shaders/light_shaft.gdshader")
+
+
+## A shaft of light from `from`, pointing along `dir`, with motes drifting
+## in it. `sweep` (radians) makes it swing slowly from side to side.
+static func light_shaft(parent: Node3D, from: Vector3, dir: Vector3, length: float, radius: float, col: Color,
+		sweep := 0.0, energy := 0.35, motes := true) -> Node3D:
+	var pivot := Node3D.new()
+	pivot.name = "Shaft"
+	pivot.position = from
+	parent.add_child(pivot)
+	var d := dir.normalized()
+	var up := Vector3.UP if absf(d.dot(Vector3.UP)) < 0.99 else Vector3.FORWARD
+	pivot.basis = Basis.looking_at(d, up)
+	var cone := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = radius * 0.08
+	cm.bottom_radius = radius
+	cm.height = length
+	cm.radial_segments = 20
+	cm.rings = 1
+	cm.cap_top = false
+	cm.cap_bottom = false
+	cone.mesh = cm
+	var m := ShaderMaterial.new()
+	m.shader = SHAFT
+	m.set_shader_parameter("color", col)
+	m.set_shader_parameter("energy", energy)
+	cone.material_override = m
+	# The cylinder runs along its Y axis: tip it to point down -Z of the pivot.
+	cone.rotation.x = -PI * 0.5
+	cone.position = Vector3(0, 0, -length * 0.5)
+	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pivot.add_child(cone)
+	if motes and not OS.has_feature("web"):
+		var p := CPUParticles3D.new()
+		p.name = "Motes"
+		p.amount = 40
+		p.lifetime = 6.0
+		p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+		p.emission_box_extents = Vector3(radius * 0.4, radius * 0.4, length * 0.4)
+		p.position = Vector3(0, 0, -length * 0.45)
+		p.direction = Vector3(0, 1, 0)
+		p.spread = 180.0
+		p.initial_velocity_min = 0.2
+		p.initial_velocity_max = 0.8
+		p.gravity = Vector3.ZERO
+		var q := QuadMesh.new()
+		q.size = Vector2(0.12, 0.12) * maxf(1.0, radius / 6.0)
+		var qm := StandardMaterial3D.new()
+		qm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		qm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		qm.albedo_color = Color(col.r, col.g, col.b, 0.6)
+		qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		q.material = qm
+		p.mesh = q
+		pivot.add_child(p)
+	if sweep > 0.0:
+		pivot.set_meta("sweep", sweep)
+		pivot.set_meta("base", pivot.basis)
+		pivot.set_meta("phase", float(absi(hash(from)) % 100) / 100.0 * TAU)
+		pivot.add_to_group(&"sweep")
+	return pivot
