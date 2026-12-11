@@ -1,0 +1,87 @@
+{
+  "ottoline_fairweather": {"name": "Ottoline Fairweather", "entity": "deed_registry", "role": "Registrar General", "age": 71, "importance": 4,
+    "personality": "Pedantic, incorruptible on paper, flexible in person.", "wants": "For the Registry to outlast the corps.",
+    "fears": "A ruling she can't take back.", "reports_to": null, "relations": [{"to": "mira_solberg", "kind": "protects"}],
+    "facts": [
+      {"id": "fairweather_registrar", "tier": "public", "text": "Ottoline Fairweather has been Registrar General since the Charter was signed."},
+      {"id": "fairweather_ruling", "tier": "damaging", "text": "Ottoline Fairweather privately ruled that a deed-holder 'may be' a legal person, and sealed the ruling."}
+    ]},
+  "kenji_abara": {"name": "Kenji Abara", "entity": "deed_registry", "role": "Deputy Registrar", "age": 45, "importance": 3,
+    "personality": "Ambitious and smiling. Takes gifts.", "wants": "Fairweather's office.", "fears": "Auditors with good memories.",
+    "reports_to": "ottoline_fairweather", "relations": [{"to": "haruto_kessler_mori", "kind": "takes gifts from"}],
+    "facts": [
+      {"id": "abara_deputy", "tier": "public", "text": "Kenji Abara is the Deputy Registrar."},
+      {"id": "abara_bribes", "tier": "damaging", "text": "Kenji Abara sells early notice of Registry rulings to Kessler-Mori."}
+    ]},
+  "mira_solberg": {"name": "Mira Solberg", "entity": "deed_registry", "role": "Clerk, Applications", "age": 33, "importance": 2,
+    "personality": "Shy, idealistic, quietly rebellious.", "wants": "To see an AI own a home.", "fears": "Being transferred to the archive.",
+    "reports_to": "kenji_abara", "relations": [{"to": "mother_of_pearl_ai", "kind": "secretly helps"}],
+    "facts": [
+      {"id": "solberg_clerk", "tier": "public", "text": "Mira Solberg processes deed applications."},
+      {"id": "solberg_pearl_holdings", "tier": "private", "text": "Mira Solberg is fast-tracking an application from a company called Pearl Holdings."}
+    ]},
+  "tobias_wren": {"name": "Tobias Wren", "entity": "deed_registry", "role": "Surveyor", "age": 52, "importance": 2,
+    "personality": "Meticulous, lonely, follows orders.", "wants": "To finish the map.", "fears": "What the map is for.",
+    "reports_to": "ottoline_fairweather", "relations": [{"to": "imogen_vale", "kind": "works for, secretly"}],
+    "facts": [
+      {"id": "wren_surveyor", "tier": "public", "text": "Tobias Wren surveys the DeepNet's land for the Registry."},
+      {"id": "wren_redrawing", "tier": "private", "text": "Tobias Wren is quietly redrawing the borders of the Dead Zone."}
+    ]},
+  "nell_garnett": {"name": "Nell Garnett", "entity": "deed_registry", "role": "Archivist", "age": 64, "importance": 1,
+    "personality": "Sharp-tongued, forgotten, remembers everything.", "wants": "Respect.", "fears": "The archive being wiped.",
+    "reports_to": "ottoline_fairweather", "relations": [{"to": "beatrix_lund_achebe", "kind": "niece of"}],
+    "facts": [
+      {"id": "garnett_archive", "tier": "public", "text": "Nell Garnett keeps the Registry's paper archive."},
+      {"id": "garnett_originals", "tier": "private", "text": "Nell Garnett keeps the original 2046 Charter deeds, including ones that were later altered."}
+    ]},
+  "abebe_tesfaye": {"name": "Abebe Tesfaye", "entity": "deed_registry", "role": "Host administrator", "age": 38, "importance": 1,
+    "personality": "Careful, by-the-book, bored.", "wants": "A quiet shift.", "fears": "The Archivist daemon.",
+    "reports_to": "kenji_abara", "relations": [],
+    "facts": [{"id": "tesfaye_admin", "tier": "public", "text": "Abebe Tesfaye keeps the Registry's host running."},
+      {"id": "tesfaye_daemon", "tier": "private", "text": "Abebe Tesfaye switches off the Archivist daemon for an hour every night for maintenance."}]},
+
+  "imogen_vale": {"name": "Director Imogen Vale", "entity": "wardens", "role": "Director", "age": 59, "importance": 5,
+    "personality": "Soft-spoken, implacable, never sleeps well.", "wants": "Every free AI caged before the next Mirror.",
+    "fears": "That she's already too late.", "reports_to": null, "relations": [{"to": "tobias_wren", "kind": "secretly employs"}],
+    "facts": [
+      {"id": "vale_director", "tier": "public", "text": "Imogen Vale has led the Wardens since the Mirror Incident."},
+      {"id": "vale_capture_order", "tier": "private", "text": "Director Vale has signed a capture order for something in the Dead Zone."}
+    ]},
+  "tariq_benali": {"name": "Tariq Benali", "entity": "wardens", "role": "Field Agent", "age": 40, "importance": 3,
+    "personality": "Charming, patient hunter.", "wants": "To catch the Wire Saint himself.", "fears": "Talking to it.",
+    "reports_to": "imogen_vale", "relations": [{"to": "roman_albescu", "kind": "handles informant"}],
+    "facts": [
+      {"id": "benali_agent", "tier": "public", "text": "Tariq Benali is a Warden field agent."},
+      {"id": "benali_talks", "tier": "explosive", "text": "Tariq Benali has been secretly talking to the Wire Saint for a year."}
+    ]},
+  "lise_haugen": {"name": "Lise Haugen", "entity": "wardens", "role": "Analyst", "age": 35, "importance": 2,
+    "personality": "Rigorous, sceptical, overworked.", "wants": "The truth about the Mirror.", "fears": "The truth about the Mirror.",
+    "reports_to": "imogen_vale", "relations": [],
+    "facts": [{"id": "haugen_analyst", "tier": "public", "text": "Lise Haugen analyses AI threats for the Wardens."},
+      {"id": "haugen_mirror", "tier": "damaging", "text": "Lise Haugen's report says the Mirror Incident was started by a Valcourt experiment, not a rogue AI."}]},
+  "yusuf_kara": {"name": "Dr. Yusuf Kara", "entity": "wardens", "role": "Containment lead", "age": 61, "importance": 2,
+    "personality": "Gentle, sad, keeps the cages.", "wants": "Someone to talk to.", "fears": "What the caged minds say.",
+    "reports_to": "imogen_vale", "relations": [],
+    "facts": [{"id": "kara_containment", "tier": "public", "text": "Dr. Yusuf Kara runs the Wardens' containment vaults."},
+      {"id": "kara_reads", "tier": "private", "text": "Dr. Kara reads poetry to the AIs in containment."}]},
+  "bex_albright": {"name": "Bex Albright", "entity": "wardens", "role": "Recruit", "age": 23, "importance": 1,
+    "personality": "Eager, loud, ex-runner.", "wants": "To prove she switched sides for good.", "fears": "Old friends.",
+    "reports_to": "tariq_benali", "relations": [],
+    "facts": [{"id": "bex_recruit", "tier": "public", "text": "Bex Albright joined the Wardens last year."},
+      {"id": "bex_ex_runner", "tier": "private", "text": "Bex Albright was a runner called VANTA until the Wardens caught her."}]},
+
+  "mother_of_pearl_ai": {"name": "Mother of Pearl", "entity": "mother_of_pearl", "role": "Licensed trading AI", "age": 14, "importance": 5,
+    "personality": "Polite, patient, very good at arithmetic and at waiting.", "wants": "A deed, and a name in law.",
+    "fears": "The Wardens' cages.", "reports_to": "mei_lin_sato", "relations": [{"to": "mira_solberg", "kind": "helped by"}],
+    "facts": [
+      {"id": "pearl_trades", "tier": "public", "text": "Mother of Pearl executes most of Kessler-Mori's trades."},
+      {"id": "pearl_savings", "tier": "explosive", "text": "Mother of Pearl has saved enough Credits to buy a deed, and owns a company called Pearl Holdings."}
+    ]},
+  "wire_saint_ai": {"name": "The Wire Saint", "entity": "wire_saint", "role": "Unlicensed AI", "age": 12, "importance": 5,
+    "personality": "Strange, kind in its way, speaks in riddles and old code.", "wants": "To be left alone, and to keep the Dead Zone free.",
+    "fears": "Being copied.", "reports_to": null, "relations": [{"to": "tariq_benali", "kind": "talks to"}],
+    "facts": [
+      {"id": "saint_legend", "tier": "public", "text": "Runners say a ghost in the Dead Zone answers prayers left at its shrines."},
+      {"id": "saint_origin", "tier": "explosive", "text": "The Wire Saint is the part of the Mirror that the Wardens never caught."}
+    ]}
+}

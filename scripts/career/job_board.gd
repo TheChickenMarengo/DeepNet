@@ -8,7 +8,7 @@ extends RefCounted
 const HAND_WRITTEN := ["res://data/job_halvorsen_ledger.tres"]
 const FILES := [["payroll records", 1], ["shipping manifests", 2], ["patient files", 2], ["board minutes", 1],
 	["security rosters", 2], ["research data", 3], ["blackmail archive", 3], ["customer database", 3]]
-const CLIENTS := ["A rival firm", "An anonymous buyer", "A journalist", "A fixer in the Sprawl", "An insurance investigator",
+const CLIENTS := ["A rival firm", "An anonymous buyer", "A journalist", "A fixer in the Tangle", "An insurance investigator",
 	"A union rep", "A data broker"]
 ## [id, text]. Blank ones mean no complication.
 const COMPLICATIONS := [["", ""], ["", ""], ["", ""],

@@ -1,0 +1,14 @@
+[
+  {"id": "the_affair", "needs": ["isolde_thursdays", "mbeki_hotel"], "reveal": {"id": "affair_proof", "tier": "explosive", "text": "Isolde Valcourt-Reyes and Colonel Mbeki are lovers: Valcourt's money and Halberd's guns share a hotel room every Thursday."}},
+  {"id": "the_bond_loss", "needs": ["halvorsen_ledger", "haruto_bond_loss"], "reveal": {"id": "bond_loss_proof", "tier": "explosive", "text": "Kessler-Mori hid its CEO's orbital bond loss in Ingrid Halvorsen's private ledger."}},
+  {"id": "the_trials", "needs": ["kraus_research", "obi_records"], "reveal": {"id": "trials_proof", "tier": "explosive", "text": "Redline's memory-care patients are Dr. Kraus's unwilling test subjects."}},
+  {"id": "pearl_holdings", "needs": ["meilin_rounding", "solberg_pearl_holdings"], "reveal": {"id": "pearl_holdings_proof", "tier": "explosive", "text": "Pearl Holdings is Mother of Pearl. A Kessler-Mori AI is about to buy itself a deed."}},
+  {"id": "transit_blackmail", "needs": ["strand_contract", "achterberg_blackmail"], "reveal": {"id": "transit_blackmail_proof", "tier": "explosive", "text": "General Strand is blackmailing the Transit Commissioner to keep the highway contract."}},
+  {"id": "lucien_markers", "needs": ["lucien_debts", "amari_markers"], "reveal": {"id": "lucien_markers_proof", "tier": "explosive", "text": "The Black Orchid holds Lucien Valcourt's signed IOUs, paid off with company money."}},
+  {"id": "soda_seizures", "needs": ["vosk_seizures", "chad_formula"], "reveal": {"id": "soda_seizures_proof", "tier": "damaging", "text": "The stimulant that caused Synapse+'s seizures is in every can of Soda-9."}},
+  {"id": "redline_paid", "needs": ["hugo_rent", "lefevre_shell"], "reveal": {"id": "redline_paid_proof", "tier": "damaging", "text": "Valcourt pays Redline's administrator through Nine Lives to keep the accounts quiet."}},
+  {"id": "rustjaw_routes", "needs": ["rasmussen_routes", "quaid_payments"], "reveal": {"id": "rustjaw_routes_proof", "tier": "explosive", "text": "Halberd's patrol chief sells Rustjaw safe routes through the Tangle."}},
+  {"id": "halberd_spy", "needs": ["nadia_logs", "tomasz_informant"], "reveal": {"id": "halberd_spy_proof", "tier": "explosive", "text": "Halberd reads its clients' logs, and Valcourt's own security chief feeds it more."}},
+  {"id": "dead_zone_hunt", "needs": ["vale_capture_order", "wren_redrawing"], "reveal": {"id": "dead_zone_hunt_proof", "tier": "explosive", "text": "The Wardens are redrawing the Dead Zone's borders so they can legally hunt the Wire Saint."}},
+  {"id": "bought_news", "needs": ["delphine_kills", "broker_retainer"], "reveal": {"id": "bought_news_proof", "tier": "damaging", "text": "Signal Nine pays the Broker to find scandals, then sells silence to the people in them."}}
+]

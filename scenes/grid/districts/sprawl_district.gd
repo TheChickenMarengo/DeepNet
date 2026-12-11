@@ -1,6 +1,6 @@
 class_name SprawlDistrict
 extends District
-## The Sprawl: low, dense, cluttered blocks with narrow alleys. Ramps climb to
+## The Tangle (id "sprawl", renamed by the owner): low, dense, cluttered blocks with narrow alleys. Ramps climb to
 ## the rooftops; short rails and cables link roofs, so you can cross the
 ## district without touching the street. Neon everywhere.
 

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** use superpowers:executing-plans. Steps use `- [ ]` checkboxes. TDD for everything with logic; visual tasks end with a look check and a short video for the owner.
 
-**Status:** draft, waiting for the owner's answers to the questions at the end.
+**Status:** owner answered (2026-12-10): blackmail as proposed (worst is a bounty and hostile hosts, never death outside a run); rename the Sprawl to **the Tangle**; tone is **a mix** (noir with satirical corporate culture); invent the top megacorp; do this **before** the apartment and hub. Task 1 under way.
 
 **Goal:** The DeepNet becomes a world of people and power. Every corporation, company and entity is fleshed out: what it does, who runs it, who works there, what it shows the public and what it hides. You dig up information on them, piece it together, and use it: sell it for a high price, blackmail people for money or favours, or leak it and watch the city react. The look and the culture of the DeepNet take more from 1980s and 1990s cyberpunk.
 

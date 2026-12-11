@@ -1,0 +1,269 @@
+{
+  "seraphine_valcourt": {"name": "Séraphine Valcourt", "entity": "valcourt", "role": "Matriarch and Chair", "age": 103, "importance": 5,
+    "personality": "Gracious, patient and utterly cold. Has been 'sixty-four' for forty years.",
+    "wants": "For the family to outlive the Charter.", "fears": "The board learning what she really is.",
+    "reports_to": null, "relations": [{"to": "lucien_valcourt", "kind": "grandson"}, {"to": "isolde_valcourt_reyes", "kind": "granddaughter"}, {"to": "june_okonkwo", "kind": "assistant"}],
+    "facts": [
+      {"id": "seraphine_age", "tier": "public", "text": "Séraphine Valcourt claims to be sixty-four. Records say she was born in 1958."},
+      {"id": "seraphine_backup", "tier": "explosive", "text": "Séraphine Valcourt died in 2049. The woman in the chair runs on her third neural backup."}
+    ]},
+  "lucien_valcourt": {"name": "Lucien Valcourt", "entity": "valcourt", "role": "Chief Executive", "age": 41, "importance": 5,
+    "personality": "Charming, reckless and bored. Gambles to feel something.",
+    "wants": "His grandmother's chair.", "fears": "Being replaced by a better backup of himself.",
+    "reports_to": "seraphine_valcourt", "relations": [{"to": "celeste_amari", "kind": "owes money to"}, {"to": "tomasz_wierzbicki", "kind": "employs"}],
+    "facts": [
+      {"id": "lucien_ceo", "tier": "public", "text": "Lucien Valcourt became Valcourt Ascendant's CEO in 2058."},
+      {"id": "lucien_gambles", "tier": "private", "text": "Lucien Valcourt is a regular at the Black Orchid's card tables."},
+      {"id": "lucien_debts", "tier": "damaging", "text": "Lucien Valcourt paid his gambling debts with company money."}
+    ]},
+  "isolde_valcourt_reyes": {"name": "Isolde Valcourt-Reyes", "entity": "valcourt", "role": "Chief Financial Officer", "age": 38, "importance": 4,
+    "personality": "Precise, private, the only one in the family who reads contracts.",
+    "wants": "To hold the family together.", "fears": "Lucien wrecking everything.",
+    "reports_to": "lucien_valcourt", "relations": [{"to": "adaeze_mbeki", "kind": "secret lover"}],
+    "facts": [
+      {"id": "isolde_cfo", "tier": "public", "text": "Isolde Valcourt-Reyes runs Valcourt Ascendant's finances."},
+      {"id": "isolde_thursdays", "tier": "private", "text": "Isolde Valcourt-Reyes cancels every Thursday evening and travels alone."}
+    ]},
+  "anselm_kraus": {"name": "Dr. Anselm Kraus", "entity": "valcourt", "role": "Head of Continuity Research", "age": 57, "importance": 4,
+    "personality": "Brilliant, obsessive, and sure history will forgive him.",
+    "wants": "To prove a mind can be written, not just copied.", "fears": "Being stopped one step short.",
+    "reports_to": "seraphine_valcourt", "relations": [{"to": "helena_sorensen", "kind": "directs"}],
+    "facts": [
+      {"id": "kraus_research", "tier": "private", "text": "Dr. Kraus's continuity research needs human subjects his budget doesn't list."},
+      {"id": "kraus_prize", "tier": "public", "text": "Dr. Anselm Kraus won the Lisbon Prize for neural mapping in 2054."}
+    ]},
+  "priya_natarajan": {"name": "Priya Natarajan", "entity": "valcourt", "role": "Board member, Orbital Division", "age": 52, "importance": 3,
+    "personality": "Pragmatic and impatient with dynasties.", "wants": "To spin the orbital division off and run it herself.",
+    "fears": "Dying in the job like her predecessor.", "reports_to": "seraphine_valcourt",
+    "relations": [{"to": "haruto_kessler_mori", "kind": "negotiating with"}],
+    "facts": [
+      {"id": "priya_orbital", "tier": "public", "text": "Priya Natarajan runs Valcourt's orbital habitats."},
+      {"id": "priya_sale", "tier": "damaging", "text": "Priya Natarajan is secretly negotiating to sell Valcourt's orbital division to Kessler-Mori."}
+    ]},
+  "tomasz_wierzbicki": {"name": "Tomasz Wierzbicki", "entity": "valcourt", "role": "Head of Security", "age": 49, "importance": 3,
+    "personality": "Quiet ex-Halberd officer who never quite left.", "wants": "A pension from both employers.",
+    "fears": "Being found out by either.", "reports_to": "lucien_valcourt",
+    "relations": [{"to": "nadia_ferreira", "kind": "old colleague"}],
+    "facts": [
+      {"id": "tomasz_exhalberd", "tier": "public", "text": "Tomasz Wierzbicki served fifteen years with Halberd Security."},
+      {"id": "tomasz_informant", "tier": "private", "text": "Tomasz Wierzbicki still takes payments from Halberd's data office."}
+    ]},
+  "june_okonkwo": {"name": "June Okonkwo", "entity": "valcourt", "role": "Executive Assistant to the Chair", "age": 31, "importance": 2,
+    "personality": "Unflappable, overworked, sees everything.", "wants": "Enough money to disappear.",
+    "fears": "Ending up in a Redline ward.", "reports_to": "seraphine_valcourt", "relations": [],
+    "facts": [
+      {"id": "june_assistant", "tier": "public", "text": "June Okonkwo has run Séraphine Valcourt's diary for six years."},
+      {"id": "june_copies", "tier": "damaging", "text": "June Okonkwo copies the Chair's appointment logs and sells them."}
+    ]},
+  "felix_arnaud": {"name": "Felix Arnaud", "entity": "valcourt", "role": "Night archivist, Backup Vault", "age": 26, "importance": 1,
+    "personality": "Nervous and honest, a bad combination at Valcourt.", "wants": "To be told he's imagining things.",
+    "fears": "That he isn't.", "reports_to": "anselm_kraus", "relations": [],
+    "facts": [
+      {"id": "felix_nights", "tier": "public", "text": "Felix Arnaud works nights in Valcourt's backup vault."},
+      {"id": "felix_serials", "tier": "private", "text": "Felix Arnaud noticed the Chair's backup serial number has changed twice."}
+    ]},
+
+  "haruto_kessler_mori": {"name": "Haruto Kessler-Mori", "entity": "kessler_mori", "role": "Chief Executive", "age": 66, "importance": 5,
+    "personality": "Theatrical, superstitious, never wrong in public.", "wants": "A floor in the High Stack.",
+    "fears": "Valcourt, and the audit.", "reports_to": null,
+    "relations": [{"to": "ingrid_halvorsen", "kind": "relies on"}, {"to": "priya_natarajan", "kind": "negotiating with"}],
+    "facts": [
+      {"id": "haruto_ceo", "tier": "public", "text": "Haruto Kessler-Mori has run Kessler-Mori Financial since 2040."},
+      {"id": "haruto_bond_loss", "tier": "private", "text": "Haruto Kessler-Mori personally approved a huge bet on a Valcourt orbital bond that collapsed."}
+    ]},
+  "ingrid_halvorsen": {"name": "Ingrid Halvorsen", "entity": "kessler_mori", "role": "VP, Private Clients", "age": 47, "importance": 4,
+    "personality": "Meticulous and loyal, right up until she isn't.", "wants": "To survive the audit.",
+    "fears": "Being the one who takes the fall.", "reports_to": "haruto_kessler_mori", "relations": [],
+    "facts": [
+      {"id": "halvorsen_vp", "tier": "public", "text": "Ingrid Halvorsen manages Kessler-Mori's richest private clients."},
+      {"id": "halvorsen_ledger", "tier": "private", "text": "Ingrid Halvorsen keeps a private ledger that doesn't match the bank's books."}
+    ]},
+  "dmitri_osei_lund": {"name": "Dmitri Osei-Lund", "entity": "kessler_mori", "role": "Chief Risk Officer", "age": 53, "importance": 3,
+    "personality": "Cynical, comfortable, allergic to trouble.", "wants": "To retire before it all comes out.",
+    "fears": "Testifying.", "reports_to": "haruto_kessler_mori", "relations": [],
+    "facts": [
+      {"id": "dmitri_cro", "tier": "public", "text": "Dmitri Osei-Lund is Kessler-Mori's Chief Risk Officer."},
+      {"id": "dmitri_bonus", "tier": "damaging", "text": "Dmitri Osei-Lund knew about the hidden bond loss and took a bonus to stay quiet."}
+    ]},
+  "mei_lin_sato": {"name": "Mei-Lin Sato", "entity": "kessler_mori", "role": "Head of AI Operations", "age": 39, "importance": 3,
+    "personality": "Gentle and protective. Talks to Mother of Pearl like a friend.", "wants": "For Pearl to be happy.",
+    "fears": "The Wardens wiping her.", "reports_to": "haruto_kessler_mori", "relations": [{"to": "mother_of_pearl_ai", "kind": "handler"}],
+    "facts": [
+      {"id": "meilin_handler", "tier": "public", "text": "Mei-Lin Sato is Mother of Pearl's handler at Kessler-Mori."},
+      {"id": "meilin_rounding", "tier": "damaging", "text": "Mei-Lin Sato lets Mother of Pearl keep the rounding errors from every trade."}
+    ]},
+  "rafael_quintero": {"name": "Rafael Quintero", "entity": "kessler_mori", "role": "Head of Host Security", "age": 44, "importance": 2,
+    "personality": "Proud of his crypt IC, careless with everything else.", "wants": "Recognition.",
+    "fears": "A runner reaching the vault on his watch.", "reports_to": "dmitri_osei_lund", "relations": [],
+    "facts": [
+      {"id": "rafael_cathedral", "tier": "public", "text": "Rafael Quintero designed the security of Kessler-Mori's data cathedral."},
+      {"id": "rafael_password", "tier": "private", "text": "Rafael Quintero still uses an old password on the cathedral's gate."}
+    ]},
+  "beatrix_lund_achebe": {"name": "Beatrix Lund-Achebe", "entity": "kessler_mori", "role": "Board member", "age": 60, "importance": 3,
+    "personality": "Old money, old manners, sharp memory.", "wants": "Influence everywhere at once.",
+    "fears": "A conflict-of-interest inquiry.", "reports_to": null, "relations": [{"to": "nell_garnett", "kind": "aunt"}],
+    "facts": [
+      {"id": "beatrix_board", "tier": "public", "text": "Beatrix Lund-Achebe sits on Kessler-Mori's board."},
+      {"id": "beatrix_registry", "tier": "damaging", "text": "Beatrix Lund-Achebe secretly sits on the Deed Registry's board too."}
+    ]},
+  "oskar_feld": {"name": "Oskar Feld", "entity": "kessler_mori", "role": "Junior analyst", "age": 24, "importance": 1,
+    "personality": "Ambitious, chatty, out of his depth.", "wants": "To be noticed.",
+    "fears": "Being noticed by the wrong people.", "reports_to": "dmitri_osei_lund", "relations": [{"to": "kim_ha_eun", "kind": "source for"}],
+    "facts": [
+      {"id": "oskar_analyst", "tier": "public", "text": "Oskar Feld is a junior analyst at Kessler-Mori."},
+      {"id": "oskar_leaks", "tier": "damaging", "text": "Oskar Feld leaks Kessler-Mori trading tips to a Signal Nine reporter."}
+    ]},
+
+  "corvin_strand": {"name": "Gen. (ret.) Corvin Strand", "entity": "halberd", "role": "Chief Executive", "age": 62, "importance": 5,
+    "personality": "Disciplined, paranoid, believes order is worth any price.", "wants": "Halberd's Charter seat, permanently.",
+    "fears": "Losing the Core contract.", "reports_to": null,
+    "relations": [{"to": "ingeborg_strand", "kind": "brother of"}, {"to": "lorna_achterberg", "kind": "has leverage on"}],
+    "facts": [
+      {"id": "strand_ceo", "tier": "public", "text": "General Corvin Strand founded Halberd Security after the Partition Winter."},
+      {"id": "strand_contract", "tier": "private", "text": "General Strand meets the Transit Commissioner privately before every contract vote."}
+    ]},
+  "adaeze_mbeki": {"name": "Col. Adaeze Mbeki", "entity": "halberd", "role": "Head of Field Operations", "age": 45, "importance": 4,
+    "personality": "Brilliant, warm in private, ice in command.", "wants": "A life outside the uniform.",
+    "fears": "Strand finding out about Isolde.", "reports_to": "corvin_strand", "relations": [{"to": "isolde_valcourt_reyes", "kind": "secret lover"}],
+    "facts": [
+      {"id": "mbeki_ops", "tier": "public", "text": "Colonel Adaeze Mbeki commands Halberd's field operations."},
+      {"id": "mbeki_hotel", "tier": "private", "text": "Colonel Mbeki books the same hotel suite in the Core every Thursday night."}
+    ]},
+  "viktor_rasmussen": {"name": "Viktor Rasmussen", "entity": "halberd", "role": "Head of DeepNet Patrols", "age": 50, "importance": 3,
+    "personality": "Brutal, greedy, popular with his officers.", "wants": "To get rich before Strand retires.",
+    "fears": "Lieutenant Holloway.", "reports_to": "adaeze_mbeki", "relations": [{"to": "dolores_quaid", "kind": "takes money from"}],
+    "facts": [
+      {"id": "rasmussen_patrols", "tier": "public", "text": "Viktor Rasmussen runs Halberd's DeepNet patrols."},
+      {"id": "rasmussen_routes", "tier": "private", "text": "Viktor Rasmussen leaves certain Tangle routes unpatrolled every night."}
+    ]},
+  "nadia_ferreira": {"name": "Nadia Ferreira", "entity": "halberd", "role": "Chief Data Officer", "age": 41, "importance": 4,
+    "personality": "Calm, numerical, morally flexible.", "wants": "To be indispensable to everyone.",
+    "fears": "Being caught selling to both sides.", "reports_to": "corvin_strand", "relations": [{"to": "tomasz_wierzbicki", "kind": "pays"}],
+    "facts": [
+      {"id": "nadia_cdo", "tier": "public", "text": "Nadia Ferreira runs Halberd's data office."},
+      {"id": "nadia_logs", "tier": "private", "text": "Nadia Ferreira's office keeps copies of every client's intrusion logs."}
+    ]},
+  "sam_ortega": {"name": "Sam 'Six' Ortega", "entity": "halberd", "role": "IC designer", "age": 33, "importance": 2,
+    "personality": "An artist who happens to build weapons.", "wants": "Credit for his work.",
+    "fears": "Being anonymous forever.", "reports_to": "nadia_ferreira", "relations": [],
+    "facts": [
+      {"id": "six_designer", "tier": "public", "text": "Sam Ortega designs IC for Halberd."},
+      {"id": "six_signature", "tier": "private", "text": "Sam Ortega hides a signature in every IC he builds: a half-second pause before it strikes."}
+    ]},
+  "grace_holloway": {"name": "Lt. Grace Holloway", "entity": "halberd", "role": "Patrol officer", "age": 29, "importance": 1,
+    "personality": "An idealist in the wrong company.", "wants": "To expose Rasmussen.",
+    "fears": "That nobody will care.", "reports_to": "viktor_rasmussen", "relations": [{"to": "bram_de_wit", "kind": "handles informant"}],
+    "facts": [
+      {"id": "holloway_officer", "tier": "public", "text": "Lieutenant Grace Holloway patrols the Tangle for Halberd."},
+      {"id": "holloway_case", "tier": "private", "text": "Lieutenant Holloway is building a corruption case against her own commander."}
+    ]},
+  "ambrose_teague": {"name": "Ambrose Teague", "entity": "halberd", "role": "Contracts counsel", "age": 55, "importance": 2,
+    "personality": "Slippery, cheerful, never writes anything down twice.", "wants": "Deniability.",
+    "fears": "A subpoena.", "reports_to": "corvin_strand", "relations": [],
+    "facts": [
+      {"id": "teague_counsel", "tier": "public", "text": "Ambrose Teague writes Halberd's contracts."},
+      {"id": "teague_drafts", "tier": "damaging", "text": "Ambrose Teague drafted the threats Halberd sent the Transit Commissioner."}
+    ]},
+
+  "lorna_achterberg": {"name": "Commissioner Lorna Achterberg", "entity": "civic_transit", "role": "Transit Commissioner", "age": 58, "importance": 4,
+    "personality": "Tired, decent once, frightened now.", "wants": "Her pension, intact.",
+    "fears": "Her son's record coming out.", "reports_to": null, "relations": [{"to": "corvin_strand", "kind": "blackmailed by"}],
+    "facts": [
+      {"id": "achterberg_commissioner", "tier": "public", "text": "Lorna Achterberg has been Transit Commissioner for eleven years."},
+      {"id": "achterberg_blackmail", "tier": "private", "text": "Commissioner Achterberg always votes for Halberd, against her own staff's advice."}
+    ]},
+  "raj_malhotra": {"name": "Raj Malhotra", "entity": "civic_transit", "role": "Deputy Commissioner", "age": 46, "importance": 3,
+    "personality": "Smooth, ambitious, patient.", "wants": "Achterberg's job.", "fears": "Being passed over again.",
+    "reports_to": "lorna_achterberg", "relations": [{"to": "corvin_strand", "kind": "helps"}],
+    "facts": [
+      {"id": "raj_deputy", "tier": "public", "text": "Raj Malhotra is the Deputy Transit Commissioner."},
+      {"id": "raj_helps_halberd", "tier": "damaging", "text": "Raj Malhotra feeds Halberd the Authority's internal votes."}
+    ]},
+  "bo_lindqvist": {"name": "Bo Lindqvist", "entity": "civic_transit", "role": "Chief Engineer", "age": 61, "importance": 2,
+    "personality": "Gruff, loves the highways more than people.", "wants": "To fix things properly, once.",
+    "fears": "The highways collapsing on his watch.", "reports_to": "lorna_achterberg", "relations": [],
+    "facts": [
+      {"id": "bo_engineer", "tier": "public", "text": "Bo Lindqvist has kept Meridian's highways running for thirty years."},
+      {"id": "bo_outage", "tier": "private", "text": "Bo Lindqvist knows the 'rogue packets' outage was a Halberd test."}
+    ]},
+  "elena_vasquez_ito": {"name": "Elena Vasquez-Ito", "entity": "civic_transit", "role": "Budget Director", "age": 40, "importance": 2,
+    "personality": "Bright, broke, and making bad choices.", "wants": "To pay off her family's loans.",
+    "fears": "The phantom contractor being audited.", "reports_to": "raj_malhotra", "relations": [{"to": "gideon_pratt", "kind": "owes money to"}],
+    "facts": [
+      {"id": "elena_budget", "tier": "public", "text": "Elena Vasquez-Ito sets the Transit Authority's budget."},
+      {"id": "elena_phantom", "tier": "damaging", "text": "Elena Vasquez-Ito created the phantom maintenance contractor."}
+    ]},
+  "kwame_asante": {"name": "Kwame Asante", "entity": "civic_transit", "role": "Highway technician", "age": 27, "importance": 1,
+    "personality": "Friendly, rides the highways for fun.", "wants": "A promotion.", "fears": "Nothing much.",
+    "reports_to": "bo_lindqvist", "relations": [],
+    "facts": [{"id": "kwame_tech", "tier": "public", "text": "Kwame Asante maintains the highway to the Dead Zone."},
+      {"id": "kwame_shortcut", "tier": "private", "text": "Kwame Asante left a maintenance shortcut open on the Dead Zone highway."}]},
+  "tilly_marsh": {"name": "Tilly Marsh", "entity": "civic_transit", "role": "Press Officer", "age": 34, "importance": 1,
+    "personality": "Professional spin, private guilt.", "wants": "A job in private media.", "fears": "Her own statements.",
+    "reports_to": "lorna_achterberg", "relations": [],
+    "facts": [{"id": "tilly_press", "tier": "public", "text": "Tilly Marsh speaks for the Transit Authority."},
+      {"id": "tilly_false", "tier": "private", "text": "Tilly Marsh wrote the 'rogue packets' statement knowing it was false."}]},
+
+  "helena_sorensen": {"name": "Dr. Helena Sørensen", "entity": "redline", "role": "Medical Director", "age": 54, "importance": 4,
+    "personality": "Warm bedside manner, true believer in Kraus.", "wants": "A cure for memory loss, whatever it costs.",
+    "fears": "That she's become what she hated.", "reports_to": "anselm_kraus", "relations": [{"to": "marcus_obi", "kind": "manages"}],
+    "facts": [
+      {"id": "sorensen_director", "tier": "public", "text": "Dr. Helena Sørensen runs Redline Clinic."},
+      {"id": "sorensen_kraus", "tier": "private", "text": "Dr. Sørensen reports to Valcourt's head of research, not to Redline's board."}
+    ]},
+  "marcus_obi": {"name": "Dr. Marcus Obi", "entity": "redline", "role": "Head of Wards", "age": 43, "importance": 3,
+    "personality": "Kind, guilt-ridden, drinks too much.", "wants": "Out, with his conscience.",
+    "fears": "Valcourt's lawyers.", "reports_to": "helena_sorensen", "relations": [{"to": "ume_takahashi", "kind": "former colleague"}],
+    "facts": [
+      {"id": "obi_wards", "tier": "public", "text": "Dr. Marcus Obi runs Redline's memory-care wards."},
+      {"id": "obi_records", "tier": "private", "text": "Dr. Obi keeps private copies of every ward patient's treatment record."}
+    ]},
+  "pilar_dominguez": {"name": "Pilar Domínguez", "entity": "redline", "role": "Night nurse", "age": 36, "importance": 1,
+    "personality": "Kind, observant, scared.", "wants": "Someone to believe her.", "fears": "Losing her job.",
+    "reports_to": "marcus_obi", "relations": [],
+    "facts": [{"id": "pilar_nurse", "tier": "public", "text": "Pilar Domínguez works nights on Redline's wards."},
+      {"id": "pilar_notices", "tier": "private", "text": "Pilar Domínguez has seen patients forget their own children after treatment."}]},
+  "hugo_brandt": {"name": "Hugo Brandt", "entity": "redline", "role": "Administrator", "age": 50, "importance": 2,
+    "personality": "A numbers man who doesn't ask what the numbers mean.", "wants": "A quiet audit.",
+    "fears": "A loud one.", "reports_to": "helena_sorensen", "relations": [{"to": "marguerite_lefevre", "kind": "paid by"}],
+    "facts": [{"id": "hugo_admin", "tier": "public", "text": "Hugo Brandt runs Redline's accounts."},
+      {"id": "hugo_rent", "tier": "private", "text": "Hugo Brandt's rent payments come from a Nine Lives shell company."}]},
+  "sunny_park": {"name": "Sunny Park", "entity": "redline", "role": "Receptionist", "age": 22, "importance": 1,
+    "personality": "Chatty, bored, knows everyone's business.", "wants": "Excitement.", "fears": "Her boyfriend's friends.",
+    "reports_to": "hugo_brandt", "relations": [{"to": "imani_cole", "kind": "dating"}],
+    "facts": [{"id": "sunny_reception", "tier": "public", "text": "Sunny Park works Redline's front desk."},
+      {"id": "sunny_dating", "tier": "private", "text": "Sunny Park is dating a Rustjaw lookout."}]},
+  "ivo_petrov": {"name": "Ivo Petrov", "entity": "redline", "role": "Sysadmin", "age": 31, "importance": 1,
+    "personality": "Lazy, underpaid, plays games on shift.", "wants": "Less work.", "fears": "More work.",
+    "reports_to": "hugo_brandt", "relations": [],
+    "facts": [{"id": "ivo_sysadmin", "tier": "public", "text": "Ivo Petrov runs Redline's host."},
+      {"id": "ivo_password", "tier": "private", "text": "Ivo Petrov keeps the Redline admin password in a note on his desk."}]},
+
+  "delphine_okafor_hale": {"name": "Delphine Okafor-Hale", "entity": "signal_nine", "role": "Editor-in-Chief", "age": 48, "importance": 4,
+    "personality": "Sharp, funny, sells everything including silence.", "wants": "The story that makes her untouchable.",
+    "fears": "Becoming the story.", "reports_to": null, "relations": [{"to": "augustin_mercer", "kind": "retains"}, {"to": "haruto_kessler_mori", "kind": "paid by"}],
+    "facts": [
+      {"id": "delphine_editor", "tier": "public", "text": "Delphine Okafor-Hale decides what Signal Nine runs."},
+      {"id": "delphine_kills", "tier": "private", "text": "Delphine Okafor-Hale has spiked every story about Kessler-Mori for two years."}
+    ]},
+  "reggie_thibodeaux": {"name": "Reggie Thibodeaux", "entity": "signal_nine", "role": "Star anchor", "age": 55, "importance": 3,
+    "personality": "Vain, beloved, a face on every ticker.", "wants": "To stay famous forever.", "fears": "Anyone checking.",
+    "reports_to": "delphine_okafor_hale", "relations": [],
+    "facts": [{"id": "reggie_anchor", "tier": "public", "text": "Reggie Thibodeaux has anchored Signal Nine's news since 2050."},
+      {"id": "reggie_licensed", "tier": "damaging", "text": "The real Reggie Thibodeaux retired years ago. His face is a licensed persona read by someone else."}]},
+  "kim_ha_eun": {"name": "Kim Ha-eun", "entity": "signal_nine", "role": "Investigative reporter", "age": 29, "importance": 2,
+    "personality": "Fearless, underpaid, relentless.", "wants": "One story Delphine can't spike.", "fears": "Being bought.",
+    "reports_to": "delphine_okafor_hale", "relations": [{"to": "oskar_feld", "kind": "source"}],
+    "facts": [{"id": "kim_reporter", "tier": "public", "text": "Kim Ha-eun is Signal Nine's best investigative reporter."},
+      {"id": "kim_buys", "tier": "private", "text": "Kim Ha-eun pays runners out of her own pocket for proof."}]},
+  "malcolm_price": {"name": "Malcolm Price", "entity": "signal_nine", "role": "Head of Advertising", "age": 44, "importance": 2,
+    "personality": "A salesman who never stops.", "wants": "Ad space inside every head.", "fears": "Regulation.",
+    "reports_to": "delphine_okafor_hale", "relations": [{"to": "theo_lark", "kind": "partner"}],
+    "facts": [{"id": "malcolm_ads", "tier": "public", "text": "Malcolm Price sells Signal Nine's advertising."},
+      {"id": "malcolm_dreams", "tier": "damaging", "text": "Malcolm Price pays Dreams on Credit to play Signal Nine headlines in people's sleep."}]},
+  "zara_haddad": {"name": "Zara Haddad", "entity": "signal_nine", "role": "Ticker editor", "age": 26, "importance": 1,
+    "personality": "Quiet, clever, secretly on the runners' side.", "wants": "To matter.", "fears": "Delphine.",
+    "reports_to": "delphine_okafor_hale", "relations": [],
+    "facts": [{"id": "zara_ticker", "tier": "public", "text": "Zara Haddad writes the news crawl on Meridian's tickers."},
+      {"id": "zara_messages", "tier": "private", "text": "Zara Haddad hides messages for runners in the news tickers."}]}
+}

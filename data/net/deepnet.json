@@ -3,7 +3,7 @@
   "districts": {
     "core": {"label": "Corporate Core", "center": [0, 0, -120], "radius": 420, "color": "#ffc65a",
       "blurb": "Glass data spires, the big corporations' gates and the fastest highways."},
-    "sprawl": {"label": "The Sprawl", "center": [-1150, 0, -150], "radius": 380, "color": "#ff4fb4",
+    "sprawl": {"label": "The Tangle", "center": [-1150, 0, -150], "radius": 380, "color": "#ff4fb4",
       "blurb": "Low, dense and cluttered. Rooftops, gaps, rails and small public nodes."},
     "harbour": {"label": "Data Harbour", "center": [1150, 0, -150], "radius": 380, "color": "#3cf0d0",
       "blurb": "Stacks of container data blocks and crane arms. Information is bought and sold here."},

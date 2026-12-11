@@ -1,0 +1,285 @@
+{
+  "dolores_quaid": {"name": "Dolores 'Mama Rust' Quaid", "entity": "rustjaw", "role": "Boss", "age": 56, "importance": 4,
+    "personality": "Motherly and terrifying. Feeds her crew, buries her enemies.", "wants": "The Tangle, all of it.",
+    "fears": "Halberd changing who it takes money from.", "reports_to": null, "relations": [{"to": "viktor_rasmussen", "kind": "pays"}],
+    "facts": [
+      {"id": "quaid_boss", "tier": "public", "text": "Mama Rust runs the Rustjaw Collective."},
+      {"id": "quaid_payments", "tier": "private", "text": "Mama Rust sends a payment to a Halberd account every week."}
+    ]},
+  "torque": {"name": "Torque (Abel Mensch)", "entity": "rustjaw", "role": "Lieutenant", "age": 38, "importance": 3,
+    "personality": "Loyal, violent, sentimental.", "wants": "Respect from Mama Rust.", "fears": "Losing a fight in public.",
+    "reports_to": "dolores_quaid", "relations": [],
+    "facts": [{"id": "torque_lieutenant", "tier": "public", "text": "Torque is Mama Rust's right hand."},
+      {"id": "torque_skim", "tier": "damaging", "text": "Torque skims from the Rustjaw protection money."}]},
+  "sparkplug": {"name": "Sparkplug (Lin Ojo)", "entity": "rustjaw", "role": "Decker", "age": 19, "importance": 2,
+    "personality": "Gifted, cocky, careless.", "wants": "To be the best decker in the Tangle.", "fears": "Being ordinary.",
+    "reports_to": "torque", "relations": [],
+    "facts": [{"id": "sparkplug_decker", "tier": "public", "text": "Sparkplug built most of the Rustjaw host."},
+      {"id": "sparkplug_root_bug", "tier": "private", "text": "Sparkplug's root key resets to the default if the Rustjaw host reboots."}]},
+  "hubcap": {"name": "Hubcap", "entity": "rustjaw", "role": "Fence", "age": 44, "importance": 1,
+    "personality": "Talks too much, prices too high.", "wants": "A legit shop.", "fears": "Torque.",
+    "reports_to": "torque", "relations": [{"to": "silas_mudd", "kind": "sells through"}],
+    "facts": [{"id": "hubcap_fence", "tier": "public", "text": "Hubcap fences Rustjaw's stolen goods."},
+      {"id": "hubcap_pawn", "tier": "private", "text": "Hubcap moves most of Rustjaw's goods through Pawn // Data."}]},
+  "imani_cole": {"name": "Ratchet (Imani Cole)", "entity": "rustjaw", "role": "Lookout", "age": 21, "importance": 1,
+    "personality": "Sweet, nervous, in over his head.", "wants": "Out of the gang, with Sunny.", "fears": "Mama Rust finding out.",
+    "reports_to": "torque", "relations": [{"to": "sunny_park", "kind": "dating"}],
+    "facts": [{"id": "ratchet_lookout", "tier": "public", "text": "Ratchet keeps watch on the Rustjaw gate."},
+      {"id": "ratchet_plans", "tier": "private", "text": "Ratchet is saving to leave the gang with his girlfriend."}]},
+  "bram_de_wit": {"name": "Grease (Bram de Wit)", "entity": "rustjaw", "role": "Runner", "age": 30, "importance": 2,
+    "personality": "Friendly, forgettable, always listening.", "wants": "Immunity.", "fears": "Being found out.",
+    "reports_to": "torque", "relations": [{"to": "grace_holloway", "kind": "informs for"}],
+    "facts": [{"id": "grease_runner", "tier": "public", "text": "Grease runs packages for Rustjaw."},
+      {"id": "grease_informant", "tier": "damaging", "text": "Grease is a Halberd informant reporting to Lieutenant Holloway."}]},
+  "lugnut": {"name": "Lugnut", "entity": "rustjaw", "role": "Muscle", "age": 26, "importance": 1,
+    "personality": "Huge, calm, loves noodles.", "wants": "Dinner.", "fears": "Hospitals.",
+    "reports_to": "torque", "relations": [],
+    "facts": [{"id": "lugnut_muscle", "tier": "public", "text": "Lugnut guards Rustjaw's turf."},
+      {"id": "lugnut_redline", "tier": "private", "text": "Lugnut lost a year of memories after a 'free check-up' at Redline."}]},
+
+  "hyunjoo_koba": {"name": "Hyun-joo Koba", "entity": "koba_noodle", "role": "Owner", "age": 63, "importance": 2,
+    "personality": "Brisk, generous, hears everything.", "wants": "To keep the stall open.", "fears": "Rent.",
+    "reports_to": null, "relations": [], "facts": [
+      {"id": "koba_owner", "tier": "public", "text": "Hyun-joo Koba has run Koba Noodle for thirty years."},
+      {"id": "koba_drops", "tier": "private", "text": "Hyun-joo Koba takes a cut for every dead drop left in her menu."}]},
+  "danny_koba": {"name": "Danny Koba", "entity": "koba_noodle", "role": "Cook", "age": 29, "importance": 1,
+    "personality": "Easygoing, a wannabe decker.", "wants": "To run once.", "fears": "His mother.",
+    "reports_to": "hyunjoo_koba", "relations": [], "facts": [
+      {"id": "danny_cook", "tier": "public", "text": "Danny Koba cooks at his mother's stall."},
+      {"id": "danny_reads", "tier": "private", "text": "Danny Koba reads the dead drops before the runners collect them."}]},
+  "pip_okoye": {"name": "Pip Okoye", "entity": "koba_noodle", "role": "Delivery", "age": 17, "importance": 1,
+    "personality": "Fast and cheeky.", "wants": "Tips.", "fears": "Halberd patrols.",
+    "reports_to": "hyunjoo_koba", "relations": [], "facts": [
+      {"id": "pip_delivery", "tier": "public", "text": "Pip Okoye delivers Koba Noodle across the Tangle."},
+      {"id": "pip_carries", "tier": "private", "text": "Pip Okoye carries more than noodles in the delivery bags."}]},
+
+  "brandon_vosk": {"name": "Brandon Vosk", "entity": "synapse_plus", "role": "Founder and CEO", "age": 34, "importance": 2,
+    "personality": "Relentlessly positive, a little hollow.", "wants": "An acquisition.", "fears": "The lawsuits.",
+    "reports_to": null, "relations": [{"to": "chad_kowalski", "kind": "old school friend"}], "facts": [
+      {"id": "vosk_ceo", "tier": "public", "text": "Brandon Vosk founded Synapse+ in his dorm room."},
+      {"id": "vosk_seizures", "tier": "damaging", "text": "Brandon Vosk buried reports of seizures caused by Synapse+ upgrades."}]},
+  "ama_mensah": {"name": "Dr. Ama Mensah", "entity": "synapse_plus", "role": "Chief Science Officer", "age": 46, "importance": 2,
+    "personality": "Honest and exhausted.", "wants": "A recall.", "fears": "Her non-disclosure contract.",
+    "reports_to": "brandon_vosk", "relations": [], "facts": [
+      {"id": "mensah_cso", "tier": "public", "text": "Dr. Ama Mensah leads Synapse+'s research."},
+      {"id": "mensah_report", "tier": "private", "text": "Dr. Mensah wrote the seizure report that Brandon Vosk buried."}]},
+  "kyle_brennan": {"name": "Kyle Brennan", "entity": "synapse_plus", "role": "Growth hacker", "age": 27, "importance": 1,
+    "personality": "Says 'disrupt' a lot.", "wants": "Stock options.", "fears": "A down round.",
+    "reports_to": "brandon_vosk", "relations": [], "facts": [
+      {"id": "kyle_growth", "tier": "public", "text": "Kyle Brennan runs Synapse+'s ads."},
+      {"id": "kyle_reviews", "tier": "private", "text": "Kyle Brennan writes most of Synapse+'s five-star reviews himself."}]},
+
+  "gideon_pratt": {"name": "Gideon Pratt", "entity": "orbital_loans", "role": "Manager", "age": 51, "importance": 2,
+    "personality": "Friendly smile, cold ledger.", "wants": "To hit his quota.", "fears": "Kessler-Mori's auditors.",
+    "reports_to": "haruto_kessler_mori", "relations": [{"to": "elena_vasquez_ito", "kind": "lends to"}], "facts": [
+      {"id": "pratt_manager", "tier": "public", "text": "Gideon Pratt runs Orbital Loans."},
+      {"id": "pratt_owner", "tier": "private", "text": "Gideon Pratt takes orders from Kessler-Mori, which secretly owns Orbital Loans."}]},
+  "ana_bellweather": {"name": "Ana Bellweather", "entity": "orbital_loans", "role": "Collections", "age": 37, "importance": 1,
+    "personality": "Polite threats.", "wants": "Commission.", "fears": "Getting her own letter.",
+    "reports_to": "gideon_pratt", "relations": [], "facts": [
+      {"id": "ana_collections", "tier": "public", "text": "Ana Bellweather collects Orbital Loans' debts."},
+      {"id": "ana_debt", "tier": "private", "text": "Ana Bellweather owes Orbital Loans more than most of her clients."}]},
+  "priscilla_yu": {"name": "Priscilla Yu", "entity": "orbital_loans", "role": "Teller", "age": 24, "importance": 1,
+    "personality": "Kind, rule-bending.", "wants": "To help people.", "fears": "Getting caught helping people.",
+    "reports_to": "gideon_pratt", "relations": [], "facts": [
+      {"id": "priscilla_teller", "tier": "public", "text": "Priscilla Yu works the Orbital Loans counter."},
+      {"id": "priscilla_deletes", "tier": "private", "text": "Priscilla Yu quietly deletes late fees for the poorest clients."}]},
+
+  "marguerite_lefevre": {"name": "Marguerite Lefèvre", "entity": "nine_lives", "role": "Managing Director", "age": 58, "importance": 2,
+    "personality": "Elegant, transactional, very patient.", "wants": "To never pay a claim.", "fears": "A class action.",
+    "reports_to": "anselm_kraus", "relations": [{"to": "hugo_brandt", "kind": "pays"}], "facts": [
+      {"id": "lefevre_md", "tier": "public", "text": "Marguerite Lefèvre runs Nine Lives Insurance."},
+      {"id": "lefevre_shell", "tier": "damaging", "text": "Marguerite Lefèvre uses Nine Lives as a shell to pay Valcourt's quiet bills."}]},
+  "owen_clarke": {"name": "Owen Clarke", "entity": "nine_lives", "role": "Claims adjuster", "age": 42, "importance": 1,
+    "personality": "Tired, sympathetic, powerless.", "wants": "To approve one claim.", "fears": "His quota.",
+    "reports_to": "marguerite_lefevre", "relations": [], "facts": [
+      {"id": "owen_adjuster", "tier": "public", "text": "Owen Clarke handles Nine Lives claims."},
+      {"id": "owen_rule", "tier": "private", "text": "Owen Clarke has orders to reject every backup-restore claim."}]},
+  "valentina_cruz": {"name": "Valentina Cruz", "entity": "nine_lives", "role": "Saleswoman", "age": 30, "importance": 1,
+    "personality": "Bright smile, rehearsed lines.", "wants": "Top seller.", "fears": "Reading the policy.",
+    "reports_to": "marguerite_lefevre", "relations": [], "facts": [
+      {"id": "valentina_sales", "tier": "public", "text": "Valentina Cruz sells Nine Lives policies."},
+      {"id": "valentina_policy", "tier": "private", "text": "Valentina Cruz bought a Nine Lives policy herself, then read it and cancelled."}]},
+
+  "theo_lark": {"name": "Theo Lark", "entity": "dreams_on_credit", "role": "Founder", "age": 39, "importance": 2,
+    "personality": "Dreamy, salesy, sleeps badly.", "wants": "Every pillow in Meridian.", "fears": "Silence.",
+    "reports_to": null, "relations": [{"to": "malcolm_price", "kind": "partner"}], "facts": [
+      {"id": "lark_founder", "tier": "public", "text": "Theo Lark founded Dreams on Credit."},
+      {"id": "lark_ads", "tier": "damaging", "text": "Theo Lark slips adverts into customers' dreams without telling them."}]},
+  "hana_vos": {"name": "Hana Vos", "entity": "dreams_on_credit", "role": "Dream designer", "age": 28, "importance": 1,
+    "personality": "Artistic, guilty.", "wants": "To make something beautiful.", "fears": "Her own work.",
+    "reports_to": "theo_lark", "relations": [], "facts": [
+      {"id": "hana_designer", "tier": "public", "text": "Hana Vos designs Dreams on Credit's dreams."},
+      {"id": "hana_nightmares", "tier": "private", "text": "Hana Vos was asked to design nightmares for people behind on payments."}]},
+  "carl_meeks": {"name": "Carl Meeks", "entity": "dreams_on_credit", "role": "Support", "age": 45, "importance": 1,
+    "personality": "Sleepy and honest.", "wants": "Eight hours.", "fears": "The product.",
+    "reports_to": "theo_lark", "relations": [], "facts": [
+      {"id": "carl_support", "tier": "public", "text": "Carl Meeks answers Dreams on Credit's helpline."},
+      {"id": "carl_insomnia", "tier": "private", "text": "Carl Meeks logs every insomnia complaint and has been told to delete them."}]},
+
+  "celeste_amari": {"name": "Celeste Amari", "entity": "black_orchid", "role": "Owner", "age": 47, "importance": 3,
+    "personality": "Velvet voice, iron ledger.", "wants": "Leverage over everyone who matters.", "fears": "Losing the markers.",
+    "reports_to": null, "relations": [{"to": "lucien_valcourt", "kind": "holds debts of"}], "facts": [
+      {"id": "amari_owner", "tier": "public", "text": "Celeste Amari owns the Black Orchid."},
+      {"id": "amari_markers", "tier": "private", "text": "Celeste Amari keeps a vault of signed IOUs from powerful guests."}]},
+  "bastien_roux": {"name": "Bastien Roux", "entity": "black_orchid", "role": "Head croupier", "age": 40, "importance": 1,
+    "personality": "Smooth hands, loose tongue after hours.", "wants": "A bigger cut.", "fears": "Celeste.",
+    "reports_to": "celeste_amari", "relations": [], "facts": [
+      {"id": "bastien_croupier", "tier": "public", "text": "Bastien Roux runs the Black Orchid's high tables."},
+      {"id": "bastien_rigs", "tier": "damaging", "text": "Bastien Roux rigs the cards for certain guests on Celeste's orders."}]},
+  "yuki_tanabe": {"name": "Yuki Tanabe", "entity": "black_orchid", "role": "Hostess", "age": 26, "importance": 1,
+    "personality": "Warm, clever, collecting secrets.", "wants": "Her own club.", "fears": "Being a marker herself.",
+    "reports_to": "celeste_amari", "relations": [], "facts": [
+      {"id": "yuki_hostess", "tier": "public", "text": "Yuki Tanabe greets the Black Orchid's VIPs."},
+      {"id": "yuki_sells", "tier": "private", "text": "Yuki Tanabe sells guest lists to the Broker."}]},
+
+  "chad_kowalski": {"name": "Chad Kowalski", "entity": "soda9", "role": "Brand Visionary", "age": 33, "importance": 2,
+    "personality": "Loud, sincere, terrifyingly hydrated.", "wants": "A Soda-9 in every hand.", "fears": "Water.",
+    "reports_to": null, "relations": [{"to": "brandon_vosk", "kind": "old school friend"}], "facts": [
+      {"id": "chad_visionary", "tier": "public", "text": "Chad Kowalski is the face of Soda-9."},
+      {"id": "chad_formula", "tier": "damaging", "text": "Soda-9's secret ingredient is a mild stimulant licensed from Synapse+."}]},
+  "rosa_mendez": {"name": "Rosa Mendez", "entity": "soda9", "role": "Chemist", "age": 49, "importance": 1,
+    "personality": "Dry wit, clean lab coat.", "wants": "To be thanked.", "fears": "Her own product.",
+    "reports_to": "chad_kowalski", "relations": [], "facts": [
+      {"id": "rosa_chemist", "tier": "public", "text": "Rosa Mendez mixes Soda-9."},
+      {"id": "rosa_drinks", "tier": "private", "text": "Rosa Mendez won't let her kids drink Soda-9."}]},
+  "jasper_holt": {"name": "Jasper Holt", "entity": "soda9", "role": "Marketing", "age": 25, "importance": 1,
+    "personality": "Ironic about everything.", "wants": "To go viral.", "fears": "Sincerity.",
+    "reports_to": "chad_kowalski", "relations": [], "facts": [
+      {"id": "jasper_marketing", "tier": "public", "text": "Jasper Holt writes Soda-9's slogans."},
+      {"id": "jasper_bots", "tier": "private", "text": "Jasper Holt runs a bot farm that pretends to love Soda-9."}]},
+
+  "farid_halvani": {"name": "Farid Halvani", "entity": "halva_tek", "role": "Owner", "age": 55, "importance": 2,
+    "personality": "Proud craftsman, hates corps.", "wants": "Independence.", "fears": "His own backdoor being found.",
+    "reports_to": null, "relations": [], "facts": [
+      {"id": "farid_owner", "tier": "public", "text": "Farid Halvani builds and repairs decks at Halva Tek."},
+      {"id": "farid_backdoor", "tier": "damaging", "text": "Farid Halvani puts a backdoor in every deck he repairs."}]},
+  "noor_halvani": {"name": "Noor Halvani", "entity": "halva_tek", "role": "Apprentice", "age": 20, "importance": 1,
+    "personality": "Brilliant, rebellious.", "wants": "To run, not repair.", "fears": "Disappointing her father.",
+    "reports_to": "farid_halvani", "relations": [], "facts": [
+      {"id": "noor_apprentice", "tier": "public", "text": "Noor Halvani works in her father's shop."},
+      {"id": "noor_removes", "tier": "private", "text": "Noor Halvani removes her father's backdoors when she can."}]},
+  "milo_grant": {"name": "Milo Grant", "entity": "halva_tek", "role": "Parts runner", "age": 32, "importance": 1,
+    "personality": "Shifty, cheap, reliable.", "wants": "Cash.", "fears": "Customs.",
+    "reports_to": "farid_halvani", "relations": [], "facts": [
+      {"id": "milo_parts", "tier": "public", "text": "Milo Grant sources parts for Halva Tek."},
+      {"id": "milo_stolen", "tier": "private", "text": "Milo Grant's parts are stolen from Halberd depots."}]},
+
+  "silas_mudd": {"name": "Silas Mudd", "entity": "pawn_data", "role": "Owner", "age": 60, "importance": 2,
+    "personality": "Sly, patient, buys low.", "wants": "Everything, cheap.", "fears": "Being outbid.",
+    "reports_to": null, "relations": [{"to": "augustin_mercer", "kind": "sells to"}], "facts": [
+      {"id": "mudd_owner", "tier": "public", "text": "Silas Mudd buys and sells used data at Pawn // Data."},
+      {"id": "mudd_double", "tier": "private", "text": "Silas Mudd sells everything twice: once to you, once to the Broker."}]},
+  "fatima_said": {"name": "Fatima Said", "entity": "pawn_data", "role": "Appraiser", "age": 35, "importance": 1,
+    "personality": "Sharp eye, sharper tongue.", "wants": "Fair prices.", "fears": "Silas's books.",
+    "reports_to": "silas_mudd", "relations": [], "facts": [
+      {"id": "fatima_appraiser", "tier": "public", "text": "Fatima Said values data at Pawn // Data."},
+      {"id": "fatima_copies", "tier": "private", "text": "Fatima Said keeps a copy of everything worth more than she paid."}]},
+  "eddie_two": {"name": "Eddie Two", "entity": "pawn_data", "role": "Doorman", "age": 39, "importance": 1,
+    "personality": "Silent, large.", "wants": "Quiet.", "fears": "Loud music.",
+    "reports_to": "silas_mudd", "relations": [], "facts": [
+      {"id": "eddie_doorman", "tier": "public", "text": "Eddie Two guards Pawn // Data's door."},
+      {"id": "eddie_name", "tier": "private", "text": "Eddie Two is called that because there was an Eddie One. Nobody talks about Eddie One."}]},
+
+  "ume_takahashi": {"name": "Dr. Ume Takahashi", "entity": "doc_ume", "role": "Street doctor", "age": 52, "importance": 2,
+    "personality": "Blunt, kind, unflappable.", "wants": "To make up for Redline.", "fears": "Being recognised.",
+    "reports_to": null, "relations": [{"to": "marcus_obi", "kind": "former colleague"}], "facts": [
+      {"id": "ume_doctor", "tier": "public", "text": "Doc Ume patches up runners, no questions asked."},
+      {"id": "ume_redline", "tier": "private", "text": "Doc Ume worked at Redline until she saw what the wards were for."}]},
+  "felix_moreau": {"name": "Felix Moreau", "entity": "doc_ume", "role": "Assistant", "age": 23, "importance": 1,
+    "personality": "Squeamish, loyal.", "wants": "Medical school.", "fears": "Blood.",
+    "reports_to": "ume_takahashi", "relations": [], "facts": [
+      {"id": "moreau_assistant", "tier": "public", "text": "Felix Moreau helps at Doc Ume's clinic."},
+      {"id": "moreau_logs", "tier": "private", "text": "Felix Moreau keeps a list of every runner Doc Ume has treated."}]},
+  "agnes_bell": {"name": "Agnes Bell", "entity": "doc_ume", "role": "Supplier", "age": 67, "importance": 1,
+    "personality": "Grandmotherly smuggler.", "wants": "Grandchildren fed.", "fears": "Inspections.",
+    "reports_to": "ume_takahashi", "relations": [], "facts": [
+      {"id": "agnes_supplier", "tier": "public", "text": "Agnes Bell supplies Doc Ume's clinic."},
+      {"id": "agnes_redline_stock", "tier": "private", "text": "Agnes Bell's medicine is stolen from Redline's stores."}]},
+
+  "benny_chau": {"name": "Benny Chau", "entity": "lucky8", "role": "Owner", "age": 49, "importance": 2,
+    "personality": "Jolly, sings badly, launders well.", "wants": "To retire to the orbitals.", "fears": "Mama Rust's accountant.",
+    "reports_to": "dolores_quaid", "relations": [], "facts": [
+      {"id": "benny_owner", "tier": "public", "text": "Benny Chau runs Lucky 8 Karaoke."},
+      {"id": "benny_launders", "tier": "damaging", "text": "Benny Chau launders Rustjaw's money through the karaoke booths."}]},
+  "mai_chau": {"name": "Mai Chau", "entity": "lucky8", "role": "Bookkeeper", "age": 46, "importance": 1,
+    "personality": "Precise, tired of Benny.", "wants": "A divorce.", "fears": "The books.",
+    "reports_to": "benny_chau", "relations": [], "facts": [
+      {"id": "mai_bookkeeper", "tier": "public", "text": "Mai Chau keeps Lucky 8's books."},
+      {"id": "mai_second_book", "tier": "private", "text": "Mai Chau keeps a second set of books as insurance."}]},
+  "dj_kilowatt": {"name": "DJ Kilowatt", "entity": "lucky8", "role": "Host", "age": 31, "importance": 1,
+    "personality": "Big energy, small talent.", "wants": "A record deal.", "fears": "Silence.",
+    "reports_to": "benny_chau", "relations": [], "facts": [
+      {"id": "kilowatt_host", "tier": "public", "text": "DJ Kilowatt hosts karaoke nights."},
+      {"id": "kilowatt_lipsync", "tier": "private", "text": "DJ Kilowatt's famous voice is a licensed persona filter."}]},
+
+  "ingeborg_strand": {"name": "Ingeborg Strand", "entity": "harbour_exchange", "role": "Chair", "age": 65, "importance": 3,
+    "personality": "Shrewd, warm, plays a long game.", "wants": "The Exchange to outlive her brother's empire.", "fears": "Her brother.",
+    "reports_to": null, "relations": [{"to": "corvin_strand", "kind": "sister of"}], "facts": [
+      {"id": "ingeborg_chair", "tier": "public", "text": "Ingeborg Strand chairs the Harbour Exchange."},
+      {"id": "ingeborg_shorts", "tier": "damaging", "text": "Ingeborg Strand is betting against Halberd's stock."}]},
+  "pieter_vos": {"name": "Pieter Vos", "entity": "harbour_exchange", "role": "Floor manager", "age": 44, "importance": 1,
+    "personality": "Shouts, sweats, never misses a trade.", "wants": "A seat.", "fears": "The closing bell.",
+    "reports_to": "ingeborg_strand", "relations": [], "facts": [
+      {"id": "pieter_floor", "tier": "public", "text": "Pieter Vos runs the Harbour Exchange floor."},
+      {"id": "pieter_front", "tier": "private", "text": "Pieter Vos front-runs Mother of Pearl's trades."}]},
+  "ines_carvalho": {"name": "Inês Carvalho", "entity": "harbour_exchange", "role": "Compliance", "age": 38, "importance": 1,
+    "personality": "Dogged, ignored.", "wants": "One investigation to finish.", "fears": "Being bought.",
+    "reports_to": "ingeborg_strand", "relations": [], "facts": [
+      {"id": "ines_compliance", "tier": "public", "text": "Inês Carvalho is the Exchange's compliance officer."},
+      {"id": "ines_file", "tier": "private", "text": "Inês Carvalho has a file on Pieter Vos that nobody lets her open."}]},
+
+  "augustin_mercer": {"name": "Augustin Mercer, 'the Broker'", "entity": "the_broker", "role": "Information dealer", "age": 50, "importance": 4,
+    "personality": "Courteous, amused, never lies outright.", "wants": "To know everything first.", "fears": "Being known.",
+    "reports_to": null, "relations": [{"to": "delphine_okafor_hale", "kind": "retained by"}], "facts": [
+      {"id": "broker_exists", "tier": "public", "text": "Everyone knows the Broker. Nobody knows his face."},
+      {"id": "broker_retainer", "tier": "private", "text": "The Broker receives a monthly retainer from a Signal Nine account."},
+      {"id": "broker_name", "tier": "damaging", "text": "The Broker's real name is Augustin Mercer, a former Kessler-Mori auditor."}]},
+  "clementine_shaw": {"name": "Clementine Shaw", "entity": "the_broker", "role": "Go-between", "age": 34, "importance": 1,
+    "personality": "Charming, unreadable.", "wants": "The Broker's book.", "fears": "The Broker.",
+    "reports_to": "augustin_mercer", "relations": [], "facts": [
+      {"id": "shaw_gobetween", "tier": "public", "text": "Clementine Shaw meets clients for the Broker."},
+      {"id": "shaw_copies", "tier": "private", "text": "Clementine Shaw is copying the Broker's book page by page."}]},
+  "otto_brenner": {"name": "Otto Brenner", "entity": "the_broker", "role": "Courier", "age": 57, "importance": 1,
+    "personality": "Old-school, discreet.", "wants": "Retirement.", "fears": "New tech.",
+    "reports_to": "augustin_mercer", "relations": [], "facts": [
+      {"id": "brenner_courier", "tier": "public", "text": "Otto Brenner carries the Broker's packages by hand."},
+      {"id": "brenner_route", "tier": "private", "text": "Otto Brenner takes the same tram route every Tuesday."}]},
+
+  "moses_adeyemi": {"name": "Moses Adeyemi (BARKEEP)", "entity": "static_bar", "role": "Owner", "age": 58, "importance": 3,
+    "personality": "Gentle, unshockable, remembers every runner's drink.", "wants": "A safe place for runners.", "fears": "The day the Wardens come.",
+    "reports_to": null, "relations": [], "facts": [
+      {"id": "barkeep_owner", "tier": "public", "text": "BARKEEP runs the Static Bar's chat room."},
+      {"id": "barkeep_past", "tier": "private", "text": "BARKEEP was the runner who first mapped the Dead Zone, back in 2047."}]},
+  "static_mary": {"name": "STATIC_MARY (Mary Okonjo)", "entity": "static_bar", "role": "Regular, veteran runner", "age": 44, "importance": 2,
+    "personality": "Sardonic, generous with tips.", "wants": "One last big score.", "fears": "Burning out.",
+    "reports_to": null, "relations": [], "facts": [
+      {"id": "mary_veteran", "tier": "public", "text": "STATIC_MARY has run for twenty years and never been caught."},
+      {"id": "mary_debt", "tier": "private", "text": "STATIC_MARY owes the Black Orchid more than a big score would pay."}]},
+  "joaquin_reyes": {"name": "NOODLE_KID (Joaquín Reyes)", "entity": "static_bar", "role": "Regular, rookie runner", "age": 18, "importance": 1,
+    "personality": "Enthusiastic, always hungry.", "wants": "A name.", "fears": "Black IC.",
+    "reports_to": null, "relations": [], "facts": [
+      {"id": "noodlekid_rookie", "tier": "public", "text": "NOODLE_KID is the Static Bar's newest regular."},
+      {"id": "noodlekid_cousin", "tier": "private", "text": "NOODLE_KID's cousin cleans the floors at Redline and hears things."}]},
+  "volta": {"name": "VOLTA (Inge Paulsen)", "entity": "static_bar", "role": "Regular, rival runner", "age": 27, "importance": 2,
+    "personality": "Competitive, brilliant, mean when losing.", "wants": "To beat you.", "fears": "Second place.",
+    "reports_to": null, "relations": [], "facts": [
+      {"id": "volta_rival", "tier": "public", "text": "VOLTA takes jobs that other runners turned down."},
+      {"id": "volta_halberd", "tier": "damaging", "text": "VOLTA sometimes takes contracts from Halberd against other runners."}]},
+  "roman_albescu": {"name": "GRANDPA_ROM (Roman Albescu)", "entity": "static_bar", "role": "Regular, retired runner", "age": 76, "importance": 2,
+    "personality": "Storyteller, harmless-seeming.", "wants": "Company.", "fears": "Dying alone.",
+    "reports_to": null, "relations": [{"to": "tariq_benali", "kind": "informs for"}], "facts": [
+      {"id": "rom_stories", "tier": "public", "text": "GRANDPA_ROM tells stories about the old net to anyone who'll listen."},
+      {"id": "rom_informant", "tier": "damaging", "text": "GRANDPA_ROM passes the Static Bar's gossip to a Warden agent."}]},
+
+  "ghost_unknown": {"name": "???", "entity": "ghost_channel", "role": "Voice", "age": 0, "importance": 2,
+    "personality": "Silent until it isn't.", "wants": "Unknown.", "fears": "Unknown.",
+    "reports_to": null, "relations": [], "facts": [
+      {"id": "unknown_voice", "tier": "public", "text": "Something on the Ghost Channel only ever types '???'."},
+      {"id": "unknown_is_pearl", "tier": "explosive", "text": "The '???' on the Ghost Channel is Mother of Pearl, listening."}]},
+  "echo": {"name": "ECHO", "entity": "ghost_channel", "role": "Voice", "age": 0, "importance": 1,
+    "personality": "Repeats what others said, slightly changed.", "wants": "To be remembered.", "fears": "Being deleted.",
+    "reports_to": null, "relations": [], "facts": [
+      {"id": "echo_voice", "tier": "public", "text": "ECHO repeats things people said on the Ghost Channel."},
+      {"id": "echo_flatlined", "tier": "private", "text": "ECHO speaks with the voice of a runner who flatlined in 2058."}]}
+}
