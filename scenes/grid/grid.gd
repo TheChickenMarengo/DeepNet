@@ -28,6 +28,7 @@ const DISTRICT_SCRIPTS := {
 	&"sprawl": preload("res://scenes/grid/districts/sprawl_district.gd"),
 	&"harbour": preload("res://scenes/grid/districts/harbour_district.gd"),
 	&"deadzone": preload("res://scenes/grid/districts/deadzone_district.gd"),
+	&"strip": preload("res://scenes/grid/districts/strip_district.gd"),
 }
 const BUILD_MARGIN := 350.0     # build a district when you come this close to its edge
 const FREE_MARGIN := 600.0      # free it when you are further than this
@@ -40,6 +41,7 @@ const HIGHWAY_SPECS := [
 	{"color": Color(1.0, 0.3, 0.75), "points": [Vector3(150, 3.0, -60), Vector3(60, 20, -110), Vector3(-40, 26, -60), Vector3(-200, 30, -20)]},
 	{"color": Color(1.0, 0.31, 0.7), "to": &"sprawl", "points": [Vector3(-16, 3.0, 30), Vector3(-200, 35, 45), Vector3(-600, 45, 25), Vector3(-900, 35, -40), Vector3(-1080, 3.0, -92)]},
 	{"color": Color(0.24, 0.94, 0.82), "to": &"harbour", "points": [Vector3(16, 3.0, 30), Vector3(200, 35, 45), Vector3(600, 45, 25), Vector3(900, 35, -60), Vector3(1085, 3.0, -102)]},
+	{"color": Color(1.0, 0.82, 0.24), "to": &"strip", "points": [Vector3(0, 3.0, 40), Vector3(25, 30, 160), Vector3(15, 42, 330), Vector3(0, 30, 470), Vector3(0, 3.0, 548)]},
 	{"color": Color(0.71, 1.0, 0.42), "to": &"deadzone", "points": [Vector3(-24, 3.0, -16), Vector3(-90, 40, -200), Vector3(-110, 55, -500), Vector3(-60, 40, -800), Vector3(0, 3.0, -905)]},
 ]
 const TAP_COOLDOWN := 20.0
@@ -694,6 +696,15 @@ func _marker(n: Dictionary) -> void:
 			CityKit.prop(area, Vector3(9.0, 0.8, 2.0), Vector3(0, 6.0, -3.0), glow)
 			title = "EXCHANGE"
 			_assistant(area, Vector3(-2.6, 0, -2.0), "TALLY")
+		&"arena", &"casino", &"arcade":
+			# A venue door: a frame of moving light and a screen.
+			var vc: Color = {&"arena": Color(1.0, 0.4, 0.3), &"casino": Color(0.75, 0.3, 1.0), &"arcade": Color(0.4, 1.0, 1.0)}[n.kind]
+			var vm := CityKit.emissive(vc, 3.0)
+			for sd in [-1.0, 1.0]:
+				CityKit.solid(area, Vector3(0.7, 5.0, 0.7), Vector3(3.0 * sd, 2.5, -3.0), body)
+			CityKit.prop(area, Vector3(6.6, 0.5, 0.8), Vector3(0, 5.2, -3.0), vm)
+			CityKit.prop(area, Vector3(5.0, 2.6, 0.1), Vector3(0, 2.4, -3.3), CityKit.emissive(vc.darkened(0.4), 1.5))
+			title = {&"arena": "ARENA", &"casino": "CASINO", &"arcade": "ARCADE"}[n.kind]
 		&"shrine":
 			# A shrine of the Wire Saint: a turning glyph ring over a slab of light.
 			var amber := CityKit.emissive(Color(1.0, 0.72, 0.3), 3.0)

@@ -6,7 +6,7 @@ func before_each():
 	m = NetMap.load_default()
 
 func test_loads_four_districts_and_is_consistent():
-	assert_eq(m.districts.size(), 4)
+	assert_eq(m.districts.size(), 5)
 	assert_eq(m.validate(), PackedStringArray())
 
 func test_every_node_sits_in_its_district():
@@ -24,7 +24,7 @@ func test_route_is_shortest():
 
 func test_highways_link_districts():
 	var hw := m.highways()
-	assert_eq(hw.size(), 3)
+	assert_eq(hw.size(), 4)
 	for pair in hw:
 		assert_true(m.is_highway(pair[0], pair[1]))
 

@@ -282,5 +282,89 @@
       ]
     },
     "questions": []
+  },
+  "strip_concert": {
+    "title": "Pulse Hall // VOLT//AGE live",
+    "handles": {
+      "VOLT//AGE": "#ffd23c",
+      "FAN_99": "#ff6ab4",
+      "PROMOTER": "#ff5a4a",
+      "STAGE_AI": "#c0c8d8"
+    },
+    "ambient": [
+      [
+        "STAGE_AI",
+        "VOLT//AGE, live from a basement studio in meatspace, to 40,000 avatars."
+      ],
+      [
+        "FAN_99",
+        "THIS SONG!!!!"
+      ],
+      [
+        "VOLT//AGE",
+        "This one's for the runners. You know who you are."
+      ],
+      [
+        "PROMOTER",
+        "Merch drops after the set. Limited skins."
+      ],
+      [
+        "FAN_99",
+        "who's the persona with the chrome wings? so jealous"
+      ],
+      [
+        "STAGE_AI",
+        "Signal Nine thanks you for watching. Your attention has been recorded."
+      ]
+    ],
+    "reactions": {
+      "rep_high": [
+        [
+          "VOLT//AGE",
+          "Shout out to {name} in the crowd tonight."
+        ]
+      ]
+    },
+    "questions": []
+  },
+  "strip_karaoke": {
+    "title": "Lucky 8 // room 8",
+    "handles": {
+      "BENNY": "#ffd166",
+      "DJ_KILOWATT": "#ff4fb4",
+      "MAI": "#9fe8ff",
+      "RAT_KING": "#ff8a2a"
+    },
+    "ambient": [
+      [
+        "DJ_KILOWATT",
+        "Next up: somebody who should NOT be singing this!"
+      ],
+      [
+        "BENNY",
+        "Rooms by the hour! Bets on the side! Everyone wins! Mostly me!"
+      ],
+      [
+        "RAT_KING",
+        "Rustjaw's in room 4. Don't go in room 4."
+      ],
+      [
+        "MAI",
+        "Benny, the books. We need to talk about the books."
+      ],
+      [
+        "DJ_KILOWATT",
+        "My voice? All natural, baby. Don't look it up."
+      ]
+    ],
+    "reactions": {
+      "rich": [
+        [
+          "BENNY",
+          "{name}! My favourite customer! Room 8 is on the house. The drinks aren't. Kidding, there's no drinks, it's the DeepNet."
+        ]
+      ]
+    },
+    "questions": []
   }
 }

@@ -7,12 +7,14 @@
       "blurb": "Cheap shared hosting stacked high: forums, boards, small sites and chat lounges. Climb the server blocks."},
     "harbour": {"label": "Data Harbour", "center": [1150, 0, -150], "radius": 380, "color": "#3cf0d0",
       "blurb": "Online shopping and trade: the Bazaar, the Exchange, auctions, and data in stacked containers."},
+    "strip": {"label": "The Neon Strip", "center": [0, 0, 830], "radius": 320, "color": "#ffd23c",
+      "blurb": "Entertainment: live streams and the Arena, concerts, the casino, karaoke and the arcades."},
     "deadzone": {"label": "Dead Zone", "center": [0, 0, -1250], "radius": 380, "color": "#b6ff6a",
       "blurb": "The wreck of the internet from before 2041. Dead sites, ruins, the Wire Saint, and nobody's law."}
   },
   "nodes": [
     {"id": "core_plaza", "address": "core://uplink", "kind": "plaza", "district": "core", "pos": [0, 0, 20], "label": "Uplink Plaza",
-      "links": ["gate_kessler", "gate_transit", "gate_halberd", "core_jobs", "core_info", "core_mixer", "sprawl_safehouse", "harbour_market", "dead_landing"]},
+      "links": ["gate_kessler", "gate_transit", "gate_halberd", "core_jobs", "core_info", "core_mixer", "strip_arrivals", "sprawl_safehouse", "harbour_market", "dead_landing"]},
     {"id": "gate_kessler", "address": "kessler-mori.charter", "kind": "gate", "district": "core", "pos": [0, 2, -212], "label": "Kessler-Mori Financial",
       "host": "kessler_mori", "landmark": [0, 0, -260], "shape": "ziggurat", "color": "#ffc74d", "links": ["core_plaza"]},
     {"id": "gate_transit", "address": "transit.civic", "kind": "gate", "district": "core", "pos": [-150, 2, -170], "label": "Civic Transit Authority",
@@ -24,13 +26,14 @@
     {"id": "core_info", "address": "core://spire-alley", "kind": "info", "district": "core", "pos": [-62, 0, -95], "label": "Pinned Post: Spire Alley", "links": ["core_plaza"]},
 
     {"id": "sprawl_safehouse", "address": "home://you", "kind": "safehouse", "district": "sprawl", "pos": [-1100, 0, -100], "label": "Your Server",
-      "links": ["core_plaza", "sprawl_chat", "gate_redline", "gate_rustjaw", "sprawl_info", "sprawl_pawn"]},
+      "links": ["core_plaza", "sprawl_chat", "gate_redline", "gate_rustjaw", "sprawl_info", "sprawl_pawn", "sprawl_arcade"]},
     {"id": "sprawl_chat", "address": "tangle://static-lounge", "kind": "chat", "district": "sprawl", "pos": [-1185, 0, -205], "label": "The Static Lounge", "links": ["sprawl_safehouse"]},
     {"id": "gate_redline", "address": "redline.clinic", "kind": "gate", "district": "sprawl", "pos": [-1260, 2, -60], "label": "Redline Clinic", "host": "redline",
       "landmark": [-1310, 0, -40], "shape": "crystal", "color": "#ff4d99", "links": ["sprawl_safehouse"]},
     {"id": "gate_rustjaw", "address": "rustjaw.gang", "kind": "gate", "district": "sprawl", "pos": [-1040, 2, -330], "label": "Rustjaw Collective", "host": "rustjaw",
       "landmark": [-1020, 0, -380], "shape": "scrap", "color": "#ff8a2a", "links": ["sprawl_safehouse"]},
     {"id": "sprawl_pawn", "address": "tangle://pawn-data", "kind": "bazaar", "district": "sprawl", "pos": [-1080, 0, -230], "label": "Pawn // Data", "links": ["sprawl_safehouse"]},
+    {"id": "sprawl_arcade", "address": "tangle://rewind", "kind": "arcade", "district": "sprawl", "pos": [-1230, 0, -140], "label": "Rewind Arcade", "links": ["sprawl_safehouse"]},
     {"id": "sprawl_info", "address": "tangle://board-row", "kind": "info", "district": "sprawl", "pos": [-1220, 0, -310], "label": "Board Row", "links": ["sprawl_safehouse"]},
 
     {"id": "harbour_market", "address": "harbour://exchange", "kind": "market", "district": "harbour", "pos": [1100, 0, -110], "label": "Harbour Exchange",
@@ -39,6 +42,14 @@
     {"id": "harbour_broker", "address": "harbour://broker", "kind": "broker", "district": "harbour", "pos": [1210, 0, -240], "label": "The Broker", "links": ["harbour_market"]},
     {"id": "harbour_jobs", "address": "harbour://gigs", "kind": "jobs", "district": "harbour", "pos": [1040, 0, -30], "label": "Dockside Gig Board", "links": ["harbour_market"]},
     {"id": "harbour_info", "address": "harbour://crane-nine", "kind": "info", "district": "harbour", "pos": [1250, 0, -60], "label": "Pinned Post: Crane Nine", "links": ["harbour_market"]},
+
+    {"id": "strip_arrivals", "address": "strip://arrivals", "kind": "plaza", "district": "strip", "pos": [0, 0, 570], "label": "Strip Arrivals",
+      "links": ["core_plaza", "strip_arena", "strip_concert", "strip_casino", "strip_karaoke", "strip_arcade"]},
+    {"id": "strip_arena", "address": "strip://arena", "kind": "arena", "district": "strip", "pos": [-130, 0, 760], "label": "The Arena (live runner streams)", "links": ["strip_arrivals"]},
+    {"id": "strip_concert", "address": "strip://pulse-hall", "kind": "chat", "district": "strip", "pos": [140, 0, 720], "label": "Pulse Hall (live concert)", "links": ["strip_arrivals"]},
+    {"id": "strip_casino", "address": "strip://black-orchid", "kind": "casino", "district": "strip", "pos": [-110, 0, 960], "label": "The Black Orchid", "links": ["strip_arrivals"]},
+    {"id": "strip_karaoke", "address": "strip://lucky8", "kind": "chat", "district": "strip", "pos": [150, 0, 960], "label": "Lucky 8 Karaoke", "links": ["strip_arrivals"]},
+    {"id": "strip_arcade", "address": "strip://megaplay", "kind": "arcade", "district": "strip", "pos": [10, 0, 1060], "label": "MEGAPLAY Arcade", "links": ["strip_arrivals"]},
 
     {"id": "dead_landing", "address": "dead://last-stable", "kind": "plaza", "district": "deadzone", "pos": [0, 0, -930], "label": "Last Stable Node",
       "links": ["core_plaza", "dead_info", "dead_chat", "gate_commons", "gate_friendloop", "gate_mutual", "shrine_landing", "shrine_deep"]},
