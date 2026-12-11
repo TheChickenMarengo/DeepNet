@@ -3,7 +3,7 @@
 Preview: an internet city. Lore and intel (dig up secrets, sell them, blackmail people, leak them), walk-in buildings
 (your server, lounges, markets, the casino, the Arena, arcades), goods trading, security deckers, the Dead Zone's ruins
 and the Neon Strip. Now with data storms, blackouts, graffiti and sprays (press T), and trophies.
-Built from main at 2a34b95 with Godot 4.7.2.
+Built from main at 87afdf8 with Godot 4.7.2.
 Tap a zip, then the download button.
 
 - **Windows:** DeepNet-windows.zip. Unzip, run DeepNet.exe. If SmartScreen warns: "More info", then "Run anyway".
