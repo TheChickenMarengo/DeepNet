@@ -46,8 +46,10 @@ func _build() -> void:
 			b.position = p + Vector3(0, h + 1.5, 0)
 			add_child(b)
 		if r() < 0.3:
-			add_sign(SIGNS[sign_i % SIGNS.size()], p + Vector3(0, minf(h * 0.5, 30.0) + r() * 10.0, sz * 0.5 + 0.3),
+			var ad := add_sign(SIGNS[sign_i % SIGNS.size()], p + Vector3(0, minf(h * 0.5, 30.0) + r() * 10.0, sz * 0.5 + 0.3),
 				Color.from_hsv(r(), 0.85, 1.0), r() < 0.5)
+			if sign_i % 3 == 0:
+				ad.add_to_group(&"ad_follow")
 			sign_i += 1
 	Decor.holo_statue(self, to_local_pos(Vector3(60, 0, 70)), Color(1.0, 0.82, 0.45), "SÉRAPHINE VALCOURT // FOREVER, BEAUTIFULLY")
 	# Caches float on the Core's own highways: grab them as you ride past.

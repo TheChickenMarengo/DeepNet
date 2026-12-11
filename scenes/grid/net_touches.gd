@@ -18,6 +18,7 @@ var _flicker_t := 3.0
 var _ad: Label3D
 var _ad_left := 0.0
 var _offline: Array = []      # [node, seconds until back]
+var scatter := 0.0            # seconds the cookie drones keep away (you dashed through them)
 
 
 func setup(g: Grid) -> void:
@@ -76,6 +77,12 @@ func _process(delta: float) -> void:
 	_t += delta
 	var on := tracked_here()
 	var p := grid.persona.global_position
+	# Dash through the cookie drones and they scatter, then drift back.
+	if grid.persona.move_state == &"dash" or grid.persona.velocity.length() > 24.0:
+		if scatter <= 0.0 and on:
+			Sfx.play(self, &"blip", -16.0, 1.8)
+		scatter = 2.5
+	scatter = maxf(0.0, scatter - delta)
 	for i in drones.size():
 		var d := drones[i]
 		if on and not d.visible:
@@ -83,7 +90,8 @@ func _process(delta: float) -> void:
 		d.visible = on
 		if on:
 			var a := _t * 0.7 + TAU * i / drones.size()
-			var want := p + Vector3(cos(a) * 1.8, 3.1 + sin(_t * 2.0 + i) * 0.3, sin(a) * 1.8)
+			var r := 1.8 + scatter * 5.0
+			var want := p + Vector3(cos(a) * r, 3.1 + sin(_t * 2.0 + i) * 0.3 + scatter * 2.5, sin(a) * r)
 			d.global_position = d.global_position.lerp(want, minf(1.0, delta * 2.0))
 			d.look_at(p + Vector3(0, 1.5, 0), Vector3.UP, true)
 	_tick_ad(delta, on, p)
@@ -176,8 +184,33 @@ static func assistant(parent: Node3D, pos: Vector3, name: String, role: String) 
 	return root
 
 
-## Koi swim lazy loops; hologram trees sway a little.
+## Koi swim lazy loops; hologram trees sway, and ripple when you walk past;
+## doors open as you come near; ads turn to watch you; trophies spin.
 func _tick_decor() -> void:
+	var p := grid.persona.global_position
+	var dt := get_process_delta_time()
+	for v in get_tree().get_nodes_in_group(&"facade_veil"):
+		var near: bool = (v as Node3D).global_position.distance_to(p) < 7.0
+		var was: bool = v.get_meta("open", false)
+		if near != was:
+			v.set_meta("open", near)
+			if near:
+				Sfx.play(self, &"blip", -14.0, 1.3)
+		var m := v.material_override as ShaderMaterial
+		if m:
+			var e: float = m.get_shader_parameter("energy")
+			m.set_shader_parameter("energy", move_toward(e, 0.04 if near else 0.35, dt * 1.5))
+		v.scale.y = move_toward(v.scale.y, 0.08 if near else 1.0, dt * 3.0)
+		v.position.y = 2.0 + (1.0 - v.scale.y) * 1.9
+	for a in get_tree().get_nodes_in_group(&"ad_follow"):
+		var to: Vector3 = p - a.global_position
+		if Vector2(to.x, to.z).length() < 70.0:
+			var base: float = a.get_meta("base_yaw", a.rotation.y)
+			a.set_meta("base_yaw", base)
+			var want := clampf(wrapf(atan2(to.x, to.z) - base, -PI, PI), -0.7, 0.7)
+			a.rotation.y = lerp_angle(a.rotation.y, base + want, dt * 2.0)
+	for tr in get_tree().get_nodes_in_group(&"trophies"):
+		tr.rotation.y += dt * 0.8
 	for k in get_tree().get_nodes_in_group(&"koi"):
 		var c: Vector3 = k.get_meta("centre")
 		var a: float = _t * 0.35 + float(k.get_meta("phase"))
@@ -186,3 +219,12 @@ func _tick_decor() -> void:
 		k.rotation.y = -a
 	for t in get_tree().get_nodes_in_group(&"holo_sway"):
 		t.rotation.z = sin(_t * 0.8 + t.position.x * 0.1) * 0.03
+		var near: bool = (t as Node3D).global_position.distance_to(p) < 6.0
+		var ripple: float = t.get_meta("ripple", 0.0)
+		if near and ripple <= 0.0:
+			ripple = 1.0
+		ripple = maxf(0.0, ripple - dt * 0.8)
+		t.set_meta("ripple", ripple if near or ripple > 0.0 else 0.0)
+		var s := 1.0 + sin(_t * 9.0) * 0.08 * ripple
+		t.scale = Vector3(s, 1.0 + sin(_t * 9.0 + 1.0) * 0.06 * ripple, s)
+		t.rotation.y += dt * 1.5 * ripple

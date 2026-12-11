@@ -32,6 +32,10 @@ func _build() -> void:
 			var sz := 12.0 + r() * 8.0
 			var h := 4.0 + pow(r(), 1.3) * 18.0
 			var block := CityKit.solid(self, Vector3(sx, h, sz), c + Vector3(0, h * 0.5, 0), wall)
+			# Street art on the street faces: tags and sprays (hash-picked, layout dice untouched).
+			var gk := hash(Vector2i(gx, gz) * 7)
+			Graffiti.dress_wall(self, c + Vector3(0, 0, sz * 0.5), Vector3(0, 0, 1), sx, h, gk, 0.45, 0.3)
+			Graffiti.dress_wall(self, c + Vector3(-sx * 0.5, 0, 0), Vector3(-1, 0, 0), sz, h, gk >> 3, 0.25, 0.2)
 			CityKit.prop(self, Vector3(sx + 0.3, 0.4, sz + 0.3), c + Vector3(0, h, 0), trim if r() < 0.4 else roof)
 			# Server status lights down one side (hash-picked, so the layout's dice don't change).
 			var hv := absi(hash(Vector2i(gx, gz)))
