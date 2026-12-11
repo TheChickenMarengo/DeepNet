@@ -16,6 +16,8 @@ signal node_discovered(node_id: StringName)
 signal traveled(node_id: StringName)
 signal district_entered(district_id: StringName)
 signal node_used(node_id: StringName)
+## Someone to talk to: {room, handle} (room "assistant" for AI assistants).
+signal talk_used(info: Dictionary)
 signal courier_tick(seconds_left: float, target_label: String)
 signal career_changed
 
@@ -159,6 +161,10 @@ func try_interact() -> bool:
 	if _near.is_empty():
 		return false
 	var n: Dictionary = _near
+	if n.kind == &"talk":
+		if career:
+			talk_used.emit(n)
+		return false
 	if career and n.kind != &"gate" and n.kind != &"plaza":
 		node_used.emit(n.id)
 		return false
@@ -639,7 +645,7 @@ func _marker(n: Dictionary) -> void:
 			CityKit.solid(area, Vector3(2.4, 3.0, 0.8), Vector3(0, 1.5, -2.5), body)
 			CityKit.prop(area, Vector3(2.0, 1.4, 0.05), Vector3(0, 2.1, -2.08), CityKit.emissive(Color(0.3, 1.0, 0.5), 2.5))
 			title = "GIGS"
-			NetTouches.assistant(area, Vector3(2.6, 0, -2.2), "GIGI", "licensed gig assistant")
+			_assistant(area, Vector3(2.6, 0, -2.2), "GIGI")
 		&"info":
 			var shard := MeshInstance3D.new()
 			var pm := PrismMesh.new()
@@ -659,13 +665,13 @@ func _marker(n: Dictionary) -> void:
 			CityKit.solid(area, Vector3(7, 4.5, 6), Vector3(0, 2.25, -6.0), body)
 			CityKit.prop(area, Vector3(2.0, 3.0, 0.1), Vector3(0, 1.5, -2.94), CityKit.emissive(Color(1.0, 0.7, 0.3), 2.0))
 			title = "YOUR SERVER"
-			NetTouches.assistant(area, Vector3(2.8, 0, -3.0), "HOMEBOT", "your server's assistant")
+			_assistant(area, Vector3(2.8, 0, -3.0), "HOMEBOT")
 		&"market":
 			for s in [-1.0, 1.0]:
 				CityKit.solid(area, Vector3(0.8, 6.0, 0.8), Vector3(4.0 * s, 3.0, -3.0), body)
 			CityKit.prop(area, Vector3(9.0, 0.8, 2.0), Vector3(0, 6.0, -3.0), glow)
 			title = "EXCHANGE"
-			NetTouches.assistant(area, Vector3(-2.6, 0, -2.0), "TALLY", "licensed exchange clerk")
+			_assistant(area, Vector3(-2.6, 0, -2.0), "TALLY")
 		&"bazaar":
 			# Market stalls: awnings of light, each with its clerk.
 			for k in 3:
@@ -675,7 +681,10 @@ func _marker(n: Dictionary) -> void:
 			var mk := Trade.market(String(n.id))
 			for k in (mk.get("clerks", []) as Array).size():
 				var cl: Array = mk.clerks[k]
-				NetTouches.assistant(area, Vector3(-4.0 + k * 8.0, 0, -4.2), cl[0], cl[1])
+				if Lounges.assistant(cl[0]).is_empty():
+					NetTouches.assistant(area, Vector3(-4.0 + k * 8.0, 0, -4.2), cl[0], cl[1])
+				else:
+					_assistant(area, Vector3(-4.0 + k * 8.0, 0, -4.2), cl[0])
 			title = "MARKET"
 		&"broker":
 			CityKit.solid(area, Vector3(1.6, 7.0, 1.6), Vector3(0, 3.5, -3.0), body)
@@ -696,6 +705,19 @@ func _marker(n: Dictionary) -> void:
 	light.position.y = 3
 	area.add_child(light)
 	_markers.append(area)
+
+
+## A licensed AI assistant you can talk to (and try to jailbreak).
+func _assistant(parent: Node3D, pos: Vector3, name: String) -> void:
+	NetTouches.assistant(parent, pos, name, String(Lounges.assistant(name).get("role", "assistant")))
+	var t := LoungeScene.talk_area(parent, pos, {"id": "talk:assistant:" + name, "kind": &"talk", "room": "assistant", "handle": name, "label": name})
+	_wire_talker(t)
+
+
+func _wire_talker(t: Area3D) -> void:
+	var info: Dictionary = t.get_meta("talk")
+	t.body_entered.connect(func(b): if b is Persona: _near = info)
+	t.body_exited.connect(func(b): if b is Persona and not _near.is_empty() and _near.id == info.id: _near = {})
 
 
 func _node_area(n: Dictionary, radius: float) -> Area3D:
@@ -836,6 +858,8 @@ func _ensure_district(did: StringName) -> void:
 	add_child(d)
 	districts[did] = d
 	_spawn_caches(d)
+	for t in d.talkers:
+		_wire_talker(t)
 	if _skylines.has(did):
 		_skylines[did].visible = false
 	for r in d.rails:

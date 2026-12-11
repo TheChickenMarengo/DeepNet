@@ -12,7 +12,7 @@
   },
   "nodes": [
     {"id": "core_plaza", "address": "core://uplink", "kind": "plaza", "district": "core", "pos": [0, 0, 20], "label": "Uplink Plaza",
-      "links": ["gate_kessler", "gate_transit", "gate_halberd", "core_jobs", "core_info", "sprawl_safehouse", "harbour_market", "dead_landing"]},
+      "links": ["gate_kessler", "gate_transit", "gate_halberd", "core_jobs", "core_info", "core_mixer", "sprawl_safehouse", "harbour_market", "dead_landing"]},
     {"id": "gate_kessler", "address": "kessler-mori.charter", "kind": "gate", "district": "core", "pos": [0, 2, -212], "label": "Kessler-Mori Financial",
       "host": "kessler_mori", "landmark": [0, 0, -260], "shape": "ziggurat", "color": "#ffc74d", "links": ["core_plaza"]},
     {"id": "gate_transit", "address": "transit.civic", "kind": "gate", "district": "core", "pos": [-150, 2, -170], "label": "Civic Transit Authority",
@@ -20,6 +20,7 @@
     {"id": "gate_halberd", "address": "halberd.sec", "kind": "gate", "district": "core", "pos": [130, 2, -200], "label": "Halberd Security",
       "landmark": [150, 0, -230], "shape": "monolith", "color": "#ff2640", "links": ["core_plaza"]},
     {"id": "core_jobs", "address": "core://gigs", "kind": "jobs", "district": "core", "pos": [55, 0, -30], "label": "Core Gig Board", "links": ["core_plaza"]},
+    {"id": "core_mixer", "address": "core://mezzanine", "kind": "chat", "district": "core", "pos": [-90, 0, 60], "label": "The Mezzanine", "links": ["core_plaza"]},
     {"id": "core_info", "address": "core://spire-alley", "kind": "info", "district": "core", "pos": [-62, 0, -95], "label": "Pinned Post: Spire Alley", "links": ["core_plaza"]},
 
     {"id": "sprawl_safehouse", "address": "home://you", "kind": "safehouse", "district": "sprawl", "pos": [-1100, 0, -100], "label": "Your Server",

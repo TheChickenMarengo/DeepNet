@@ -10,6 +10,8 @@ var map: NetMap
 var dice: Dice
 var signs: Array[Label3D] = []   # for flicker events
 var rails: Array[Path3D] = []
+## People you can walk up to and talk to (Grid wires up their areas).
+var talkers: Array[Area3D] = []
 
 
 func setup(p_map: NetMap, district_id: StringName, seed_value: int) -> District:
@@ -24,6 +26,9 @@ func setup(p_map: NetMap, district_id: StringName, seed_value: int) -> District:
 
 func build() -> void:
 	_build()
+	for nid in map.nodes_in(id):
+		if map.node(nid).kind == &"chat" and not Lounges.people(String(nid)).is_empty():
+			LoungeScene.build(self, map.node(nid))
 
 
 func _build() -> void:
@@ -56,6 +61,9 @@ func is_clear(p: Vector3, node_room := 24.0, landmark_room := 70.0) -> bool:
 		if Vector2(w.x - n.pos.x, w.z - n.pos.z).length() < node_room:
 			return false
 		if n.has("landmark") and Vector2(w.x - n.landmark.x, w.z - n.landmark.z).length() < landmark_room:
+			return false
+		# Lounges spread out behind their chat node.
+		if n.kind == &"chat" and Vector2(w.x - n.pos.x, w.z - (n.pos.z - 17.0)).length() < 15.0 + node_room * 0.5:
 			return false
 	for seg in Grid.HIGHWAY_SPECS:
 		var pts: Array = seg.points

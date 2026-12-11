@@ -62,7 +62,7 @@ func _build() -> void:
 	_links_between_roofs(roofs, trim)
 	for nid in map.nodes_in(id):
 		var k: StringName = map.node(nid).kind
-		if k == &"safehouse" or k == &"chat":
+		if k == &"safehouse":
 			loiterers(map.node(nid).pos, 3)
 	LoreScenery.district_staff(self)
 

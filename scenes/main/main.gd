@@ -326,6 +326,7 @@ func _hook_career_grid(g: Grid) -> void:
 	city_hud.job = current_job
 	ui.add_child(city_hud)
 	g.node_used.connect(open_node_panel)
+	g.talk_used.connect(open_talk)
 	g.career_changed.connect(_refresh_grid_hint)
 	g.courier_tick.connect(func(left, target):
 		if is_instance_valid(grid_message):
@@ -345,6 +346,15 @@ func open_node_panel(nid: StringName) -> void:
 	var g: Grid = world
 	var n := g.map.node(nid)
 	_show_node_panel(NodePanels.make(n.kind, n, career))
+
+
+## Talk to someone in a lounge, or an AI assistant at a kiosk.
+func open_talk(info: Dictionary) -> void:
+	if state != &"grid" or career == null or is_instance_valid(node_panel) or not (world is Grid):
+		return
+	var p := TalkPanel.new().open_talk(String(info.room), String(info.handle))
+	p.setup(String(info.handle), career)
+	_show_node_panel(p)
 
 
 ## Your intel files, from your server or the Esc menu.
