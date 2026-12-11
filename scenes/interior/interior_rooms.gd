@@ -196,34 +196,116 @@ static func _plant(s: Node3D, pos: Vector3, col: Color) -> void:
 
 # --- the rooms -----------------------------------------------------------------
 
-## Your server: a private room. Terminal (save, heal, deck, training), the
-## intel wall, storage racks, HOMEBOT, a window on the Tangle.
+## Your server: a private room that grows with your server tier, in your
+## colour theme. Terminal (save, heal, deck, training), the intel wall, the
+## decorating console, storage racks, the trophy wall, HOMEBOT, and whatever
+## you've bought (Home).
 static func _server(s: InteriorScene) -> void:
-	var col := Color(1.0, 0.65, 0.3)
-	_shell(s, Vector3(20, 7, 18), col, "YOUR SERVER // home://you", Color(0.05, 0.04, 0.04), Color(0.06, 0.05, 0.05), 0.6)
+	var c := s.career
+	var col := Home.theme_colour(c)
+	var size := Home.size(c)
+	_shell(s, size, col, "YOUR SERVER // home://%s" % (c.name.to_lower() if c else "you"), Color(0.05, 0.04, 0.04), Color(0.06, 0.05, 0.05), 0.6)
+	var hx := size.x * 0.5
+	var hz := size.z * 0.5
 	# Terminal desk with three screens.
-	CityKit.solid(s, Vector3(5, 0.9, 1.4), Vector3(-5, 0.45, -6.5), CityKit.dark(Color(0.08, 0.07, 0.07)))
+	CityKit.solid(s, Vector3(5, 0.9, 1.4), Vector3(-hx + 5, 0.45, -hz + 2.5), CityKit.dark(Color(0.08, 0.07, 0.07)))
 	for k in 3:
-		_screen(s, Vector3(-6.6 + k * 1.6, 1.9, -7.0), 0.0, 1.4, 0.9, col, ["SAVE // HEAL", "DECK // TRAIN", "HEIST BOARD"][k], 20)
-	s.add_use(Vector3(-5, 1, -5.4), {"kind": "panel", "panel": "safehouse", "label": "Terminal"})
-	# The intel wall: a big screen of pinned faces and lines.
-	_screen(s, Vector3(5, 3.2, -8.9), 0.0, 7.0, 3.6, Color(0.4, 1.0, 0.6), "INTEL // people · companies · secrets\n%d on file" % Intel.dossier(s.career).size() if s.career else "INTEL", 44)
-	s.add_use(Vector3(5, 1, -7.2), {"kind": "panel", "panel": "intel", "label": "Intel wall"})
+		_screen(s, Vector3(-hx + 3.4 + k * 1.6, 1.9, -hz + 2.0), 0.0, 1.4, 0.9, col, ["SAVE // HEAL", "DECK // TRAIN", "HEIST BOARD"][k], 20)
+	s.add_use(Vector3(-hx + 5, 1, -hz + 3.6), {"kind": "panel", "panel": "safehouse", "label": "Terminal"})
+	# The intel wall.
+	_screen(s, Vector3(hx - 5, 3.2, -hz + 0.1), 0.0, 7.0, 3.6, Color(0.4, 1.0, 0.6), "INTEL // people · companies · secrets\n%d on file" % (Intel.dossier(c).size() if c else 0), 44)
+	s.add_use(Vector3(hx - 5, 1, -hz + 1.8), {"kind": "panel", "panel": "intel", "label": "Intel wall"})
+	# The decorating console: upgrades, furniture, themes, pets.
+	CityKit.solid(s, Vector3(1.4, 1.1, 1.0), Vector3(hx - 1.5, 0.55, hz - 5.0), CityKit.dark(Color(0.07, 0.07, 0.08)))
+	_screen(s, Vector3(hx - 1.5, 1.6, hz - 5.0 - 0.52), 0.0, 1.2, 0.7, Color(1.0, 0.85, 0.4), "DECORATE", 22)
+	s.add_use(Vector3(hx - 2.6, 1, hz - 5.0), {"kind": "panel", "panel": "home", "label": "Decorate"})
 	# Storage racks along the left wall, lit by how full they are.
-	var full := float(Trade.used_space(s.career)) / Trade.SPACE if s.career else 0.0
-	for k in 4:
-		CityKit.solid(s, Vector3(1.2, 4.0, 2.2), Vector3(-9.0, 2.0, -3.0 + k * 2.6), CityKit.dark(Color(0.05, 0.05, 0.06)))
+	var full := float(Trade.used_space(c)) / Trade.space(c) if c else 0.0
+	var racks := 4 + Home.tier(c) * 2
+	for k in racks:
+		var z := -hz + 5.5 + k * 2.6
+		if z > hz - 4.0:
+			break
+		CityKit.solid(s, Vector3(1.2, 4.0, 2.2), Vector3(-hx + 1.0, 2.0, z), CityKit.dark(Color(0.05, 0.05, 0.06)))
 		for j in 6:
-			var lit := (k * 6 + j) < int(full * 24.0)
-			CityKit.prop(s, Vector3(0.05, 0.25, 1.6), Vector3(-8.37, 0.6 + j * 0.6, -3.0 + k * 2.6), CityKit.emissive(Color(0.3, 1.0, 0.5) if lit else Color(0.2, 0.3, 0.3), 2.0 if lit else 0.5))
-	# A window on the Tangle (a live feed of the skyline).
-	_screen(s, Vector3(9.4, 3.0, 0), -PI * 0.5, 9.0, 3.5, Color(1.0, 0.4, 0.75), "▙▟▙▟▟▙▟▙▙▟▟▙▟▙▟▙\n▟▙▟▙▙▟▙▟▟▙▙▟▙▟▙▟\nTHE TANGLE // live view", 60)
-	_sofa(s, Vector3(5, 0, 3.5), PI, col)
-	_table(s, Vector3(5, 0, 1.8), col, 0.6)
-	_plant(s, Vector3(8.4, 0, 7.5), Color(0.4, 1.0, 0.7))
-	_plant(s, Vector3(-8.4, 0, 7.5), Color(1.0, 0.5, 0.9))
-	NetTouches.assistant(s, Vector3(0, 0, -6.5), "HOMEBOT", "your server's assistant")
-	s.add_use(Vector3(0, 1, -6.5), {"kind": "talk", "room": "assistant", "handle": "HOMEBOT", "label": "HOMEBOT"})
+			var lit := (k * 6 + j) < int(full * racks * 6.0)
+			CityKit.prop(s, Vector3(0.05, 0.25, 1.6), Vector3(-hx + 1.63, 0.6 + j * 0.6, z), CityKit.emissive(Color(0.3, 1.0, 0.5) if lit else Color(0.2, 0.3, 0.3), 2.0 if lit else 0.5))
+	# A view of the Tangle (or the High Stack, if you've paid for it).
+	if not Home.owns(c, "stack_window"):
+		_screen(s, Vector3(hx - 0.1, 3.0, 0), -PI * 0.5, 8.0, 3.5, Color(1.0, 0.4, 0.75), "▙▟▙▟▟▙▟▙▙▟▟▙▟▙▟▙\n▟▙▟▙▙▟▙▟▟▙▙▟▙▟▙▟\nTHE TANGLE // live view", 60)
+	# The trophy wall: relics, badges, sigils.
+	var tro := Home.trophies(c) if c else []
+	_screen(s, Vector3(-hx + 0.1, 5.0 if size.y > 7.5 else 4.6, 2.0), PI * 0.5, 7.0, 2.0, Color(1.0, 0.84, 0.42),
+		"TROPHIES\n" + ("\n".join(tro.slice(0, 6)) if not tro.is_empty() else "nothing yet. go and win something."), 26)
+	NetTouches.assistant(s, Vector3(0, 0, -hz + 2.5), "HOMEBOT", "your server's assistant")
+	s.add_use(Vector3(0, 1, -hz + 2.5), {"kind": "talk", "room": "assistant", "handle": "HOMEBOT", "label": "HOMEBOT"})
+	_plant(s, Vector3(hx - 1.6, 0, hz - 1.6), col.lightened(0.3))
+	if c:
+		for item in c.flags.get("home_items", []):
+			_home_item(s, String(item), col, size)
+
+
+## One bought item, placed by its fractions of the room.
+static func _home_item(s: InteriorScene, item: String, col: Color, size: Vector3) -> void:
+	var at: Array = Home.ITEMS[item].at
+	var p := Vector3(float(at[0]) * size.x, 0, float(at[1]) * size.z)
+	match item:
+		"neon_sofa":
+			_sofa(s, p + Vector3(0, 0, 1.6), PI, col)
+			_sofa(s, p + Vector3(0, 0, -1.6), 0.0, col)
+			_table(s, p, col, 0.7)
+		"koi_tank":
+			var tank := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = 1.4
+			cm.bottom_radius = 1.4
+			cm.height = 3.6
+			tank.mesh = cm
+			tank.material_override = CityKit.additive(Color(0.3, 0.7, 1.0), 0.25, 0.0)
+			tank.position = p + Vector3(0, 1.8, 0)
+			s.add_child(tank)
+			for k in 3:
+				var koi := Decor.koi(s, p + Vector3(0, 1.2 + k * 0.8, 0), Decor.TREE_COLOURS[k], k * 3 + 1)
+				koi.set_meta("radius", 0.8)
+				koi.scale = Vector3.ONE * 0.4
+				koi.position = p + Vector3(0.8, 1.2 + k * 0.8, 0)
+		"tree_grove":
+			for k in 3:
+				Decor.holo_tree(s, p + Vector3((k - 1) * 1.4, 0, (k % 2) * 1.0), Decor.TREE_COLOURS[k + 1], 2.4 + k * 0.4, k + 40)
+		"news_wall":
+			_screen(s, p + Vector3(0, 4.2, 0.12), 0.0, 9.0, 2.6, col, "YOUR FEED\n" + "\n".join((s.career.news() if s.career else []).slice(0, 3)), 30)
+		"name_sign":
+			var l := CityKit.sign_label(s, (s.career.name if s.career else "RUNNER").to_upper(), p + Vector3(0, 5.2, -0.15), col, 200)
+			l.pixel_size = 0.014
+			l.rotation.y = PI
+		"arcade_cab":
+			CityKit.solid(s, Vector3(1.4, 2.3, 1.1), p + Vector3(0, 1.15, 0), CityKit.dark(Color(0.05, 0.05, 0.08)))
+			_screen(s, p + Vector3(0.57, 1.6, 0), PI * 0.5, 1.0, 0.8, Color(0.4, 1.0, 1.0), "ICEBREAKER", 18)
+			s.add_use(p + Vector3(1.6, 1, 0), {"kind": "panel", "panel": "arcade", "label": "Your cabinet"})
+		"floor_glow":
+			var faint := CityKit.emissive(col, 1.6)
+			for k in 7:
+				CityKit.prop(s, Vector3(5.0 - k * 0.5, 0.02, 0.06), p + Vector3(0, 0.02, -1.5 + k * 0.5), faint)
+				CityKit.prop(s, Vector3(0.06, 0.02, 3.0 - k * 0.3), p + Vector3(-2.0 + k * 0.6, 0.02, 0), faint)
+		"orb_lamps":
+			for k in 5:
+				var a := TAU * k / 5.0
+				var orb := MeshInstance3D.new()
+				var sm := SphereMesh.new()
+				sm.radius = 0.25
+				sm.height = 0.5
+				orb.mesh = sm
+				orb.material_override = CityKit.emissive(col.lightened(0.3), 4.0)
+				orb.position = Vector3(cos(a) * size.x * 0.3, size.y - 1.6, sin(a) * size.z * 0.3)
+				s.add_child(orb)
+				var light := OmniLight3D.new()
+				light.light_color = col
+				light.light_energy = 0.6
+				light.omni_range = 6.0
+				light.position = orb.position
+				s.add_child(light)
+		"stack_window":
+			_screen(s, p + Vector3(-0.1, 3.4, 0), -PI * 0.5, 9.0, 4.0, Color(1.0, 0.8, 0.4), "          ▄▄▄\n         ▟███▙\n        ▟█████▙\n          ▀▀▀\nTHE HIGH STACK // gold over the void", 48)
 
 
 ## A chat lounge: booths and sofas, walls of scrolling chat, a moderator's

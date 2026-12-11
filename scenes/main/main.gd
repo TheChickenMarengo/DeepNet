@@ -303,6 +303,8 @@ func show_grid() -> void:
 	mark.rotation_degrees.y = 180.0
 	g.persona.pivot.add_child(mark)
 	_hook_career_grid(g)
+	if career:
+		_add_pet(g, g.persona)
 	var hint := "M opens the DeepNet map. Kessler-Mori's gold ziggurat is straight ahead: press E at its gate. Jump up at a launch pad to ride a highway to another district."
 	if career:
 		hint = "M opens the map · E uses what you're standing at · %s" % ("follow the compass to your job's gate" if current_job else "find a job kiosk")
@@ -327,6 +329,7 @@ func _hook_career_grid(g: Grid) -> void:
 	ui.add_child(city_hud)
 	g.node_used.connect(open_node_panel)
 	g.talk_used.connect(open_talk)
+	g.hunters.caught.connect(_on_hunter_caught)
 	g.career_changed.connect(_refresh_grid_hint)
 	g.courier_tick.connect(func(left, target):
 		if is_instance_valid(grid_message):
@@ -358,6 +361,26 @@ func _in_city() -> bool:
 var interior_node: StringName = &""
 
 
+## A bounty hunter caught you: pay, or fight. Losing wakes you up on your server.
+func _on_hunter_caught(info: Dictionary) -> void:
+	if not _in_city() or career == null:
+		return
+	if is_instance_valid(node_panel):
+		close_node_panel()
+	var p := HunterPanel.new().for_hunter(info)
+	p.setup("Caught: %s" % info.name, career)
+	_show_node_panel(p)
+	p.sent_home.connect(func():
+		close_node_panel()
+		enter_interior(&"sprawl_safehouse"))
+
+
+## Your pet daemon follows your persona (Home).
+func _add_pet(where: Node3D, who: Node3D) -> void:
+	if career and Home.pet(career) != "":
+		where.add_child(PetDaemon.make(Home.pet(career), who))
+
+
 ## Walk into a building (lounge, market, your server...). Inside, E uses
 ## things and talks to people; the door brings you back out.
 func enter_interior(nid: StringName) -> void:
@@ -380,6 +403,7 @@ func enter_interior(nid: StringName) -> void:
 		_show_node_panel(NodePanels.make(kind, {"id": at, "label": pn.get("label", "")}, career)))
 	s.talk_used.connect(open_talk)
 	s.exit_requested.connect(leave_interior)
+	_add_pet(s, s.persona)
 	grid_message = ThemeUtil.label("%s · walk up to people and things and press E · the glowing door leads out" % n.label, 16, ThemeUtil.INK)
 	grid_message.position = Vector2(24, 20)
 	grid_message.theme = ThemeUtil.theme()

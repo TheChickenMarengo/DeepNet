@@ -62,6 +62,8 @@ var map: NetMap
 var touches: NetTouches
 ## Data storms and blackouts.
 var weather: CityWeather
+## Bounty hunters (when a company has a bounty on you).
+var hunters: Hunters
 ## The career playing (null in a quick run): public nodes, caches, couriers, taps.
 var career: Career
 var courier_target: StringName = &""
@@ -132,6 +134,11 @@ func _ready() -> void:
 	weather.name = "Weather"
 	add_child(weather)
 	weather.setup(self)
+	hunters = Hunters.new()
+	hunters.name = "Hunters"
+	add_child(hunters)
+	hunters.setup(self)
+	hunters.note.connect(message.emit)
 	_tickers_build()
 	_rain_build()
 	_riders_build()
@@ -850,7 +857,8 @@ func _facade(area: Area3D, n: Dictionary, color: Color) -> String:
 		if absf(x) < 3.0:
 			continue
 		CityKit.prop(area, Vector3(2.4, 1.6, 0.1), Vector3(x, sz.y * 0.55, -3.98), CityKit.emissive(c.darkened(0.3), 1.3))
-	var sign := CityKit.sign_label(area, String(n.label).to_upper(), Vector3(0, sz.y + 1.4, -4.0), c, 120)
+	# The building's name on its roofline (the node's own label floats lower, by the door).
+	var sign := CityKit.sign_label(area, String(n.label).to_upper(), Vector3(0, sz.y - 1.2, -3.95), c, 90)
 	sign.name = "FacadeSign"
 	return FACADE_TITLES.get(kind, "")
 
