@@ -42,6 +42,9 @@ func _build() -> void:
 				cs.position = c + Vector3(0, stack * CONTAINER.y * 0.5, 0)
 				body.add_child(cs)
 				stacks[Vector2i(ci, ri)] = [c, stack]
+				# Sprays on container ends: the Harbour's crews tag everything.
+				Graffiti.dress_wall(self, c + Vector3(CONTAINER.x * 0.5, 0, 0), Vector3(1, 0, 0), CONTAINER.z, stack * CONTAINER.y,
+					hash(Vector2i(ci, ri) * 13), 0.0, 0.18)
 				for k in stack:
 					xforms.append(Transform3D(Basis(), c + Vector3(0, CONTAINER.y * (k + 0.5), 0)))
 					colours.append(COLOURS[int(r() * COLOURS.size()) % COLOURS.size()])

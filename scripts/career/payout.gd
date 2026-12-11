@@ -97,6 +97,12 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 		else:
 			p.reputation = CareerRules.REP_FAILED
 			p.lines.append("No pay. The client is not impressed.")
+	# A clean win leaves your mark: your sigil floats at that gate from now on.
+	if got_it or not run.deckers_beaten.is_empty():
+		var m := NetMap.load_default()
+		for gid in m.nodes_of_kind(&"gate"):
+			if m.node(gid).get("host", &"") == host.id and career.add_item("trophies", String(gid)):
+				p.lines.append("Your sigil now floats at %s's gate." % host.display_name)
 	p.lines.append_array(Intel.after_run(career))   # old grudges cool first
 	if Relics.has(career, "patchwork") and career.persona_damage > 0:
 		career.persona_damage = maxi(0, career.persona_damage - Relics.PATCH)

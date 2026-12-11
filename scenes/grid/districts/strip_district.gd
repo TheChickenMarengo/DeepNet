@@ -29,6 +29,7 @@ func _build() -> void:
 			Decor.tower_variant(self, p, sx, h, variant, mat, Color.from_hsv(float(variant) / 4.0 + 0.1, 0.8, 1.0))
 		else:
 			CityKit.solid(self, Vector3(sx, h, sx), p + Vector3(0, h * 0.5, 0), mat)
+			Graffiti.dress_wall(self, p + Vector3(0, 0, sx * 0.5), Vector3(0, 0, 1), sx, h, hash(Vector2i(int(p.x), int(p.z))), 0.3, 0.3)
 		if r() < 0.6:
 			# A giant screen on the street face.
 			var col := Color.from_hsv(r(), 0.75, 1.0)
@@ -36,6 +37,8 @@ func _build() -> void:
 			var l := add_sign(SCREENS[si % SCREENS.size()], p + Vector3(0, h * 0.55, sx * 0.5 + 0.4), col, false, 140)
 			l.width = sx * 36.0
 			l.autowrap_mode = TextServer.AUTOWRAP_WORD
+			if si % 2 == 0:
+				l.add_to_group(&"ad_follow")      # some screens turn to watch you
 			si += 1
 	_arena(to_local_pos(map.node(&"strip_arena").pos) + Vector3(0, 0, -30))
 	_tower(to_local_pos(map.node(&"strip_casino").pos) + Vector3(0, 0, -28), Color(0.75, 0.3, 1.0), "THE BLACK ORCHID")

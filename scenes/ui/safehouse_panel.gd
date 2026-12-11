@@ -13,6 +13,25 @@ func _build() -> void:
 		for id in Trade.stock(career):
 			parts.append("%s × %d" % [Trade.good(id).name, int(Trade.stock(career)[id])])
 		line("Goods in storage (%d/%d): %s. Sell them at the Bazaar or Pawn // Data." % [Trade.used_space(career), Trade.SPACE, ", ".join(parts)])
+	heading("Your spray")
+	line("Press T facing a wall anywhere in the city to spray it.", ThemeUtil.DIM, 13)
+	var grid := GridContainer.new()
+	grid.columns = 5
+	for id in Graffiti.DESIGNS:
+		var box := VBoxContainer.new()
+		var tr := TextureRect.new()
+		tr.texture = Graffiti.texture(id)
+		tr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tr.custom_minimum_size = Vector2(64, 64)
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		box.add_child(tr)
+		var chosen: bool = Graffiti.player_design(career) == id
+		var b := ThemeUtil.button(("▶ " if chosen else "") + String(Graffiti.DESIGNS[id].name), func(): career.flags["spray_design"] = id; changed.emit(); rebuild())
+		b.name = "Spray_" + String(id)
+		box.add_child(b)
+		grid.add_child(box)
+	body.add_child(grid)
 	heading("Rest")
 	if career.hardcore:
 		line("Hardcore: your career saves itself after every run.", ThemeUtil.GOLD)

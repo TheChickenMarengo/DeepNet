@@ -60,6 +60,8 @@ var job: JobDef
 var map: NetMap
 ## Little internet touches: tracker drones, ad popups, avatars logging on and off.
 var touches: NetTouches
+## Data storms and blackouts.
+var weather: CityWeather
 ## The career playing (null in a quick run): public nodes, caches, couriers, taps.
 var career: Career
 var courier_target: StringName = &""
@@ -126,6 +128,10 @@ func _ready() -> void:
 	touches.name = "NetTouches"
 	add_child(touches)
 	touches.setup(self)
+	weather = CityWeather.new()
+	weather.name = "Weather"
+	add_child(weather)
+	weather.setup(self)
 	_tickers_build()
 	_rain_build()
 	_riders_build()
@@ -135,6 +141,7 @@ func _ready() -> void:
 	persona.pivot.rotation.x = -0.15
 	_last_safe = persona.position
 	_discover(map.start)
+	_trophies_build()
 	if career:
 		for line in career.news():
 			_news.push_front(line)
@@ -153,6 +160,81 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		try_interact()
 		get_viewport().set_input_as_handled()   # don't let Main open the ops menu with the same press
+	elif event.is_action_pressed("spray") and career and persona and persona.input_enabled:
+		spray_here()
+		get_viewport().set_input_as_handled()
+
+
+# --- sprays and trophies -----------------------------------------------------
+
+const SPRAY_REACH := 8.0
+const SPRAY_SIZE := 1.8
+var _spray_cd := 0.0
+
+
+## T: spray your design on the wall you're looking at.
+func spray_here() -> bool:
+	if _spray_cd > 0.0 or persona.camera == null:
+		return false
+	var from := persona.camera.global_position
+	var to := from + -persona.camera.global_basis.z * (SPRAY_REACH + 4.0)
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.exclude = [persona.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	if hit.is_empty() or hit.position.distance_to(persona.global_position) > SPRAY_REACH or absf((hit.normal as Vector3).y) > 0.6:
+		message.emit("Nothing to spray on. Face a wall up close and press T.")
+		return false
+	return place_player_spray(hit.position, hit.normal)
+
+
+func place_player_spray(at: Vector3, normal: Vector3) -> bool:
+	var did := map.district_at(at)
+	if not districts.has(did):
+		return false
+	var d: District = districts[did]
+	var local := d.to_local(at)
+	Graffiti.spray(d, local, normal, Graffiti.player_design(career), SPRAY_SIZE).add_to_group(&"player_sprays")
+	Graffiti.add_player_spray(career, did, local, normal)
+	_spray_cd = 1.0
+	Sfx.play(self, &"whoosh", -10.0, 1.6)
+	message.emit("Sprayed your %s. (You keep %d sprays around the city; the oldest fades.)" % [
+		Graffiti.DESIGNS[Graffiti.player_design(career)].name, Graffiti.PLAYER_LIMIT])
+	career_changed.emit()
+	return true
+
+
+func _player_sprays_build(d: District) -> void:
+	if career == null:
+		return
+	for s in Graffiti.player_sprays(career, d.id):
+		Graffiti.spray(d, Vector3(s.p[0], s.p[1], s.p[2]), Vector3(s.n[0], s.n[1], s.n[2]), String(s.design), SPRAY_SIZE).add_to_group(&"player_sprays")
+
+
+## Your sigil floats at every place you've beaten: hosts you've cleaned out,
+## ruins you've cleared, security deckers you've thrown offline.
+func _trophies_build() -> void:
+	if career == null:
+		return
+	for nid in career.flags.get("trophies", []):
+		var n := map.node(StringName(nid))
+		if n.is_empty():
+			continue
+		var root := Node3D.new()
+		root.name = "Trophy_" + String(nid)
+		root.position = n.pos + Vector3(6.5, 5.0, 0)
+		var sig := RigBuilder.sigil(career.look, 2.4)
+		root.add_child(sig)
+		var l := Label3D.new()
+		l.text = "%s WAS HERE" % career.name.to_upper()
+		l.font_size = 64
+		l.pixel_size = 0.01
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.modulate = career.look.accent * 1.4
+		l.outline_size = 10
+		l.position = Vector3(0, -2.0, 0)
+		root.add_child(l)
+		root.add_to_group(&"trophies")
+		add_child(root)
 
 
 ## Use whatever you're standing at. Returns true if a host was chosen.
@@ -723,6 +805,21 @@ const FACADE_SIZES := {&"chat": Vector3(22, 10, 16), &"safehouse": Vector3(14, 8
 	&"broker": Vector3(10, 12, 10)}
 
 
+## Test and event hook: start a city event now (storm, blackout, convoy, flicker).
+func force_event(kind: StringName) -> void:
+	if _event != &"":
+		_end_event()
+	match kind:
+		&"storm":
+			_event = &"storm"
+			_event_left = 35.0
+			weather.start_storm(_event_left)
+		&"blackout":
+			_event = &"blackout"
+			_event_left = 25.0
+			weather.start_blackout(_event_left)
+
+
 ## A building you can walk into: a block behind the node with a glowing door
 ## facing it, a sign and lit windows. Press E at the door to go inside.
 func _facade(area: Area3D, n: Dictionary, color: Color) -> String:
@@ -744,6 +841,7 @@ func _facade(area: Area3D, n: Dictionary, color: Color) -> String:
 	veil.mesh = q
 	veil.material_override = CityKit.additive(Color(0.4, 1.0, 0.9), 0.35, 0.0)
 	veil.position = Vector3(0, 2.0, -3.9)
+	veil.add_to_group(&"facade_veil")
 	area.add_child(veil)
 	# Trim and lit windows on the front.
 	CityKit.prop(area, Vector3(sz.x + 0.3, 0.3, 0.3), Vector3(0, sz.y, -4.0), CityKit.emissive(c, 3.0))
@@ -908,6 +1006,7 @@ func _ensure_district(did: StringName) -> void:
 	add_child(d)
 	districts[did] = d
 	_spawn_caches(d)
+	_player_sprays_build(d)
 	for t in d.talkers:
 		_wire_talker(t)
 	if _skylines.has(did):
@@ -981,8 +1080,14 @@ func _start_event() -> void:
 	var roll := CityKit.rand(_dice)
 	if roll < 0.4:
 		_event = &"storm"
+		_event_left = 35.0
+		weather.start_storm(_event_left)
+		message.emit("A data storm sweeps through %s. Lightning in the code." % map.district(current_district).get("label", "the DeepNet"))
+	elif roll > 0.9:
+		_event = &"blackout"
 		_event_left = 25.0
-		message.emit("A data storm sweeps through %s." % map.district(current_district).get("label", "the DeepNet"))
+		weather.start_blackout(_event_left)
+		message.emit("BLACKOUT. The city's lights die around you.")
 	elif roll < 0.75:
 		_event = &"convoy"
 		_event_left = 20.0
@@ -1017,6 +1122,8 @@ func _end_event() -> void:
 		_convoy.queue_free()
 		_convoy = null
 	env.fog_density = _base_fog
+	if weather and weather.active():
+		weather.stop()
 	_event = &""
 
 
@@ -1030,7 +1137,7 @@ func _tick_event(delta: float) -> void:
 	_event_left -= delta
 	match _event:
 		&"storm":
-			var k := clampf(minf(25.0 - _event_left, _event_left) / 4.0, 0.0, 1.0)
+			var k := clampf(minf(35.0 - _event_left, _event_left) / 4.0, 0.0, 1.0)
 			env.fog_density = lerpf(_base_fog, 0.012, k)
 			_rain.speed_scale = 1.0 + k * 1.5
 		&"convoy":
@@ -1101,6 +1208,7 @@ func _process(delta: float) -> void:
 			_check_discovery()
 	_tick_event(delta)
 	_tap_cd = maxf(0.0, _tap_cd - delta)
+	_spray_cd = maxf(0.0, _spray_cd - delta)
 	if persona:
 		_tick_courier(delta)
 	for cid in caches:
