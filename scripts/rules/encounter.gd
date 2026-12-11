@@ -25,6 +25,9 @@ var pass_index: int = 0
 var last_decker_roll: RollResult
 var outcome: StringName = &""
 var decker_score: int = 0
+## Security deckers: whoever finished a trace on you, and those you beat.
+var traced_by := ""
+var deckers_beaten: Array[String] = []
 var ic_scores: Array[int] = []
 
 var _pool: int = 0
@@ -204,7 +207,9 @@ func _attack(target: ICInstance, spent: int) -> void:
 	target.track.apply(r.boxes)
 	if target.track.is_full():
 		target.state = &"destroyed"
-		log.emit("%s destroyed" % target.def.display_name)
+		log.emit("%s destroyed" % target.def.display_name if target.def.family != &"decker" else "%s is thrown offline" % target.def.display_name)
+		if target.def.family == &"decker":
+			deckers_beaten.append(target.def.person)
 	resolved.emit({"actor": &"decker", "action": &"attack", "target": target, "hit": r.boxes > 0, "level": r.final_level,
 		"boxes": r.boxes, "crit": r.final_level >= Damage.Level.SERIOUS, "destroyed": target.state == &"destroyed",
 		"roll": r.attack_roll, "text": Damage.NAMES[r.final_level]})
@@ -226,7 +231,8 @@ func _evade(target: ICInstance, spent: int) -> void:
 func _deceive(target: ICInstance, spent: int) -> void:
 	if target == null or not target.is_engaged():
 		return
-	var r := _decker_roll(decker.computer + spent, target.rating)
+	# A person sees through a fake far more easily than a program does.
+	var r := _decker_roll(decker.computer + spent, target.rating + (3 if target.def.family == &"decker" else 0))
 	log.emit("Deceive %s: %s" % [target.def.display_name, r.describe()])
 	if r.critical_failure:
 		tally.add(3)
@@ -250,6 +256,8 @@ func _jack_out() -> void:
 
 func _ic_act(who: ICInstance) -> void:
 	match who.def.family:
+		&"decker":
+			_decker_act(who)
 		&"nuisance":
 			var r := dice.roll(who.rating, deck.detection())
 			log.emit("%s scans: %s" % [who.def.display_name, r.describe()])
@@ -258,6 +266,41 @@ func _ic_act(who: ICInstance) -> void:
 				"text": "+%d TALLY" % r.successes if r.successes > 0 else "NOTHING"})
 		_:
 			_ic_attack(who)
+
+
+## A security decker's turn: attack, trace, attack, lock the host down; and
+## repair once when badly hurt.
+func _decker_act(who: ICInstance) -> void:
+	who.acts += 1
+	if who.repairs > 0 and who.track.filled * 2 >= who.track.boxes:
+		who.repairs -= 1
+		var healed := mini(3, who.track.filled)
+		who.track.filled -= healed
+		log.emit("%s repairs %d boxes" % [who.def.display_name, healed])
+		resolved.emit({"actor": who, "action": &"repair", "target": null, "hit": true, "boxes": healed, "text": "REPAIR +%d" % healed})
+		return
+	match who.acts % 4:
+		1, 3:
+			var r := Damage.resolve_attack(dice, who.rating + 2, deck.evasion, who.rating + 1, Damage.Level.MODERATE, deck.evasion, deck.armor)
+			log.emit("%s attacks: %s → %s" % [who.def.display_name, r.attack_roll.describe(), Damage.NAMES[r.final_level]])
+			persona.apply(r.boxes)
+			resolved.emit({"actor": who, "action": &"strike", "target": null, "hit": r.boxes > 0, "level": r.final_level, "boxes": r.boxes,
+				"crit": r.final_level >= Damage.Level.SERIOUS, "crashed": persona.is_full(), "roll": r.attack_roll, "text": Damage.NAMES[r.final_level]})
+			if r.boxes > 0 and persona.is_full():
+				_end(&"persona_crashed")
+		2:
+			var tr := dice.roll(who.rating, deck.mask + 2)
+			who.trace += tr.successes
+			log.emit("%s traces you: %s (%d/%d)" % [who.def.display_name, tr.describe(), who.trace, SecurityDeckers.TRACE_NEED])
+			resolved.emit({"actor": who, "action": &"trace", "target": null, "hit": tr.successes > 0, "roll": tr,
+				"text": "TRACE %d/%d" % [mini(who.trace, SecurityDeckers.TRACE_NEED), SecurityDeckers.TRACE_NEED]})
+			if who.trace >= SecurityDeckers.TRACE_NEED:
+				traced_by = who.def.person
+				_end(&"traced")
+		0:
+			tally.add(2)
+			log.emit("%s locks the host down (+2 tally)" % who.def.display_name)
+			resolved.emit({"actor": who, "action": &"lockout", "target": null, "hit": true, "text": "LOCKDOWN +2"})
 
 
 func _ic_attack(who: ICInstance) -> void:

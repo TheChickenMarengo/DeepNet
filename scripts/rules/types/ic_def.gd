@@ -4,6 +4,8 @@ extends Resource
 
 @export var id: StringName = &""
 @export var display_name: String = ""
-## &"nuisance", &"harmful" or &"lethal"
+## &"nuisance", &"harmful", &"lethal" or &"decker" (a person: SecurityDeckers)
 @export var family: StringName = &"nuisance"
 @export var condition_boxes: int = 4
+## For security deckers: the lore person behind the persona.
+@export var person: String = ""

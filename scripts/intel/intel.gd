@@ -214,6 +214,9 @@ static func demands(id: String) -> Array:
 	]
 	if target_host(id) != "":
 		out.append({"id": "password", "label": "A way into their host (+%d dice to log on)" % PASSWORD_DICE})
+	var guards := SecurityDeckers.host_of(blackmail_target(id))
+	if guards != "":
+		out.append({"id": "stand_down", "label": "Stand down: stay offline during your next run at %s" % Lore.entity(guards).get("name", guards)})
 	return out
 
 
@@ -271,6 +274,11 @@ static func blackmail(c: Career, id: String, demand: String, dice: Dice) -> Dict
 				t.append({"person": who, "amount": int(p * 0.4), "runs_left": runs})
 				c.flags["tribute"] = t
 				res.text = "%s agrees to pay %d Credits after each of your next %d runs." % [pname, int(p * 0.4), runs]
+			"stand_down":
+				var sd: Dictionary = c.flags.get("stand_down", {})
+				sd[SecurityDeckers.host_of(who)] = c.runs
+				c.flags["stand_down"] = sd
+				res.text = "%s agrees to stay offline during your next run at %s." % [pname, Lore.entity(SecurityDeckers.host_of(who)).name]
 			"password":
 				var host := target_host(id)
 				var dice_n := PASSWORD_DICE if full else PASSWORD_DICE / 2

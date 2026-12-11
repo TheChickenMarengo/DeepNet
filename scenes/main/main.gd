@@ -498,6 +498,7 @@ func _route_flash(text: String) -> void:
 ## Starts a run: your taken job, or `p_job` (a free run at another gate).
 func start_run(p_job: JobDef = null) -> void:
 	_clear()
+	var decker_line := ""
 	state = &"run"
 	run_job = p_job if p_job else current_job
 	if career:
@@ -514,6 +515,7 @@ func start_run(p_job: JobDef = null) -> void:
 			run.tally.value = Career.ALERT_START_TALLY   # still twitchy after your last heist
 		run.tally.value = maxi(run.tally.value, Intel.start_tally(career, run_job.host.id))   # they hate you
 		run.dirt = Intel.host_dirt(career, run_job.host, run_job)
+		decker_line = SecurityDeckers.add_to(run, career)
 	hud_pay_line = ""
 	if career and run_job:
 		if run_job.complication_id == &"rival":
@@ -526,6 +528,8 @@ func start_run(p_job: JobDef = null) -> void:
 			hud_pay_line = "Pays %d Credits (%d clean)" % [CareerRules.job_pay(run_job, false), CareerRules.job_pay(run_job, true)]
 		if run_job.complication != "":
 			hud_pay_line += "\n" + run_job.complication
+		if decker_line != "":
+			hud_pay_line += "\n" + decker_line
 	else:
 		run = RunState.new(job, decker, deck, Dice.new())
 	var hs: HostScene = preload("res://scenes/host/host_scene.tscn").instantiate()

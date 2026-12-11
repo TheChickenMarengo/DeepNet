@@ -44,7 +44,10 @@ func setup(p_ic: ICInstance, at: Vector3, p_theme: StringName = &"cathedral") ->
 	look = Node3D.new()
 	look.name = "Look"
 	add_child(look)
-	_build(p_ic.def.id)
+	if p_ic.def.family == &"decker":
+		_build_decker(p_ic.def)
+	else:
+		_build(p_ic.def.id)
 	cone = _build_cone()
 	add_child(cone)
 	anim = AnimationPlayer.new()
@@ -340,6 +343,30 @@ func _build(id: StringName) -> void:
 				_part(look, _box(0.5, 1.0, 0.5), dark, Vector3(s * 0.4, -0.7, 0))
 		_:
 			_build_default(id, body, dark, eye)
+
+
+## A security decker is a person: a full-quality persona with a name tag.
+func _build_decker(def: ICDef) -> void:
+	var l := SecurityDeckers.look(def.person)
+	color = l.primary
+	accent = l.accent
+	var rig := RigBuilder.build(l, null, OS.has_feature("web"))
+	rig.name = "Persona"
+	rig.position.y = -1.0
+	look.add_child(rig)
+	var ap := RigBuilder.animation_player(rig)
+	if ap and ap.has_animation("Spell_Simple_Idle"):
+		ap.play("Spell_Simple_Idle")
+	var tag := Label3D.new()
+	tag.name = "Tag"
+	tag.text = "%s\nSECURITY DECKER · %s" % [def.display_name, Lore.entity(String(Lore.person(def.person).get("entity", ""))).get("name", "")]
+	tag.font_size = 56
+	tag.pixel_size = 0.006
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.modulate = accent.lightened(0.3)
+	tag.outline_size = 8
+	tag.position = Vector3(0, 1.5, 0)
+	look.add_child(tag)
 
 
 ## The family silhouettes from the mockups, for hosts without their own dress.

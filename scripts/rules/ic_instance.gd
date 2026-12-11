@@ -9,6 +9,10 @@ var node: StringName
 ## &"patrol", &"hunting", &"engaged", &"lost_track", &"deceived", &"destroyed"
 var state: StringName = &"patrol"
 var lost_track_until: float = 0.0
+## Security deckers only: trace progress, repairs left, actions taken.
+var trace := 0
+var repairs := 1
+var acts := 0
 
 
 func _init(p_def: ICDef, p_rating: int, p_node: StringName = &"") -> void:

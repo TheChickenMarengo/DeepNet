@@ -84,7 +84,20 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 		else:
 			p.reputation = CareerRules.REP_FAILED
 			p.lines.append("No pay. The client is not impressed.")
-	p.lines.append_array(Intel.after_run(career))
+	p.lines.append_array(Intel.after_run(career))   # old grudges cool first
+	# Security deckers: a finished trace burns you; beating one makes your name.
+	if run.traced_by != "":
+		var e := String(Lore.person(run.traced_by).get("entity", ""))
+		Intel.add_heat(career, e, SecurityDeckers.TRACED_HEAT)
+		Intel.message(career, String(Lore.person(run.traced_by).get("name", "")).get_slice(" (", 0), "I know your persona now. So does %s." % Lore.entity(e).get("name", "my company"))
+		p.lines.append("%s traced you. %s's heat on you jumps." % [String(Lore.person(run.traced_by).name).get_slice(" (", 0), Lore.entity(e).get("name", "")])
+	for who in run.deckers_beaten:
+		p.reputation += SecurityDeckers.BEAT_REP
+		p.karma += SecurityDeckers.BEAT_KARMA
+		career.add_item("deckers_beaten", who)
+		var nm := String(Lore.person(who).get("name", who)).get_slice(" (", 0)
+		p.lines.append("You threw %s offline. Word gets around." % nm)
+		Intel.message(career, nm, SecurityDeckers.taunt(who, "beaten"))
 	career.credits += p.credits
 	career.karma += p.karma
 	career.reputation = maxi(0, career.reputation + p.reputation)
