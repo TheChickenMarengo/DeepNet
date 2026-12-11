@@ -497,7 +497,7 @@ func start_run(p_job: JobDef = null) -> void:
 		if career.host_on_alert(run_job.host.id):
 			run.tally.value = Career.ALERT_START_TALLY   # still twitchy after your last heist
 		run.tally.value = maxi(run.tally.value, Intel.start_tally(career, run_job.host.id))   # they hate you
-		run.dirt = Intel.host_dirt(career, run_job.host)
+		run.dirt = Intel.host_dirt(career, run_job.host, run_job)
 	hud_pay_line = ""
 	if career and run_job:
 		if run_job.complication_id == &"rival":

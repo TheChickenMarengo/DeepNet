@@ -43,6 +43,10 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 					found += 1
 					if Lore.fact_kind(nf) == "connection":
 						p.lines.append("Two secrets fit together: %s" % Lore.fact(nf).text)
+			if job != null and job.dirt_on != "" and got_it:
+				for f in run.dug:
+					if Intel.subject(f).person == job.dirt_on and Intel.has_fact(career, f):
+						Intel.dossier(career)[f].used = "sold"     # the client paid for it
 			p.lines.append("Dirt: %d secret%s for your intel files (safe house)." % [run.dug.size(), "s" if run.dug.size() != 1 else ""])
 		else:
 			p.lines.append("The dirt you dug up was lost when you were thrown out.")

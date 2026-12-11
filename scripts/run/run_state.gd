@@ -227,6 +227,8 @@ func _can_start(op: StringName) -> bool:
 	if ended or paused or is_operating() or encounter != null or not Operations.DEFS.has(op):
 		return false
 	var in_file_node := current_node == job.file_node
+	if job.dirt_on != "" and op in [&"locate", &"decrypt", &"download"]:
+		return false
 	match op:
 		&"log_on":
 			return not logged_on and current_node == host.entry_node
@@ -287,8 +289,11 @@ func _tick_operation(delta: float) -> void:
 				paydata_units += int(paydata.get(current_node, 0))
 				paydata.erase(current_node)
 			&"dig":
-				dug.append(String(dirt[current_node]))
+				var f := String(dirt[current_node])
+				dug.append(f)
 				dirt.erase(current_node)
+				if job.dirt_on != "" and Intel.subject(f).person == job.dirt_on:
+					has_file = true      # the dirt is the job
 	operation_finished.emit(r)
 	if r.success and op == &"log_off":
 		_end_run(&"success" if has_file or job.free else &"failed")

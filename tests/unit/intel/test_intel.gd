@@ -186,3 +186,31 @@ func test_intel_panel_builds_and_sells():
 	await wait_process_frames(1)
 	assert_eq(Intel.used(c, "haruto_bond_loss"), "sold")
 	assert_string_contains(p.status.text, "Sold")
+
+
+func test_intel_job_dirt_is_the_objective():
+	var j := JobBoard.intel_job(c)
+	assert_not_null(j)
+	assert_ne(j.dirt_on, "")
+	assert_has(JobBoard.all_jobs(c).map(func(x): return x.id), j.id)
+	var dirt := Intel.host_dirt(c, j.host, j)
+	var f: String = dirt[j.file_node]
+	assert_eq(Intel.subject(f).person, j.dirt_on)
+	var run := RunState.new(j, c.decker, c.deck, Dice.new(3))
+	run.dirt = dirt
+	run.logged_on = true
+	run.current_node = j.file_node
+	assert_false(run.available_operations().has(&"locate"))
+	assert_true(run.available_operations().has(&"dig"))
+	var d := Dice.new()
+	var faces: Array[int] = []
+	for i in 40:
+		faces.append(6 if i % 2 == 0 else 1)
+	run.dice = d
+	d.force_next(faces)
+	run.start_operation(&"dig", 0)
+	run.tick(60.0)
+	assert_true(run.has_file)
+	var p := Payout.apply(c, j, run, &"success")
+	assert_gt(p.credits, 0)
+	assert_eq(Intel.used(c, f), "sold")

@@ -367,9 +367,15 @@ static func open_facts(c: Career, entities: Array, min_tier := 1) -> Array:
 
 ## Dirt in a host: node id -> fact id. One stash per room past the entry;
 ## the deeper the room, the worse the secret. Seeded by the run count.
-static func host_dirt(c: Career, host: HostDef) -> Dictionary:
+static func host_dirt(c: Career, host: HostDef, job: JobDef = null) -> Dictionary:
 	var out := {}
 	var pool := open_facts(c, HOST_ENTITIES.get(String(host.id), []))
+	if job != null and job.dirt_on != "":
+		# An intel job: their worst open secret waits in the job's room.
+		var theirs := person_open_facts(c, job.dirt_on)
+		if not theirs.is_empty():
+			out[job.file_node] = theirs[-1]
+			pool.erase(theirs[-1])
 	if pool.is_empty():
 		return out
 	var d := Dice.new(absi(hash(String(host.id) + str(c.runs))) % 100000 + 1)
@@ -377,7 +383,7 @@ static func host_dirt(c: Career, host: HostDef) -> Dictionary:
 	pool.sort_custom(func(a, b): return TIER_VALUE[tier(a)] < TIER_VALUE[tier(b)])
 	var rooms := []
 	for n in host.nodes:
-		if n.id != host.entry_node:
+		if n.id != host.entry_node and not out.has(n.id):
 			rooms.append(n.id)
 	rooms.sort_custom(func(a, b): return host.path_between(host.entry_node, a).size() < host.path_between(host.entry_node, b).size())
 	var n := mini(rooms.size(), pool.size())
@@ -385,6 +391,16 @@ static func host_dirt(c: Career, host: HostDef) -> Dictionary:
 		# Spread the rooms over the pool so the deepest gets the worst.
 		var j := int(floor(float(i + 1) / n * pool.size())) - 1
 		out[rooms[i]] = pool[clampi(j, 0, pool.size() - 1)]
+	return out
+
+
+## A person's secrets you don't have yet, mildest first.
+static func person_open_facts(c: Career, person: String) -> Array:
+	var out := []
+	for f in Lore.person(person).get("facts", []):
+		if f.tier != "public" and not has_fact(c, f.id):
+			out.append(f.id)
+	out.sort_custom(func(a, b): return TIER_VALUE[tier(a)] < TIER_VALUE[tier(b)])
 	return out
 
 
