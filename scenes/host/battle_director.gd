@@ -39,6 +39,15 @@ func begin(enc: Encounter) -> void:
 	enc.resolved.connect(_on_resolved)
 	queue.clear()
 	busy = false
+	# A security decker gets a boss entrance: name card and a line.
+	for who in enc.ic:
+		if who.def.family == &"decker" and who.is_engaged():
+			cut_in("SECURITY DECKER: %s" % who.def.display_name.to_upper(), Color(1.0, 0.75, 0.2), speed())
+			var av := _avatar(who)
+			var line := SecurityDeckers.taunt(who.def.person, "start")
+			if av and line != "":
+				BattleFX.glyphs(host, av.global_position + Vector3(0, 2.6, 0), line, av.accent)
+			break
 
 
 func end() -> void:
@@ -128,6 +137,9 @@ func play(ev: Dictionary, s: float) -> float:
 		return 0.2
 	match ev.get("action"):
 		&"scan": return _scan(av, ev, s)
+		&"trace": return _trace(av, ev, s)
+		&"repair": return _repair(av, ev, s)
+		&"lockout": return _scan(av, ev, s)
 		&"strike": return _strike(av, ev, s)
 		&"lethal": return _lance(av, ev, s)
 	return 0.3
@@ -246,6 +258,28 @@ func _scan(av: ICAvatar, ev: Dictionary, s: float) -> float:
 		BattleFX.beam(host, av.global_position + Vector3(0, 0.6, 0), _me() + Vector3(0, 1.0, 0), av.accent, 0.12, 0.6 / s)
 		_sound(&"scan", 1.0)
 		BattleFX.glyphs(host, _me() + Vector3(0, 2.2, 0), String(ev.get("text", "")), av.accent))
+	return 1.0
+
+
+## A security decker reaches down the wire for you: a thin beam and a counter.
+func _trace(av: ICAvatar, ev: Dictionary, s: float) -> float:
+	_ic_tell(av, s)
+	_later(0.3 / s, func():
+		BattleFX.beam(host, av.global_position + Vector3(0, 1.0, 0), _me() + Vector3(0, 1.2, 0), Color(1.0, 0.85, 0.2), 0.06, 0.9 / s)
+		_sound(&"scan", 0.6)
+		BattleFX.glyphs(host, _me() + Vector3(0, 2.3, 0), String(ev.get("text", "")), Color(1.0, 0.85, 0.2), true))
+	var line := SecurityDeckers.taunt(av.ic.def.person, "trace")
+	if line != "":
+		_later(0.6 / s, func(): BattleFX.glyphs(host, av.global_position + Vector3(0, 2.4, 0), line, av.accent))
+	return 1.2
+
+
+func _repair(av: ICAvatar, ev: Dictionary, s: float) -> float:
+	_ic_tell(av, s)
+	BattleFX.code_burst(host, av.global_position + Vector3(0, 1.0, 0), Color(0.4, 1.0, 0.6), 30)
+	BattleFX.glyphs(host, av.global_position + Vector3(0, 2.4, 0), "%s  %s" % [String(ev.get("text", "")), SecurityDeckers.taunt(av.ic.def.person, "repair")],
+		Color(0.4, 1.0, 0.6))
+	_sound(&"blip", 1.3)
 	return 1.0
 
 

@@ -157,6 +157,23 @@ func repair() -> bool:
 	return true
 
 
+## Avatar licence (0 Street, 1 Licensed, 2 Charter): how much of your look
+## the DeepNet lets you show. Prices by level.
+const LICENCE_PRICES := [0, 2500, 9000]
+
+
+func licence() -> int:
+	return int(flags.get("licence", 0))
+
+
+func buy_licence() -> bool:
+	var next := licence() + 1
+	if next >= LICENCE_PRICES.size() or not spend(LICENCE_PRICES[next]):
+		return false
+	flags["licence"] = next
+	return true
+
+
 # --- what you've found ------------------------------------------------------------
 
 ## A set-like list stored in flags (read info nodes, asked questions, caches...).
@@ -202,9 +219,12 @@ func add_password(host: String, op: String, dice: int, label: String) -> bool:
 ## Extra dice your passwords give on a host, op -> dice.
 func bonus_dice(host_id: StringName) -> Dictionary:
 	var pw: Dictionary = flags.get("passwords", {})
-	if not pw.has(String(host_id)):
-		return {}
-	return {StringName(pw[String(host_id)].op): int(pw[String(host_id)].dice)}
+	var out := {}
+	if pw.has(String(host_id)):
+		out[StringName(pw[String(host_id)].op)] = int(pw[String(host_id)].dice)
+	if Relics.has(self, "ghostkey"):
+		out[&"log_on"] = int(out.get(&"log_on", 0)) + 1
+	return out
 
 
 func has_intel(host_id: StringName) -> bool:
@@ -259,6 +279,7 @@ func mark_heist(host: HostDef, what: String) -> void:
 	alerts[String(host.id)] = runs + ALERT_RUNS
 	flags["alerts"] = alerts
 	flags["last_heist"] = host.display_name
+	Intel.add_heat(self, String(host.id), 3)
 	var news: Array = flags.get("news", [])
 	news.push_front("BREACH // %s confirms the theft of %s; security tightened" % [host.display_name, what])
 	flags["news"] = news.slice(0, 6)

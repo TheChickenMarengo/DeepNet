@@ -1,11 +1,11 @@
 class_name SprawlDistrict
 extends District
-## The Sprawl: low, dense, cluttered blocks with narrow alleys. Ramps climb to
+## The Tangle (id "sprawl", renamed by the owner): low, dense, cluttered blocks with narrow alleys. Ramps climb to
 ## the rooftops; short rails and cables link roofs, so you can cross the
 ## district without touching the street. Neon everywhere.
 
-const SIGNS := ["NOODLE ROW", "24H CHROME", "PAWN // DATA", "LUCKY 8", "RAMEN", "OPEN", "KARAOKE",
-	"CHEAP RAM", "DOCS NO QUESTIONS", "BED 4 HR", "SOJU", "REPAIRS"]
+const SIGNS := ["BOARD ROW", "KOBA//BOARD 24H", "PAWN // DATA", "LUCKY 8", "FREE HOSTING", "ONLINE", "KARAOKE",
+	"CHEAP RAM", "DOCS NO QUESTIONS", "UPTIME 99%", "FAN SITES", "MIRRORS", "404"]
 const CELL := 26.0
 
 
@@ -16,6 +16,7 @@ func _build() -> void:
 	var roof := CityKit.dark(Color(0.08, 0.06, 0.07), 0.1, 0.9)
 	var trim := CityKit.emissive(info.color, 2.5)
 	var warm := CityKit.emissive(Color(1.0, 0.55, 0.2), 2.0)
+	var leds := [CityKit.emissive(Color(0.3, 1.0, 0.45), 3.0), CityKit.emissive(Color(1.0, 0.7, 0.2), 3.0)]
 	var radius: float = info.radius - 50.0
 	var n := int(radius / CELL)
 	var roofs := []      # [local top-centre, size] for rails and cables
@@ -32,6 +33,12 @@ func _build() -> void:
 			var h := 4.0 + pow(r(), 1.3) * 18.0
 			var block := CityKit.solid(self, Vector3(sx, h, sz), c + Vector3(0, h * 0.5, 0), wall)
 			CityKit.prop(self, Vector3(sx + 0.3, 0.4, sz + 0.3), c + Vector3(0, h, 0), trim if r() < 0.4 else roof)
+			# Server status lights down one side (hash-picked, so the layout's dice don't change).
+			var hv := absi(hash(Vector2i(gx, gz)))
+			if hv % 3 != 0:
+				for k in mini(int(h / 2.5), 6):
+					CityKit.prop(self, Vector3(0.12, 0.35, 0.35), c + Vector3(sx * 0.5 + 0.07, 1.2 + k * 2.2, sz * 0.3),
+						leds[0] if (hv >> k) % 5 != 0 else leds[1])
 			# Lit windows: a strip on the street side.
 			if h > 7.0:
 				CityKit.prop(self, Vector3(sx * 0.8, 0.6, 0.1), c + Vector3(0, h * 0.55, sz * 0.5 + 0.06), warm)
@@ -55,8 +62,9 @@ func _build() -> void:
 	_links_between_roofs(roofs, trim)
 	for nid in map.nodes_in(id):
 		var k: StringName = map.node(nid).kind
-		if k == &"safehouse" or k == &"chat":
+		if k == &"safehouse":
 			loiterers(map.node(nid).pos, 3)
+	LoreScenery.district_staff(self)
 
 
 ## Rails and cables between nearby roofs of similar height.

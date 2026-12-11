@@ -34,10 +34,39 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 				CareerRules.paydata_value(host.grade, run.paydata_units)])
 		else:
 			p.lines.append("The paydata was lost when you were thrown out.")
+	# Dirt comes home the same way.
+	if not run.dug.is_empty():
+		if p_outcome == &"success" or p_outcome == &"failed":
+			var found := 0
+			for f in run.dug:
+				for nf in Intel.add_fact(career, f, "Dug up in %s" % host.display_name):
+					found += 1
+					if Lore.fact_kind(nf) == "connection":
+						p.lines.append("Two secrets fit together: %s" % Lore.fact(nf).text)
+			if job != null and job.dirt_on != "" and got_it:
+				for f in run.dug:
+					if Intel.subject(f).person == job.dirt_on and Intel.has_fact(career, f):
+						Intel.dossier(career)[f].used = "sold"     # the client paid for it
+			p.lines.append("Dirt: %d secret%s for your intel files (on your server)." % [run.dug.size(), "s" if run.dug.size() != 1 else ""])
+		else:
+			p.lines.append("The dirt you dug up was lost when you were thrown out.")
 	if job != null and job.free:
 		if p_outcome == &"dumpshocked":
 			p.reputation = CareerRules.REP_DUMPSHOCK
 		job = null      # no client: no pay, no reputation either way
+	if job != null and job.ruin:
+		if got_it:
+			var relic := Relics.for_ruin(String(host.id))
+			p.karma = host.grade
+			p.reputation = 1
+			if relic != "" and career.add_item("relics", relic):
+				p.lines.append("Relic: %s. %s" % [Relics.ALL[relic].name, Relics.ALL[relic].text])
+			else:
+				career.add_loot("old backups from %s" % host.display_name, host.grade, 2)
+				p.lines.append("Old backups from the vault. Sell them at the Exchange.")
+		elif p_outcome == &"dumpshocked":
+			p.reputation = CareerRules.REP_DUMPSHOCK
+		job = null
 	if job != null and job.heist:
 		if got_it:
 			career.add_loot(job.file_label, host.grade, job.file_size)
@@ -68,6 +97,23 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 		else:
 			p.reputation = CareerRules.REP_FAILED
 			p.lines.append("No pay. The client is not impressed.")
+	p.lines.append_array(Intel.after_run(career))   # old grudges cool first
+	if Relics.has(career, "patchwork") and career.persona_damage > 0:
+		career.persona_damage = maxi(0, career.persona_damage - Relics.PATCH)
+		p.lines.append("Patchwork mends your persona.")
+	# Security deckers: a finished trace burns you; beating one makes your name.
+	if run.traced_by != "":
+		var e := String(Lore.person(run.traced_by).get("entity", ""))
+		Intel.add_heat(career, e, SecurityDeckers.TRACED_HEAT)
+		Intel.message(career, String(Lore.person(run.traced_by).get("name", "")).get_slice(" (", 0), "I know your persona now. So does %s." % Lore.entity(e).get("name", "my company"))
+		p.lines.append("%s traced you. %s's heat on you jumps." % [String(Lore.person(run.traced_by).name).get_slice(" (", 0), Lore.entity(e).get("name", "")])
+	for who in run.deckers_beaten:
+		p.reputation += SecurityDeckers.BEAT_REP
+		p.karma += SecurityDeckers.BEAT_KARMA
+		career.add_item("deckers_beaten", who)
+		var nm := String(Lore.person(who).get("name", who)).get_slice(" (", 0)
+		p.lines.append("You threw %s offline. Word gets around." % nm)
+		Intel.message(career, nm, SecurityDeckers.taunt(who, "beaten"))
 	career.credits += p.credits
 	career.karma += p.karma
 	career.reputation = maxi(0, career.reputation + p.reputation)
@@ -76,5 +122,5 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 	if p.reputation != 0:
 		p.lines.append("Reputation %+d (now %d)." % [p.reputation, career.reputation])
 	if career.body_damage > 0 or career.persona_damage > 0:
-		p.lines.append("You carry %d body and %d persona damage. Heal at the safe house." % [career.body_damage, career.persona_damage])
+		p.lines.append("You carry %d body and %d persona damage. Heal on your server." % [career.body_damage, career.persona_damage])
 	return p

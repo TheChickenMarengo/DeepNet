@@ -203,7 +203,8 @@ func _refresh() -> void:
 	for i in encounter.ic.size():
 		var who := encounter.ic[i]
 		if who.is_engaged():
-			parts.append("%s %d  [%d/%d]" % [who.def.display_name, encounter.ic_scores[i] if i < encounter.ic_scores.size() else 0, who.track.filled, who.track.boxes])
+			parts.append("%s %d  [%d/%d]%s" % [who.def.display_name, encounter.ic_scores[i] if i < encounter.ic_scores.size() else 0, who.track.filled, who.track.boxes,
+				("  TRACE %d/%d" % [who.trace, SecurityDeckers.TRACE_NEED]) if who.def.family == &"decker" else ""])
 	strip.text = "Initiative:  " + "   ·   ".join(parts)
 	_targets = encounter.engaged_ic()
 	target_box.clear()

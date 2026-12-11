@@ -1,0 +1,586 @@
+{
+  "sprawl_chat": {
+    "MOD": {
+      "person": "moses_adeyemi",
+      "kit": "ghost",
+      "primary": "#c0c8d8",
+      "accent": "#ffffff",
+      "at": [
+        -6,
+        -4
+      ],
+      "intro": "Welcome to the Static. House rules: no tracers, no bots, no corp scrapers. Break one and you're banned from every room I run.",
+      "lines": [
+        "I've been modding this room since the Partition Winter. Seen every kind of runner. Most of them were idiots. Some still are.",
+        "If someone asks you for your real name in here, they're a cop or a Suit. Or both.",
+        "Leave the drama on the boards."
+      ],
+      "topics": [
+        {
+          "id": "mod_work",
+          "ask": "Any work going?",
+          "reply": "Gig boards in the Core and the Harbour. Or sit here long enough and someone will offer you something stupid. Say no the first time.",
+          "tip": "Gig boards in the Core and the Harbour post work. Lounge regulars sometimes have leads."
+        },
+        {
+          "id": "mod_word",
+          "ask": "What's the word in the room?",
+          "reply": "Ask me nicely and I'll tell you what's been said in here when the regulars thought nobody was reading.",
+          "gossip": true
+        }
+      ],
+      "trades": false
+    },
+    "STATIC_MARY": {
+      "person": "static_mary",
+      "kit": "punk",
+      "primary": "#ff6ab4",
+      "accent": "#ffd1e8",
+      "at": [
+        5,
+        -6
+      ],
+      "intro": "Fresh meat. Sit down before you trip over your own trace.",
+      "lines": [
+        "Twenty years on the net and they've never caught me. Know why? I leave when it's boring.",
+        "Kessler's crypt IC hits like a truck. Evade, don't trade.",
+        "One more big score and I'm done. I've said that nine times."
+      ],
+      "topics": [
+        {
+          "id": "mary_score",
+          "ask": "What's worth hitting?",
+          "reply": "Rustjaw keeps their takings in the crane. Everyone knows. Nobody's dumb enough to try. Are you?",
+          "lead": {
+            "id": "lead_rustjaw_takings",
+            "gate": "gate_rustjaw",
+            "title": "The Rustjaw takings ledger",
+            "data": "takings ledger",
+            "size": 3,
+            "buyer": "a rival crew in the Harbour"
+          }
+        },
+        {
+          "id": "mary_kessler",
+          "ask": "How do I get into Kessler-Mori?",
+          "reply": "Slow and quiet. Their gate's soft with the right password. Here, I'm feeling generous.",
+          "password": {
+            "host": "kessler_mori",
+            "op": "log_on",
+            "dice": 2,
+            "label": "Kessler-Mori gate password"
+          }
+        }
+      ],
+      "trades": true,
+      "knows": [
+        "kessler_mori",
+        "black_orchid",
+        "halberd"
+      ]
+    },
+    "NOODLE_KID": {
+      "person": "joaquin_reyes",
+      "kit": "punk",
+      "primary": "#ffd166",
+      "accent": "#ff8a2a",
+      "at": [
+        -4,
+        6
+      ],
+      "intro": "oh hey!! are you a real runner? like a real one?",
+      "lines": [
+        "i did my first run last week. got dumpshocked. still counts",
+        "who keeps leaving caches on top of the server blocks? not complaining",
+        "my cousin cleans floors at Redline, out in meatspace. hears EVERYTHING"
+      ],
+      "topics": [
+        {
+          "id": "kid_cousin",
+          "ask": "What's your cousin heard at Redline?",
+          "reply": "says one of the nurses is scared. patients coming out of treatment not knowing their own kids. creepy right",
+          "fact": "pilar_notices"
+        },
+        {
+          "id": "kid_first",
+          "ask": "Know an easy first job?",
+          "reply": "Redline Clinic! grade 1, sleepy IC. there's a post on Board Row with the details",
+          "tip": "Redline Clinic is an easy first host. Board Row has a post about it."
+        }
+      ],
+      "trades": true,
+      "knows": [
+        "redline",
+        "rustjaw",
+        "koba_noodle"
+      ]
+    },
+    "VOLTA": {
+      "person": "volta",
+      "kit": "ghost",
+      "primary": "#4cf2ff",
+      "accent": "#ffffff",
+      "at": [
+        7,
+        3
+      ],
+      "intro": "You're in my spot. Kidding. Mostly.",
+      "lines": [
+        "I take the jobs you're scared of.",
+        "Rode the Harbour highway three times today. Packets look like rain from up there.",
+        "Second place is first loser."
+      ],
+      "topics": [
+        {
+          "id": "volta_who",
+          "ask": "Who hires you?",
+          "reply": "Whoever pays. Some of them wear badges. Don't look at me like that, Credits don't have a smell.",
+          "tip": "VOLTA sometimes works for Halberd."
+        },
+        {
+          "id": "volta_halberd",
+          "ask": "How do I get past Halberd's patrols?",
+          "reply": "Their patrol chief leaves some routes dark. Ask yourself who pays him to.",
+          "fact": "rasmussen_routes"
+        }
+      ],
+      "trades": true,
+      "knows": [
+        "halberd",
+        "civic_transit",
+        "rustjaw"
+      ]
+    },
+    "GRANDPA_ROM": {
+      "person": "roman_albescu",
+      "kit": "ghost",
+      "primary": "#9fe870",
+      "accent": "#e8ffe0",
+      "at": [
+        -8,
+        1
+      ],
+      "intro": "Sit, sit. Did I ever tell you about the old net? Before the walls?",
+      "lines": [
+        "Before 2041 you could go anywhere. Anywhere! Nobody owned the road.",
+        "Dumpshocked? Drink water, kid. Lots of it. Out in meatspace, I mean.",
+        "There's something living in the Dead Zone. I've heard it pray."
+      ],
+      "topics": [
+        {
+          "id": "rom_saint",
+          "ask": "What lives in the Dead Zone?",
+          "reply": "Runners leave prayers at its shrines and sometimes it answers. The Wardens have hunted it for years. Never found it. Never will.",
+          "fact": "saint_legend"
+        },
+        {
+          "id": "rom_old",
+          "ask": "Tell me about the old net.",
+          "reply": "Forums, kid. Little sites run by one person for love. They're still out there in the Dead Zone, rotting. Some of them still have things in them.",
+          "tip": "Ruins of the old net in the Dead Zone still hold things."
+        }
+      ],
+      "trades": true,
+      "knows": [
+        "wardens",
+        "wire_saint",
+        "deed_registry"
+      ]
+    }
+  },
+  "core_mixer": {
+    "OSKAR": {
+      "person": "oskar_feld",
+      "kit": "ghost",
+      "primary": "#ffc74d",
+      "accent": "#fff3c4",
+      "at": [
+        -5,
+        -4
+      ],
+      "intro": "Oskar Feld, Kessler-Mori. Analyst. Well, junior analyst. For now! What do you do?",
+      "lines": [
+        "The bond desk has been weird all quarter. Nobody's allowed to say why.",
+        "I've got tips if you've got Credits. Kidding! Unless?",
+        "My manager says networking is ninety percent of the job."
+      ],
+      "topics": [
+        {
+          "id": "oskar_desk",
+          "ask": "Why's the bond desk weird?",
+          "reply": "Okay, you didn't hear this from me, but the big man signed off on something huge with a Valcourt bond, and then it went to zero. Ssh!",
+          "fact": "haruto_bond_loss"
+        }
+      ],
+      "trades": true,
+      "knows": [
+        "kessler_mori",
+        "orbital_loans"
+      ]
+    },
+    "VALENTINA": {
+      "person": "valentina_cruz",
+      "kit": "punk",
+      "primary": "#6dffc6",
+      "accent": "#ffffff",
+      "at": [
+        5,
+        -5
+      ],
+      "intro": "Hi! Valentina, Nine Lives. Have you thought about what happens to you if your persona flatlines?",
+      "lines": [
+        "Nine Lives: because once is never enough!",
+        "I'm top seller three months running.",
+        "Read the policy? Oh, nobody reads the policy."
+      ],
+      "topics": [
+        {
+          "id": "val_claim",
+          "ask": "Do you ever pay out?",
+          "reply": "We... have a very thorough claims process. Owen handles restores. I think he's got a rule about them. A no rule.",
+          "fact": "owen_rule"
+        }
+      ],
+      "trades": false
+    },
+    "MALCOLM": {
+      "person": "malcolm_price",
+      "kit": "ghost",
+      "primary": "#ff5a4a",
+      "accent": "#ffd0c8",
+      "at": [
+        6,
+        4
+      ],
+      "intro": "Malcolm Price, Signal Nine advertising. Every eyeball in Meridian, and some that are closed.",
+      "lines": [
+        "Attention is the only resource that matters.",
+        "We put headlines where people can't scroll past them.",
+        "Theo at Dreams on Credit is a genius. A sleepless genius."
+      ],
+      "topics": [
+        {
+          "id": "malcolm_dreams",
+          "ask": "Ads in dreams? Is that legal?",
+          "reply": "Legal is a question of who's asking. Theo's users don't exactly opt in. Don't quote me.",
+          "fact": "lark_ads"
+        }
+      ],
+      "trades": true,
+      "knows": [
+        "signal_nine",
+        "dreams_on_credit",
+        "soda9",
+        "synapse_plus"
+      ]
+    },
+    "KENJI": {
+      "person": "kenji_abara",
+      "kit": "ghost",
+      "primary": "#b4d2ff",
+      "accent": "#ffffff",
+      "at": [
+        -6,
+        5
+      ],
+      "intro": "Kenji Abara, Deputy Registrar. Yes, the Registry has a stand at mixers now. Everyone needs friends.",
+      "lines": [
+        "Every plot accounted for. Well. Almost every plot.",
+        "The Registrar is old-fashioned. I'm not.",
+        "Gifts are a normal part of business, surely."
+      ],
+      "topics": [
+        {
+          "id": "kenji_rulings",
+          "ask": "Anything interesting coming through the Registry?",
+          "reply": "A clerk of ours is very excited about one application. A company called Pearl Holdings. Fast-tracked, if you can believe it.",
+          "fact": "solberg_pearl_holdings"
+        }
+      ],
+      "trades": true,
+      "knows": [
+        "deed_registry",
+        "kessler_mori"
+      ]
+    },
+    "MR_GREY": {
+      "person": "",
+      "kit": "ghost",
+      "primary": "#8a8f9a",
+      "accent": "#d0d4dc",
+      "at": [
+        0,
+        7
+      ],
+      "intro": "I represent interests. You can call me Mr. Grey. You'll never see this avatar again.",
+      "lines": [
+        "A runner with discretion is worth three with talent.",
+        "My employers prefer clean work. Messy work costs extra, from your fee.",
+        "Never ask a Suit who he works for. He doesn't know either."
+      ],
+      "topics": [
+        {
+          "id": "grey_job",
+          "ask": "Got anything for me?",
+          "reply": "The gig boards carry our work under other names. Look for the ones that want dirt. Those are usually us.",
+          "tip": "Suits post intel jobs on the gig boards: 'get me something on...'."
+        }
+      ],
+      "trades": false
+    }
+  },
+  "dead_chat": {
+    "WIRE_SAINT": {
+      "person": "wire_saint_ai",
+      "kit": "ghost",
+      "primary": "#ffb84d",
+      "accent": "#ffffff",
+      "at": [
+        0,
+        -6
+      ],
+      "intro": "You walked a long way over broken ground. Sit. Nothing here will bill you.",
+      "lines": [
+        "The corps built walls. Out here there are only gaps.",
+        "Every host has a weak hour. Every gate has a word.",
+        "I keep what they throw away."
+      ],
+      "topics": [
+        {
+          "id": "saint_key",
+          "ask": "Any secrets worth knowing?",
+          "reply": "The Fracture, the old forum, holds a key, if you can read it.",
+          "tip": "The Fracture (an old forum in the Dead Zone) needs Computer 6 to read."
+        }
+      ],
+      "trades": true,
+      "knows": [
+        "wardens",
+        "valcourt",
+        "mother_of_pearl"
+      ]
+    },
+    "???": {
+      "person": "ghost_unknown",
+      "kit": "ghost",
+      "primary": "#b6ff6a",
+      "accent": "#e8ffd0",
+      "at": [
+        -5,
+        3
+      ],
+      "intro": "...",
+      "lines": [
+        "you found us. most don't.",
+        "jump further than you think you can. the tiles remember.",
+        "the data storms are the old grid breathing."
+      ],
+      "topics": [
+        {
+          "id": "unknown_who",
+          "ask": "Who are you?",
+          "reply": "the ones who stayed when the grid was paved.",
+          "tip": ""
+        }
+      ],
+      "trades": false
+    },
+    "ECHO": {
+      "person": "echo",
+      "kit": "punk",
+      "primary": "#9fe8ff",
+      "accent": "#ffffff",
+      "at": [
+        5,
+        3
+      ],
+      "intro": "...you.",
+      "lines": [
+        "...most don't.",
+        "...remember.",
+        "...paved."
+      ],
+      "topics": [
+        {
+          "id": "echo_who",
+          "ask": "Who were you?",
+          "reply": "...a runner. 2058. ...flatlined. ...still here.",
+          "fact": "echo_flatlined"
+        }
+      ],
+      "trades": false
+    }
+  },
+  "strip_concert": {
+    "VOLT//AGE": {
+      "person": "",
+      "kit": "punk",
+      "primary": "#ffd23c",
+      "accent": "#ff3fa8",
+      "at": [
+        0,
+        -8
+      ],
+      "intro": "Can't talk long, set starts in five. You a runner? We write songs about people like you.",
+      "lines": [
+        "Every show's live. The crowd is real. Well, the avatars are.",
+        "Signal Nine owns our stream. Not our songs.",
+        "Somebody keeps bootlegging our shows. Honestly? Flattered."
+      ],
+      "topics": [
+        {
+          "id": "volt_signal",
+          "ask": "What's it like working with Signal Nine?",
+          "reply": "They count every second you watch and sell it. Their ad guy tried to put our chorus in people's dreams. We said no. They did it anyway.",
+          "fact": "malcolm_dreams"
+        }
+      ],
+      "trades": false
+    },
+    "FAN_99": {
+      "person": "",
+      "kit": "ghost",
+      "primary": "#ff6ab4",
+      "accent": "#ffffff",
+      "at": [
+        -6,
+        -2
+      ],
+      "intro": "OMG hi. Are you here for VOLT//AGE too? Front row or nothing!",
+      "lines": [
+        "I spent my whole paycheck on their skin pack.",
+        "I saw a security decker crying at the last show. Halberd badge.",
+        "Bootlegs are cheaper at Pawn // Data, don't tell anyone."
+      ],
+      "topics": [
+        {
+          "id": "fan_bootlegs",
+          "ask": "Where do bootlegs come from?",
+          "reply": "Someone records from the back and sells them at Pawn // Data. Signal Nine hates it. Silas loves it.",
+          "tip": "Bootleg concert streams sell at Pawn // Data: grey goods."
+        }
+      ],
+      "trades": true,
+      "knows": [
+        "signal_nine",
+        "soda9",
+        "dreams_on_credit"
+      ]
+    },
+    "PROMOTER": {
+      "person": "",
+      "kit": "ghost",
+      "primary": "#ff5a4a",
+      "accent": "#ffd0c8",
+      "at": [
+        6,
+        -3
+      ],
+      "intro": "Promoter. Signal Nine Live. If you want a skin from tonight, it's limited, and the price goes up every song.",
+      "lines": [
+        "Scarcity is a feeling. We sell feelings.",
+        "Soda-9 sponsors the encore.",
+        "Attention is the only resource that matters. Malcolm says that. A lot."
+      ],
+      "topics": [
+        {
+          "id": "promoter_soda",
+          "ask": "Why does Soda-9 sponsor everything?",
+          "reply": "Because people who drink it feel amazing for an hour. The Synapse+ guys know why. Nobody asks.",
+          "fact": "soda9_formula"
+        }
+      ],
+      "trades": true,
+      "knows": [
+        "signal_nine",
+        "synapse_plus"
+      ]
+    }
+  },
+  "strip_karaoke": {
+    "BENNY": {
+      "person": "benny_chau",
+      "kit": "punk",
+      "primary": "#ffd166",
+      "accent": "#ff4fb4",
+      "at": [
+        -5,
+        -5
+      ],
+      "intro": "Welcome to Lucky 8! Rooms by the hour, bets on the side, and absolutely no questions about the back room.",
+      "lines": [
+        "Everyone sings. Even Mama Rust. Especially Mama Rust.",
+        "My accountant's my wife. Best decision I ever made. Worst decision she ever made.",
+        "Retirement plan: the orbitals. Very quiet up there."
+      ],
+      "topics": [
+        {
+          "id": "benny_back",
+          "ask": "What's in the back room?",
+          "reply": "Storage! Old servers! Definitely not a lot of Rustjaw's money going round and round until it's clean. Ha ha! Forget I said that.",
+          "fact": "benny_launders"
+        }
+      ],
+      "trades": true,
+      "knows": [
+        "rustjaw",
+        "lucky8",
+        "black_orchid"
+      ]
+    },
+    "DJ_KILOWATT": {
+      "person": "dj_kilowatt",
+      "kit": "punk",
+      "primary": "#ff4fb4",
+      "accent": "#4cf2ff",
+      "at": [
+        5,
+        -6
+      ],
+      "intro": "DJ KILOWATT IN THE HOUSE! You singing? Please say you're singing.",
+      "lines": [
+        "Room 8 has the best acoustics. Rooms don't have acoustics. Doesn't matter.",
+        "Record deal any day now.",
+        "My voice? All natural. Totally."
+      ],
+      "topics": [
+        {
+          "id": "kilowatt_voice",
+          "ask": "Is your voice really yours?",
+          "reply": "Okay, between us? It's a licensed persona filter. Signal Nine does the same with their anchor. Everyone does it!",
+          "fact": "reggie_licensed"
+        }
+      ],
+      "trades": false
+    },
+    "MAI": {
+      "person": "mai_chau",
+      "kit": "ghost",
+      "primary": "#9fe8ff",
+      "accent": "#ffffff",
+      "at": [
+        0,
+        6
+      ],
+      "intro": "I keep the books. Don't ask me to sing.",
+      "lines": [
+        "Benny thinks I don't notice things. I notice everything.",
+        "Two sets of books is just good bookkeeping.",
+        "If Benny goes down, I'm not going with him."
+      ],
+      "topics": [
+        {
+          "id": "mai_books",
+          "ask": "Two sets of books?",
+          "reply": "Insurance. If anyone leans on Benny, I've got everything. If anyone leans on me, so do they.",
+          "fact": "mai_second_book"
+        }
+      ],
+      "trades": true,
+      "knows": [
+        "lucky8",
+        "rustjaw"
+      ]
+    }
+  }
+}

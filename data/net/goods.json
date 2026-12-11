@@ -1,0 +1,30 @@
+{
+  "goods": {
+    "icebreaker_kit": {"name": "Icebreaker starter kit", "kind": "software", "base": 220, "brand": "halva_tek", "blurb": "Legal-ish intrusion tools for 'security testing'."},
+    "firewall_suite": {"name": "Halberd Home Firewall", "kind": "software", "base": 180, "brand": "halberd", "blurb": "Keeps the kids out. Sends Halberd a copy of everything."},
+    "synapse_boost": {"name": "Synapse+ boost licence", "kind": "software", "base": 90, "brand": "synapse_plus", "blurb": "Neural-boost routines for your rig. Side effects not listed."},
+    "valcourt_skin": {"name": "Valcourt Couture avatar skin", "kind": "skins", "base": 600, "brand": "valcourt", "blurb": "Old money, rendered. Gold-floor approved."},
+    "meme_skin": {"name": "Viral meme skin pack", "kind": "skins", "base": 45, "brand": "", "blurb": "Funny for a week."},
+    "chrome_wings": {"name": "Chrome wings (cosmetic)", "kind": "skins", "base": 140, "brand": "", "blurb": "Don't fly. Look like they do."},
+    "fab_sneakers": {"name": "Fabricator file: limited sneakers", "kind": "fab", "base": 260, "brand": "", "blurb": "Print them at home. The brand would rather you didn't."},
+    "fab_drone": {"name": "Fabricator file: courier drone", "kind": "fab", "base": 380, "brand": "civic_transit", "blurb": "Transit Authority design, 'leaked'."},
+    "fab_furniture": {"name": "Fabricator file: designer chair", "kind": "fab", "base": 70, "brand": "", "blurb": "Sit in style. Printer not included."},
+    "concert_vod": {"name": "Concert recordings (licensed)", "kind": "media", "base": 60, "brand": "signal_nine", "blurb": "Last night's shows, front row."},
+    "dream_pack": {"name": "Dreams on Credit premium pack", "kind": "media", "base": 110, "brand": "dreams_on_credit", "blurb": "Ad-free dreams for a month. Mostly ad-free."},
+    "news_archive": {"name": "Signal Nine archive pass", "kind": "media", "base": 150, "brand": "signal_nine", "blurb": "Every story they ran. Not the ones they didn't."},
+    "market_data": {"name": "Harbour market data feed", "kind": "data", "base": 320, "brand": "harbour_exchange", "blurb": "Prices before everyone else sees them."},
+    "customer_lists": {"name": "Scraped customer lists", "kind": "data", "base": 240, "brand": "", "grey": true, "blurb": "Names, habits, passwords they reused."},
+    "credit_scores": {"name": "Orbital Loans credit scores", "kind": "data", "base": 300, "brand": "orbital_loans", "grey": true, "blurb": "Who owes what. Very private. Very valuable."},
+    "cracked_firmware": {"name": "Cracked deck firmware", "kind": "software", "base": 280, "brand": "halva_tek", "grey": true, "blurb": "Unlocks what Halva Tek locked."},
+    "fake_ids": {"name": "Forged persona IDs", "kind": "data", "base": 420, "brand": "deed_registry", "grey": true, "blurb": "Be somebody else, briefly."},
+    "bootleg_media": {"name": "Bootleg concert streams", "kind": "media", "base": 80, "brand": "signal_nine", "grey": true, "blurb": "Recorded from the back. Sold at the front."}
+  },
+  "markets": {
+    "harbour_bazaar": {"name": "The Bazaar", "grey": false, "rates": {"software": 1.0, "skins": 0.9, "fab": 1.0, "media": 1.1, "data": 1.2},
+      "clerks": [["SHOPPA", "licensed bazaar clerk"], ["MIRA-3", "licensed price assistant"]],
+      "blurb": "Licensed stalls run by AI clerks. Everything legal, everything logged."},
+    "sprawl_pawn": {"name": "Pawn // Data", "grey": true, "rates": {"software": 1.2, "skins": 1.2, "fab": 0.85, "media": 0.85, "data": 0.8},
+      "clerks": [["SILAS", "owner (human)"]],
+      "blurb": "Silas Mudd buys anything and sells it twice. Grey goods welcome; questions not."}
+  }
+}

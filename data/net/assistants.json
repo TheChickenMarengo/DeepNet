@@ -1,0 +1,12 @@
+{
+  "GIGI": {"owner": "signal_nine", "role": "licensed gig assistant", "knows": ["halberd", "kessler_mori", "civic_transit"],
+    "hello": "Hi! I'm GIGI, your licensed gig assistant. I can tell you about the companies posting work. I can't tell you anything private. I'm not allowed!"},
+  "TALLY": {"owner": "harbour_exchange", "role": "licensed exchange clerk", "knows": ["harbour_exchange", "kessler_mori", "mother_of_pearl"],
+    "hello": "Good evening. I am TALLY. I process trades. I do not discuss other customers' trades. That would be a breach."},
+  "SHOPPA": {"owner": "harbour_exchange", "role": "licensed bazaar clerk", "knows": ["orbital_loans", "dreams_on_credit", "synapse_plus"],
+    "hello": "Welcome! I'm SHOPPA! I know what everyone buys, but it's private, so don't ask! Ha ha."},
+  "MIRA-3": {"owner": "harbour_exchange", "role": "licensed price assistant", "knows": ["soda9", "synapse_plus", "nine_lives"],
+    "hello": "MIRA-3, price assistant. I see every price before it moves. Purely for your convenience."},
+  "HOMEBOT": {"owner": "", "role": "your server's assistant", "knows": [],
+    "hello": "Welcome home. Your server is secure. Mostly. Tip: talk to people in the lounges; they know things the boards don't."}
+}

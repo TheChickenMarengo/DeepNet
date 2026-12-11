@@ -25,8 +25,17 @@ const LOUD_SECONDS := 1.5
 ## Paydata in side rooms (node id -> units), and how much you've grabbed.
 var paydata := {}
 var paydata_units := 0
+## Dirt in rooms (node id -> lore fact id, see Intel.host_dirt), and what you dug up.
+var dirt := {}
+var dug: Array[String] = []
 ## Extra dice for an operation this run (a password found in the DeepNet), op -> dice.
 var bonus_dice := {}
+## Security deckers: who traced you (lore person id) and who you beat.
+var traced_by := ""
+## Relic Old Root: security deckers' traces are this much harder.
+var trace_shield := 0
+var deckers_beaten: Array[String] = []
+var _decker_ratings := {}    # ICDef -> rating
 
 var job: JobDef
 var host: HostDef
@@ -86,8 +95,20 @@ func _place_paydata() -> void:
 		var id: StringName = n.id
 		if id == host.entry_node or id == job.file_node or int(linked.get(id, 0)) > 1:
 			continue
-		if d.d6() >= 3:
+		if job.ruin:
+			paydata[id] = 2       # ruins are rich: nobody's emptied them in twenty years
+		elif d.d6() >= 3:
 			paydata[id] = 1 + (1 if d.d6() >= 5 else 0)
+
+
+## A security decker joins the alarm ladder at `at` (see SecurityDeckers).
+func add_security_decker(def: ICDef, at: int, rating: int) -> void:
+	var e := TallyEvent.new()
+	e.at = at
+	e.kind = &"launch_ic"
+	e.ic = def
+	_decker_ratings[def] = rating
+	tally.insert(e)
 
 
 func detection_radius() -> float:
@@ -224,6 +245,8 @@ func _can_start(op: StringName) -> bool:
 	if ended or paused or is_operating() or encounter != null or not Operations.DEFS.has(op):
 		return false
 	var in_file_node := current_node == job.file_node
+	if job.dirt_on != "" and op in [&"locate", &"decrypt", &"download"]:
+		return false
 	match op:
 		&"log_on":
 			return not logged_on and current_node == host.entry_node
@@ -240,6 +263,8 @@ func _can_start(op: StringName) -> bool:
 			return logged_on
 		&"paydata":
 			return logged_on and paydata.has(current_node)
+		&"dig":
+			return logged_on and dirt.has(current_node)
 	return false
 
 
@@ -281,6 +306,12 @@ func _tick_operation(delta: float) -> void:
 			&"paydata":
 				paydata_units += int(paydata.get(current_node, 0))
 				paydata.erase(current_node)
+			&"dig":
+				var f := String(dirt[current_node])
+				dug.append(f)
+				dirt.erase(current_node)
+				if job.dirt_on != "" and Intel.subject(f).person == job.dirt_on:
+					has_file = true      # the dirt is the job
 	operation_finished.emit(r)
 	if r.success and op == &"log_off":
 		_end_run(&"success" if has_file or job.free else &"failed")
@@ -337,6 +368,7 @@ func _start_encounter(trigger: ICInstance) -> void:
 		if who != trigger and who.state == &"hunting" and _in_radius.get(who, false):
 			fighters.append(who)
 	encounter = Encounter.new(dice, decker, deck, host, tally, persona, body, fighters)
+	encounter.trace_shield = trace_shield
 	encounter.log.connect(dice_log.emit)   # a lambda here would capture self and leak the run
 	encounter.ended.connect(_on_encounter_ended)
 	encounter_started.emit(encounter)
@@ -344,6 +376,11 @@ func _start_encounter(trigger: ICInstance) -> void:
 
 
 func _on_encounter_ended(outcome: StringName) -> void:
+	for p in encounter.deckers_beaten:
+		if not deckers_beaten.has(p):
+			deckers_beaten.append(p)
+	if encounter.traced_by != "":
+		traced_by = encounter.traced_by
 	encounter = null
 	for who in ic:
 		if who.state == &"lost_track":
@@ -359,6 +396,9 @@ func _on_encounter_ended(outcome: StringName) -> void:
 			_end_run(&"success" if has_file else &"failed")
 		&"persona_crashed":
 			dice_log.emit("Your persona crashes.")
+			_dumpshock()
+		&"traced":
+			dice_log.emit("Traced. They know who you are; the host throws you out.")
 			_dumpshock()
 		&"flatlined":
 			_end_run(&"flatlined")
@@ -384,7 +424,9 @@ func _on_tally_event(e: TallyEvent) -> void:
 	tally_event.emit(e)
 	match e.kind:
 		&"launch_ic":
-			var who := ICInstance.new(e.ic, host.ic_rating(), host.entry_node)
+			var who := ICInstance.new(e.ic, int(_decker_ratings.get(e.ic, host.ic_rating())), host.entry_node)
+			if e.ic.family == &"decker":
+				dice_log.emit("%s logs in to defend the host." % e.ic.display_name)
 			who.state = &"hunting"
 			ic.append(who)
 			ic_spawned.emit(who)

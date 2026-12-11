@@ -6,12 +6,14 @@ extends RefCounted
 ## data/net/deepnet.json so the DeepNet can keep growing.
 
 const DEFAULT_PATH := "res://data/net/deepnet.json"
-const KINDS := [&"plaza", &"gate", &"jobs", &"info", &"chat", &"safehouse", &"market", &"broker"]
-const KIND_NAMES := {&"plaza": "Plaza", &"gate": "Host gate", &"jobs": "Job kiosk", &"info": "Information node",
-	&"chat": "Chat hub", &"safehouse": "Safe house", &"market": "Market", &"broker": "Info broker"}
+const KINDS := [&"plaza", &"gate", &"jobs", &"info", &"chat", &"safehouse", &"market", &"broker", &"bazaar", &"shrine", &"arena", &"casino", &"arcade"]
+const KIND_NAMES := {&"plaza": "Plaza", &"gate": "Host gate", &"jobs": "Gig board", &"info": "Message board",
+	&"chat": "Chat lounge", &"safehouse": "Your server", &"market": "Market", &"broker": "Info broker", &"bazaar": "Goods market", &"shrine": "Shrine", &"arena": "Stream arena", &"casino": "Casino", &"arcade": "Arcade"}
 ## Host data by the id a gate names.
 const HOSTS := {&"kessler_mori": "res://data/host_kessler_mori.tres", &"redline": "res://data/host_redline.tres",
-	&"rustjaw": "res://data/host_rustjaw.tres"}
+	&"rustjaw": "res://data/host_rustjaw.tres",
+	&"ruin_commons": "res://data/host_ruin_commons.tres", &"ruin_friendloop": "res://data/host_ruin_friendloop.tres",
+	&"ruin_mutual": "res://data/host_ruin_mutual.tres"}
 
 var start: StringName
 var districts := {}   # id -> {id, label, center: Vector3, radius, color: Color, blurb}

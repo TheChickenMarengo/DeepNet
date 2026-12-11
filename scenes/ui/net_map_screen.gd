@@ -10,7 +10,8 @@ signal closed
 const MARGIN := 70.0
 const KIND_COLOURS := {&"plaza": Color(1, 1, 1), &"gate": Color(1.0, 0.8, 0.3), &"jobs": Color(0.4, 1.0, 0.55),
 	&"info": Color(0.6, 0.9, 1.0), &"chat": Color(1.0, 0.45, 0.85), &"safehouse": Color(1.0, 0.65, 0.3),
-	&"market": Color(0.3, 1.0, 0.9), &"broker": Color(0.85, 0.6, 1.0)}
+	&"market": Color(0.3, 1.0, 0.9), &"broker": Color(0.85, 0.6, 1.0), &"bazaar": Color(1.0, 0.9, 0.5), &"shrine": Color(1.0, 0.72, 0.3), &"arena": Color(1.0, 0.4, 0.3),
+	&"casino": Color(0.75, 0.3, 1.0), &"arcade": Color(0.4, 1.0, 1.0)}
 
 var map: NetMap
 var discovered := {}

@@ -8,7 +8,7 @@ extends RefCounted
 const HAND_WRITTEN := ["res://data/job_halvorsen_ledger.tres"]
 const FILES := [["payroll records", 1], ["shipping manifests", 2], ["patient files", 2], ["board minutes", 1],
 	["security rosters", 2], ["research data", 3], ["blackmail archive", 3], ["customer database", 3]]
-const CLIENTS := ["A rival firm", "An anonymous buyer", "A journalist", "A fixer in the Sprawl", "An insurance investigator",
+const CLIENTS := ["A rival firm", "An anonymous buyer", "A journalist", "A fixer on the Tangle boards", "An insurance investigator",
 	"A union rep", "A data broker"]
 ## [id, text]. Blank ones mean no complication.
 const COMPLICATIONS := [["", ""], ["", ""], ["", ""],
@@ -23,7 +23,7 @@ static func hosts() -> Dictionary:
 	var m := NetMap.load_default()
 	for nid in m.nodes_of_kind(&"gate"):
 		var h := m.host_def(nid)
-		if h:
+		if h and not m.node(nid).get("ruin", false):
 			out[nid] = h
 	return out
 
@@ -42,6 +42,9 @@ static func offers(career: Career) -> Array[JobDef]:
 		var j := side_job(hs[nid], dice)
 		if career.can_take(j):
 			out.append(j)
+	var ij := intel_job(career)
+	if ij and career.can_take(ij):
+		out.append(ij)
 	return out
 
 
@@ -54,7 +57,50 @@ static func all_jobs(career: Career) -> Array[JobDef]:
 	var hs := hosts()
 	for nid in hs:
 		out.append(side_job(hs[nid], dice))
+	var ij := intel_job(career)
+	if ij:
+		out.append(ij)
 	return out
+
+
+const INTEL_CLIENTS := ["A rival firm", "A journalist", "A Suit who won't give a name", "A divorce lawyer", "A union rep"]
+
+
+## One intel job a run: "get me something on X". X works for a company whose
+## files pass through a host you can enter, and has a secret you don't hold.
+static func intel_job(career: Career) -> JobDef:
+	var dice := Dice.new(5000 + career.runs * 13)
+	var hs := hosts()
+	var gates := hs.keys()
+	gates.sort()
+	var choices := []
+	for nid in gates:
+		var h: HostDef = hs[nid]
+		for e in Intel.HOST_ENTITIES.get(String(h.id), []):
+			for pid in Lore.staff(e):
+				if int(Lore.person(pid).importance) >= 2 and not Intel.person_open_facts(career, pid).is_empty() \
+						and not Intel.is_fired(career, pid):
+					choices.append([h, pid])
+	if choices.is_empty():
+		return null
+	var pick: Array = choices[(dice.d6() * 997 + dice.d6() * 31 + dice.d6()) % choices.size()]
+	var h: HostDef = pick[0]
+	var pid: String = pick[1]
+	var p := Lore.person(pid)
+	var j := JobDef.new()
+	j.host = h
+	j.dirt_on = pid
+	j.objective = &"dirt"
+	j.id = StringName("dirt_%s_%d" % [pid, career.runs])
+	j.title = "Dirt: %s" % String(p.name).get_slice(" (", 0)
+	j.file_label = "dirt on %s" % String(p.name).get_slice(" (", 0)
+	j.file_node = h.vault_node()
+	j.file_size = 1
+	j.layout = dice.d6() % 2
+	var client: String = INTEL_CLIENTS[_pick(dice, INTEL_CLIENTS.size())]
+	j.briefing = "%s wants something on %s, %s at %s. Their files pass through %s: log on and Dig for dirt in %s." % [
+		client, p.name, p.role, Lore.entity(p.entity).name, h.display_name, h.node_def(j.file_node).get("label", "the vault")]
+	return j
 
 
 ## An even pick from 0..n-1 (two d6 give 36 outcomes).
@@ -124,7 +170,27 @@ static func side_rooms(h: HostDef) -> Array[StringName]:
 
 
 ## A run with no client at a host you have no job for: just paydata.
+## A ruin of the old net: nobody hires you; you go for the paydata, the old
+## secrets and the relic in its vault.
+static func ruin_job(h: HostDef) -> JobDef:
+	var j := JobDef.new()
+	j.ruin = true
+	j.host = h
+	j.id = StringName("ruin_%s" % h.id)
+	j.title = "Ruin: %s" % h.display_name
+	var relic := Relics.for_ruin(String(h.id))
+	j.file_label = "the %s relic" % Relics.ALL[relic].name if relic != "" else "old backups"
+	j.file_id = &"relic"
+	j.file_node = h.vault_node()
+	j.file_size = 2
+	j.encrypted = true
+	j.briefing = "Nobody's run this place since 2041. Feral IC still patrols it. Paydata in every room, old secrets to dig up, and %s in the vault." % j.file_label
+	return j
+
+
 static func free_job(h: HostDef) -> JobDef:
+	if Relics.is_ruin(String(h.id)):
+		return ruin_job(h)
 	var j := JobDef.new()
 	j.free = true
 	j.host = h

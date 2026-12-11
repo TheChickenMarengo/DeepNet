@@ -1,0 +1,188 @@
+class_name NetTouches
+extends Node3D
+## Small things that make the city read as the internet: cookie drones that
+## tail you around the Core and the Harbour, personalised ad popups, avatars
+## logging off and back on, and licensed AI assistants at public kiosks.
+
+const ADS := ["PERSONALISED FOR %s: Synapse+ boost, 20%% off", "%s, your persona looks tired. Try a Dreams on Credit night",
+	"PEOPLE LIKE %s ALSO BOUGHT: Halva Tek firmware", "%s! Pre-approved: Orbital Loans, 0%% for 3 months*",
+	"Soda-9: the official drink of runners like %s", "%s, your Nine Lives quote is ready", "%s, Signal Nine thinks you'll like this story"]
+const DRONES := 3
+const AD_EVERY := 22.0
+
+var grid: Grid
+var drones: Array[Node3D] = []
+var _t := 0.0
+var _ad_t := 8.0
+var _flicker_t := 3.0
+var _ad: Label3D
+var _ad_left := 0.0
+var _offline: Array = []      # [node, seconds until back]
+
+
+func setup(g: Grid) -> void:
+	grid = g
+	var m := CityKit.emissive(Color(1.0, 0.85, 0.5), 1.0)
+	for i in DRONES:
+		var d := Node3D.new()
+		d.name = "CookieDrone%d" % i
+		var body := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.12
+		sm.height = 0.24
+		body.mesh = sm
+		body.material_override = m
+		d.add_child(body)
+		var eye := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.3, 0.03, 0.03)
+		eye.mesh = bm
+		eye.material_override = CityKit.emissive(Color(1, 0.3, 0.3), 1.5)
+		d.add_child(eye)
+		var tag := Label3D.new()
+		tag.text = "cookie"
+		tag.font_size = 24
+		tag.pixel_size = 0.004
+		tag.fixed_size = false
+		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		tag.modulate = Color(1.0, 0.85, 0.5, 0.8)
+		tag.position.y = 0.35
+		d.add_child(tag)
+		d.visible = false
+		add_child(d)
+		drones.append(d)
+	_ad = Label3D.new()
+	_ad.name = "AdPopup"
+	_ad.font_size = 64
+	_ad.pixel_size = 0.01
+	_ad.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_ad.modulate = Color(1.0, 0.4, 0.8)
+	_ad.outline_size = 10
+	_ad.visible = false
+	add_child(_ad)
+
+
+## Where trackers follow you: the commercial districts.
+func tracked_here() -> bool:
+	if grid == null or grid.persona == null:
+		return false
+	var d := grid.map.district_at(grid.persona.global_position)
+	return d == &"core" or d == &"harbour"
+
+
+func _process(delta: float) -> void:
+	if grid == null or grid.persona == null:
+		return
+	_t += delta
+	var on := tracked_here()
+	var p := grid.persona.global_position
+	for i in drones.size():
+		var d := drones[i]
+		if on and not d.visible:
+			d.global_position = p + Vector3(0, 8, 0)
+		d.visible = on
+		if on:
+			var a := _t * 0.7 + TAU * i / drones.size()
+			var want := p + Vector3(cos(a) * 1.8, 3.1 + sin(_t * 2.0 + i) * 0.3, sin(a) * 1.8)
+			d.global_position = d.global_position.lerp(want, minf(1.0, delta * 2.0))
+			d.look_at(p + Vector3(0, 1.5, 0), Vector3.UP, true)
+	_tick_ad(delta, on, p)
+	_tick_flicker(delta)
+	_tick_decor()
+
+
+func _tick_ad(delta: float, on: bool, p: Vector3) -> void:
+	if _ad_left > 0.0:
+		_ad_left -= delta
+		_ad.modulate.a = clampf(_ad_left, 0.0, 1.0)
+		if _ad_left <= 0.0:
+			_ad.visible = false
+		return
+	_ad_t -= delta
+	if _ad_t > 0.0 or not on:
+		return
+	_ad_t = AD_EVERY
+	var who := grid.career.name.to_upper() if grid.career else "RUNNER"
+	_ad.text = ADS[int(_t * 7.0) % ADS.size()] % who
+	var fwd := -grid.persona.pivot.global_transform.basis.z
+	fwd.y = 0
+	_ad.global_position = p + fwd.normalized() * 7.0 + Vector3(0, 3.2, 0)
+	_ad.visible = true
+	_ad_left = 4.5
+
+
+## Every few seconds an avatar somewhere logs off, and comes back later.
+func _tick_flicker(delta: float) -> void:
+	for o in _offline.duplicate():
+		o[1] -= delta
+		if o[1] <= 0.0:
+			_offline.erase(o)
+			if is_instance_valid(o[0]):
+				o[0].visible = true
+	_flicker_t -= delta
+	if _flicker_t > 0.0:
+		return
+	_flicker_t = 2.5 + fmod(_t * 3.7, 3.0)
+	var avatars := get_tree().get_nodes_in_group(&"avatars")
+	if avatars.is_empty():
+		return
+	var a: Node3D = avatars[int(_t * 13.0) % avatars.size()]
+	if a.visible:
+		a.visible = false
+		_offline.append([a, 3.0 + fmod(_t, 4.0)])
+
+
+## A licensed AI assistant: a translucent hologram bust with a name tag.
+static func assistant(parent: Node3D, pos: Vector3, name: String, role: String) -> Node3D:
+	var root := Node3D.new()
+	root.name = "Assistant_" + name
+	root.position = pos
+	var col := Color(0.55, 0.85, 1.0)
+	var holo := CityKit.additive(col, 0.9)
+	var torso := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.25
+	cm.bottom_radius = 0.5
+	cm.height = 0.9
+	torso.mesh = cm
+	torso.material_override = holo
+	torso.position.y = 1.45
+	root.add_child(torso)
+	var head := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.24
+	sm.height = 0.48
+	head.mesh = sm
+	head.material_override = holo
+	head.position.y = 2.15
+	root.add_child(head)
+	var base := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.45
+	tm.outer_radius = 0.55
+	base.mesh = tm
+	base.material_override = CityKit.emissive(col, 3.0)
+	base.position.y = 0.9
+	root.add_child(base)
+	var tag := Label3D.new()
+	tag.text = "%s\n%s" % [name, role]
+	tag.font_size = 40
+	tag.pixel_size = 0.006
+	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tag.modulate = col * 1.4
+	tag.position.y = 2.65
+	root.add_child(tag)
+	parent.add_child(root)
+	return root
+
+
+## Koi swim lazy loops; hologram trees sway a little.
+func _tick_decor() -> void:
+	for k in get_tree().get_nodes_in_group(&"koi"):
+		var c: Vector3 = k.get_meta("centre")
+		var a: float = _t * 0.35 + float(k.get_meta("phase"))
+		var r: float = k.get_meta("radius")
+		k.position = c + Vector3(cos(a) * r, sin(a * 2.0) * 0.6, sin(a) * r)
+		k.rotation.y = -a
+	for t in get_tree().get_nodes_in_group(&"holo_sway"):
+		t.rotation.z = sin(_t * 0.8 + t.position.x * 0.1) * 0.03

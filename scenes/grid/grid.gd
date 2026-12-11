@@ -16,6 +16,8 @@ signal node_discovered(node_id: StringName)
 signal traveled(node_id: StringName)
 signal district_entered(district_id: StringName)
 signal node_used(node_id: StringName)
+## Someone to talk to: {room, handle} (room "assistant" for AI assistants).
+signal talk_used(info: Dictionary)
 signal courier_tick(seconds_left: float, target_label: String)
 signal career_changed
 
@@ -26,6 +28,7 @@ const DISTRICT_SCRIPTS := {
 	&"sprawl": preload("res://scenes/grid/districts/sprawl_district.gd"),
 	&"harbour": preload("res://scenes/grid/districts/harbour_district.gd"),
 	&"deadzone": preload("res://scenes/grid/districts/deadzone_district.gd"),
+	&"strip": preload("res://scenes/grid/districts/strip_district.gd"),
 }
 const BUILD_MARGIN := 350.0     # build a district when you come this close to its edge
 const FREE_MARGIN := 600.0      # free it when you are further than this
@@ -38,6 +41,7 @@ const HIGHWAY_SPECS := [
 	{"color": Color(1.0, 0.3, 0.75), "points": [Vector3(150, 3.0, -60), Vector3(60, 20, -110), Vector3(-40, 26, -60), Vector3(-200, 30, -20)]},
 	{"color": Color(1.0, 0.31, 0.7), "to": &"sprawl", "points": [Vector3(-16, 3.0, 30), Vector3(-200, 35, 45), Vector3(-600, 45, 25), Vector3(-900, 35, -40), Vector3(-1080, 3.0, -92)]},
 	{"color": Color(0.24, 0.94, 0.82), "to": &"harbour", "points": [Vector3(16, 3.0, 30), Vector3(200, 35, 45), Vector3(600, 45, 25), Vector3(900, 35, -60), Vector3(1085, 3.0, -102)]},
+	{"color": Color(1.0, 0.82, 0.24), "to": &"strip", "points": [Vector3(0, 3.0, 40), Vector3(25, 30, 160), Vector3(15, 42, 330), Vector3(0, 30, 470), Vector3(0, 3.0, 548)]},
 	{"color": Color(0.71, 1.0, 0.42), "to": &"deadzone", "points": [Vector3(-24, 3.0, -16), Vector3(-90, 40, -200), Vector3(-110, 55, -500), Vector3(-60, 40, -800), Vector3(0, 3.0, -905)]},
 ]
 const TAP_COOLDOWN := 20.0
@@ -48,12 +52,14 @@ const NEWS := [
 	"CIVIC // Transit Authority blames 'rogue packets' for a 40-minute outage",
 	"HEALTH // Redline Clinic opens three more memory-care wards",
 	"SECURITY // Halberd wins the Core's patrol contract for a fifth year",
-	"HARBOUR // Container prices fall as the Exchange floods with stolen data",
+	"HARBOUR // Bazaar prices for cracked software fall as the Exchange floods with stolen data",
 	"STREET // Rustjaw Collective denies any part in last week's blackout",
 ]
 
 var job: JobDef
 var map: NetMap
+## Little internet touches: tracker drones, ad popups, avatars logging on and off.
+var touches: NetTouches
 ## The career playing (null in a quick run): public nodes, caches, couriers, taps.
 var career: Career
 var courier_target: StringName = &""
@@ -115,6 +121,11 @@ func _ready() -> void:
 		else:
 			_marker(n)
 	_highways()
+	LoreScenery.high_stack(self)
+	touches = NetTouches.new()
+	touches.name = "NetTouches"
+	add_child(touches)
+	touches.setup(self)
 	_tickers_build()
 	_rain_build()
 	_riders_build()
@@ -152,6 +163,10 @@ func try_interact() -> bool:
 	if _near.is_empty():
 		return false
 	var n: Dictionary = _near
+	if n.kind == &"talk":
+		if career:
+			talk_used.emit(n)
+		return false
 	if career and n.kind != &"gate" and n.kind != &"plaza":
 		node_used.emit(n.id)
 		return false
@@ -274,7 +289,7 @@ func collect_cache(cid: String) -> void:
 		var prog: StringName = CACHE_PROGRAMS[h % CACHE_PROGRAMS.size()]
 		if career.owned.get(prog, 0) < 2:
 			career.owned[prog] = 2
-			text = "Cache cracked: %s 2! Load it at your safe house." % NodePanels.PROGRAMS.get(prog, String(prog))
+			text = "Cache cracked: %s 2! Load it on your server." % NodePanels.PROGRAMS.get(prog, String(prog))
 	if text == "":
 		var credits := 150 + (h % 11) * 25
 		career.credits += credits
@@ -539,6 +554,28 @@ func _landmark(n: Dictionary) -> void:
 			crystal.material_override = pink
 			add_child(crystal)
 			light.position = base + Vector3(0, 60, 30)
+		&"ruin":
+			# A dead site of the old net: a broken tower of slabs, gaps where floors fell out.
+			var old := CityKit.dark(Color(0.07, 0.09, 0.07), 0.3, 0.8)
+			var glow := CityKit.emissive(color, 3.0)
+			var rd := Dice.new(absi(hash(String(n.id))) % 997 + 1)
+			for k in 12:
+				if CityKit.rand(rd) < 0.22:
+					continue      # a missing floor
+				var w := 64.0 - k * 3.5
+				var p := base + Vector3((CityKit.rand(rd) - 0.5) * 10.0, k * 14.0, (CityKit.rand(rd) - 0.5) * 10.0)
+				var rot := Vector3(CityKit.rand(rd) * 0.2 - 0.1, CityKit.rand(rd) * 0.6, CityKit.rand(rd) * 0.2 - 0.1)
+				CityKit.prop(self, Vector3(w, 9.0, w * 0.8), p, old, rot)
+				CityKit.prop(self, Vector3(w + 0.6, 0.6, 0.6), p + Vector3(0, 4.5, w * 0.4), glow, rot)
+			# Its last posts still float around it, fading.
+			var posts := ["last backup 2041-02-11", "they're closing the roads", "mirror everything", "404", "is anyone still here?", "login: ________"]
+			for k in posts.size():
+				var a := TAU * k / posts.size()
+				var pl := CityKit.sign_label(self, posts[k], base + Vector3(cos(a) * 55.0, 40.0 + k * 12.0, sin(a) * 55.0), color.darkened(0.2), 200)
+				pl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+			var sign := CityKit.sign_label(self, String(n.get("address", n.label)), base + Vector3(0, 175, 0), color, 400)
+			sign.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+			light.position = base + Vector3(0, 60, 30)
 		&"scrap":
 			# A gang server: a heap of wrecked blocks and a leaning mast.
 			var rust := CityKit.dark(Color(0.16, 0.07, 0.03), 0.5, 0.8)
@@ -596,7 +633,7 @@ func _gate(n: Dictionary) -> void:
 	light.position.y = 3
 	area.add_child(light)
 	var label := Label3D.new()
-	label.text = "PRESS E" if map.host_def(n.id) != null else "NO CONTRACT"
+	label.text = ("PRESS E" if map.host_def(n.id) != null else "NO CONTRACT") + ("\n" + String(n.address) if n.has("address") else "")
 	label.position.y = 6.2
 	label.pixel_size = 0.012
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -631,7 +668,8 @@ func _marker(n: Dictionary) -> void:
 		&"jobs":
 			CityKit.solid(area, Vector3(2.4, 3.0, 0.8), Vector3(0, 1.5, -2.5), body)
 			CityKit.prop(area, Vector3(2.0, 1.4, 0.05), Vector3(0, 2.1, -2.08), CityKit.emissive(Color(0.3, 1.0, 0.5), 2.5))
-			title = "JOBS"
+			title = "GIGS"
+			_assistant(area, Vector3(2.6, 0, -2.2), "GIGI")
 		&"info":
 			var shard := MeshInstance3D.new()
 			var pm := PrismMesh.new()
@@ -641,27 +679,28 @@ func _marker(n: Dictionary) -> void:
 			shard.material_override = CityKit.emissive(Color(0.6, 0.9, 1.0), 4.0)
 			shard.name = "Shard"
 			area.add_child(shard)
-			title = "DEAD DROP"
-		&"chat":
-			for s in [-1.0, 1.0]:
-				CityKit.solid(area, Vector3(0.6, 4.5, 3.0), Vector3(2.2 * s, 2.25, -2.0), body)
-			CityKit.prop(area, Vector3(5.0, 0.5, 3.0), Vector3(0, 4.7, -2.0), glow)
-			title = "CHAT"
-		&"safehouse":
-			CityKit.solid(area, Vector3(7, 4.5, 6), Vector3(0, 2.25, -6.0), body)
-			CityKit.prop(area, Vector3(2.0, 3.0, 0.1), Vector3(0, 1.5, -2.94), CityKit.emissive(Color(1.0, 0.7, 0.3), 2.0))
-			title = "SAFE HOUSE"
-		&"market":
-			for s in [-1.0, 1.0]:
-				CityKit.solid(area, Vector3(0.8, 6.0, 0.8), Vector3(4.0 * s, 3.0, -3.0), body)
-			CityKit.prop(area, Vector3(9.0, 0.8, 2.0), Vector3(0, 6.0, -3.0), glow)
-			title = "EXCHANGE"
-		&"broker":
-			CityKit.solid(area, Vector3(1.6, 7.0, 1.6), Vector3(0, 3.5, -3.0), body)
-			CityKit.prop(area, Vector3(0.2, 6.0, 1.7), Vector3(0.82, 3.5, -3.0), glow)
-			title = "BROKER"
+			title = "BOARD"
+		&"chat", &"safehouse", &"market", &"arena", &"casino", &"arcade":
+			title = _facade(area, n, color)
+		&"shrine":
+			# A shrine of the Wire Saint: a turning glyph ring over a slab of light.
+			var amber := CityKit.emissive(Color(1.0, 0.72, 0.3), 3.0)
+			CityKit.prop(area, Vector3(2.4, 0.6, 1.2), Vector3(0, 0.3, -2.5), amber)
+			var halo := MeshInstance3D.new()
+			var ht := TorusMesh.new()
+			ht.inner_radius = 1.4
+			ht.outer_radius = 1.55
+			halo.mesh = ht
+			halo.material_override = amber
+			halo.position = Vector3(0, 2.6, -2.5)
+			halo.rotation.x = PI * 0.5
+			halo.name = "Shard"
+			area.add_child(halo)
+			title = "SHRINE"
+		&"bazaar", &"broker":
+			title = _facade(area, n, color)
 	var label := Label3D.new()
-	label.text = "%s\n%s" % [title, n.label]
+	label.text = "%s\n%s" % [title, n.label] + ("\n" + String(n.address) if n.has("address") else "")
 	label.position.y = 7.0 if n.kind != &"plaza" else 11.0
 	label.pixel_size = 0.012
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -675,6 +714,60 @@ func _marker(n: Dictionary) -> void:
 	light.position.y = 3
 	area.add_child(light)
 	_markers.append(area)
+
+
+const FACADE_TITLES := {&"chat": "LOUNGE", &"safehouse": "YOUR SERVER", &"market": "EXCHANGE", &"arena": "ARENA",
+	&"casino": "CASINO", &"arcade": "ARCADE", &"bazaar": "MARKET", &"broker": "BROKER"}
+const FACADE_SIZES := {&"chat": Vector3(22, 10, 16), &"safehouse": Vector3(14, 8, 12), &"market": Vector3(26, 14, 16),
+	&"arena": Vector3(26, 16, 18), &"casino": Vector3(20, 18, 14), &"arcade": Vector3(18, 9, 12), &"bazaar": Vector3(24, 10, 16),
+	&"broker": Vector3(10, 12, 10)}
+
+
+## A building you can walk into: a block behind the node with a glowing door
+## facing it, a sign and lit windows. Press E at the door to go inside.
+func _facade(area: Area3D, n: Dictionary, color: Color) -> String:
+	var kind: StringName = n.kind
+	var sz: Vector3 = FACADE_SIZES.get(kind, Vector3(16, 9, 12))
+	var c: Color = {&"arena": Color(1.0, 0.4, 0.3), &"casino": Color(0.75, 0.3, 1.0), &"arcade": Color(0.4, 1.0, 1.0),
+		&"bazaar": Color(1.0, 0.85, 0.4), &"safehouse": Color(1.0, 0.65, 0.3), &"broker": Color(0.85, 0.6, 1.0)}.get(kind, color)
+	var back := Vector3(0, 0, -4.0 - sz.z * 0.5)
+	var wall := CityKit.dark(Color(0.05, 0.05, 0.07), 0.4, 0.5)
+	# The block, split round a doorway so the door glows in the front face.
+	CityKit.solid(area, Vector3(sz.x, sz.y, sz.z - 0.6), back + Vector3(0, sz.y * 0.5, -0.3), wall)
+	var door := CityKit.emissive(Color(0.4, 1.0, 0.9), 3.0)
+	for sd in [-1.0, 1.0]:
+		CityKit.prop(area, Vector3(0.3, 4.2, 0.4), Vector3(sd * 2.2, 2.1, -4.0), door)
+	CityKit.prop(area, Vector3(4.7, 0.3, 0.4), Vector3(0, 4.2, -4.0), door)
+	var veil := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(4.1, 4.0)
+	veil.mesh = q
+	veil.material_override = CityKit.additive(Color(0.4, 1.0, 0.9), 0.35, 0.0)
+	veil.position = Vector3(0, 2.0, -3.9)
+	area.add_child(veil)
+	# Trim and lit windows on the front.
+	CityKit.prop(area, Vector3(sz.x + 0.3, 0.3, 0.3), Vector3(0, sz.y, -4.0), CityKit.emissive(c, 3.0))
+	for k in int(sz.x / 4.0):
+		var x := -sz.x * 0.5 + 2.0 + k * 4.0
+		if absf(x) < 3.0:
+			continue
+		CityKit.prop(area, Vector3(2.4, 1.6, 0.1), Vector3(x, sz.y * 0.55, -3.98), CityKit.emissive(c.darkened(0.3), 1.3))
+	var sign := CityKit.sign_label(area, String(n.label).to_upper(), Vector3(0, sz.y + 1.4, -4.0), c, 120)
+	sign.name = "FacadeSign"
+	return FACADE_TITLES.get(kind, "")
+
+
+## A licensed AI assistant you can talk to (and try to jailbreak).
+func _assistant(parent: Node3D, pos: Vector3, name: String) -> void:
+	NetTouches.assistant(parent, pos, name, String(Lounges.assistant(name).get("role", "assistant")))
+	var t := LoungeScene.talk_area(parent, pos, {"id": "talk:assistant:" + name, "kind": &"talk", "room": "assistant", "handle": name, "label": name})
+	_wire_talker(t)
+
+
+func _wire_talker(t: Area3D) -> void:
+	var info: Dictionary = t.get_meta("talk")
+	t.body_entered.connect(func(b): if b is Persona: _near = info)
+	t.body_exited.connect(func(b): if b is Persona and not _near.is_empty() and _near.id == info.id: _near = {})
 
 
 func _node_area(n: Dictionary, radius: float) -> Area3D:
@@ -815,6 +908,8 @@ func _ensure_district(did: StringName) -> void:
 	add_child(d)
 	districts[did] = d
 	_spawn_caches(d)
+	for t in d.talkers:
+		_wire_talker(t)
 	if _skylines.has(did):
 		_skylines[did].visible = false
 	for r in d.rails:

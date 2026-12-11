@@ -10,6 +10,8 @@ var map: NetMap
 var dice: Dice
 var signs: Array[Label3D] = []   # for flicker events
 var rails: Array[Path3D] = []
+## People you can walk up to and talk to (Grid wires up their areas).
+var talkers: Array[Area3D] = []
 
 
 func setup(p_map: NetMap, district_id: StringName, seed_value: int) -> District:
@@ -24,6 +26,20 @@ func setup(p_map: NetMap, district_id: StringName, seed_value: int) -> District:
 
 func build() -> void:
 	_build()
+	Decor.dress(self, _decor_trees(), _decor_posts(), _decor_koi())
+
+
+## How much decor each district gets (subclasses override).
+func _decor_trees() -> int:
+	return 10
+
+
+func _decor_posts() -> int:
+	return 10
+
+
+func _decor_koi() -> int:
+	return 6
 
 
 func _build() -> void:
@@ -57,6 +73,9 @@ func is_clear(p: Vector3, node_room := 24.0, landmark_room := 70.0) -> bool:
 			return false
 		if n.has("landmark") and Vector2(w.x - n.landmark.x, w.z - n.landmark.z).length() < landmark_room:
 			return false
+		# Buildings you can enter stand behind their node.
+		if InteriorScene.enterable(n.kind) and Vector2(w.x - n.pos.x, w.z - (n.pos.z - 13.0)).length() < 15.0 + node_room * 0.5:
+			return false
 	for seg in Grid.HIGHWAY_SPECS:
 		var pts: Array = seg.points
 		for i in pts.size() - 1:
@@ -86,10 +105,12 @@ func loiterers(world_pos: Vector3, count: int) -> void:
 		l.kit = PersonaLook.KITS[int(r() * 2.0) % 2]
 		l.primary = Color.from_hsv(r(), 0.8, 1.0)
 		l.accent = Color.from_hsv(r(), 0.8, 1.0)
-		var rig := RigBuilder.build(l.clamped(), null, web)
+		# Street runners wear cheap, flat personas (status you can see).
+		var rig := RigBuilder.build(l.clamped().licensed(0), null, true)
 		var a := r() * TAU
 		rig.position = to_local_pos(world_pos) + Vector3(cos(a), 0, sin(a)) * (5.0 + r() * 4.0)
 		rig.rotation.y = a + PI * 0.5 + (r() - 0.5)
+		rig.add_to_group(&"avatars")    # they log off and on (NetTouches)
 		add_child(rig)
 		var ap := RigBuilder.animation_player(rig)
 		if ap:

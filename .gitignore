@@ -8,3 +8,5 @@ export_credentials.cfg
 builds/
 # Workflow scratch
 .superpowers/
+*.mp4
+interiors_and_decor.png

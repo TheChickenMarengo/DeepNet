@@ -65,7 +65,7 @@ func refresh() -> void:
 			target = grid.map.node(gate).pos
 		task.text = "%s\n%s" % [job.title, job.host.display_name]
 	else:
-		task.text = "No job. Find a job kiosk, or plan a heist at your safe house."
+		task.text = "No job. Find a gig board, or plan a heist on your server."
 
 
 ## The city gate that opens a host.

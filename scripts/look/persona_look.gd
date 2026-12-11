@@ -78,6 +78,27 @@ func copy() -> PersonaLook:
 	return PersonaLook._from_dict_raw(to_dict())
 
 
+## Avatar licences (lore: your persona shows your status). What each level
+## lets your persona actually show in the DeepNet: [name, glow cap, trails, pulses].
+const LICENCES := [
+	["Street", 2.5, [&"none", &"ribbon", &"particles"], [&"steady", &"breathe"]],
+	["Licensed", 3.2, [&"none", &"ribbon", &"particles", &"glyphs"], [&"steady", &"breathe", &"heartbeat"]],
+	["Charter", GLOW_MAX, TRAILS, PULSES],
+]
+
+
+## The look as your licence lets it be worn: locked options fall back.
+func licensed(level: int) -> PersonaLook:
+	var l: Array = LICENCES[clampi(level, 0, LICENCES.size() - 1)]
+	var c := copy()
+	c.glow_strength = minf(c.glow_strength, float(l[1]))
+	if not (l[2] as Array).has(c.trail):
+		c.trail = &"particles"
+	if not (l[3] as Array).has(c.pulse):
+		c.pulse = &"breathe"
+	return c
+
+
 ## A copy with every value inside its allowed range, and exactly the options of its kit.
 func clamped() -> PersonaLook:
 	var c := copy()

@@ -41,6 +41,10 @@ func _build() -> void:
 		for l in _room.get("reactions", {}).get(key, []):
 			post(l[0], String(l[1]).replace("{name}", career.name).replace("{host}", String(career.flags.get("last_heist", "someone"))))
 	heading("Say something")
+	var g := ThemeUtil.button("Heard any gossip?", _gossip)
+	g.name = "Gossip"
+	g.disabled = Intel.gossip(career, String(get_meta("node", ""))) == ""
+	body.add_child(g)
 	for q in _room.get("questions", []):
 		var b := ThemeUtil.button(String(q.ask), _ask.bind(q))
 		b.name = "Ask_" + String(q.id)
@@ -92,6 +96,23 @@ func _ask(q: Dictionary) -> void:
 	if not gained.is_empty():
 		changed.emit()
 	say(" ".join(gained))
+
+
+func _gossip() -> void:
+	var room := String(get_meta("node", ""))
+	var fid := Intel.gossip(career, room)
+	if fid == "":
+		return
+	career.add_item("gossip", "%s_%d" % [room, career.runs])
+	post(career.name, "Heard any gossip?")
+	var handles: Array = _room.get("handles", {}).keys()
+	post(String(handles[absi(hash(fid)) % handles.size()]) if not handles.is_empty() else "anon", String(Lore.fact(fid).text))
+	var got := Intel.add_fact(career, fid, "Gossip in %s" % _room.get("title", "a chat room"))
+	say("Noted in your intel files." + (" It fits with something you had." if got.size() > 1 else ""))
+	changed.emit()
+	var b := find_child("Gossip", true, false) as Button
+	if b:
+		b.disabled = true
 
 
 func _process(delta: float) -> void:

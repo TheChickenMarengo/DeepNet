@@ -8,19 +8,19 @@
   "sprawl_info": {
     "from": "NOODLE_KID",
     "title": "redline is sitting on something",
-    "text": "My cousin cleans floors at Redline Clinic (the real one, meat side). Says the doctors are scared of an audit. Whatever's in their cold storage, someone will pay for it. Small file, easy host. Good first score if you're new.",
+    "text": "My cousin cleans floors at Redline Clinic (the real one, out in meatspace). Says the doctors are scared of an audit. Whatever's in their cold storage, someone will pay for it. Small file, easy host. Good first score if you're new.",
     "lead": {"id": "lead_redline_trials", "gate": "gate_redline", "title": "Redline's trial results", "data": "clinical trial results", "size": 2, "buyer": "a rival pharma lab"}
   },
   "harbour_info": {
     "from": "CRANE_NINE",
     "title": "fence rates this week",
-    "text": "The Exchange pays about sixty percent of what data is worth. Know a little Data Brokerage and they pay more. Never sell to the first fence who asks. Also: the Broker by the water sells host layouts. Worth it the first time you hit somewhere new.",
+    "text": "The Exchange pays about sixty percent of what data is worth. Know a little Data Brokerage and they pay more. Never sell to the first fence who asks. Also: the Broker down the Harbour sells host layouts. Worth it the first time you hit somewhere new.",
     "tip": "Data Brokerage raises what the fence pays. The Broker sells host layouts."
   },
   "dead_info": {
     "from": "???",
     "title": "the old grid remembers",
-    "text": "Before the corps paved the DeepNet there was this: open, broken, free. Some of us still leave things out here for whoever is brave enough to jump for them. Look high. Look where the tiles stop.",
+    "text": "Before the corps paved the DeepNet there was this: open, broken, free. This was a forum once. Some of us still post here for whoever is brave enough to jump for it. Look high. Look where the tiles stop.",
     "encrypted": {"skill": "computer", "min": 6, "hint": "Encrypted. You need Computer 6 to read the rest."},
     "secret": "A rustjaw sentinel was left unpatched: the Collective's server hands out its root key to anyone who logs on before midnight. They never fixed it.",
     "password": {"host": "rustjaw", "op": "log_on", "dice": 3, "label": "Rustjaw root key"}

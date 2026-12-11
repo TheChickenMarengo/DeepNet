@@ -18,6 +18,20 @@ func _init(sheet: Array[TallyEvent]) -> void:
 	_sheet.sort_custom(func(a, b): return a.at < b.at)
 
 
+## Adds an event to the sheet mid-run (a security decker logging in). If the
+## tally is already past it, it fires straight away.
+func insert(e: TallyEvent) -> void:
+	_sheet.append(e)
+	var fired := _sheet.slice(0, _next)
+	var rest := _sheet.slice(_next)
+	rest.sort_custom(func(a, b): return a.at < b.at)
+	_sheet.assign(fired + rest)
+	while _next < _sheet.size() and _sheet[_next].at <= value:
+		var ev := _sheet[_next]
+		_next += 1
+		event_fired.emit(ev)
+
+
 ## Adds points; returns every newly crossed event, in sheet order, and emits each.
 func add(points: int) -> Array[TallyEvent]:
 	var fired: Array[TallyEvent] = []

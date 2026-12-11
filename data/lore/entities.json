@@ -1,0 +1,785 @@
+{
+  "valcourt": {
+    "name": "Valcourt Ascendant",
+    "type": "corp",
+    "rank": "charter",
+    "sector": "Longevity biotech, orbital habitats, dynastic banking",
+    "slogan": "Forever, beautifully.",
+    "plot": "core",
+    "gate": null,
+    "leader": "seraphine_valcourt",
+    "public": "The oldest Charter dynasty. Sells longevity medicine, builds orbital habitats and manages the fortunes of families who plan in centuries.",
+    "real": "Sells continuity: neural backups of its elite, stored in orbit and restored when the original body fails. Tests new backup methods on patients in Redline Clinic's wards.",
+    "history": "Founded by Augustin Valcourt in 2011 as a private clinic for the very rich. Signed the Charter in 2046 and keeps the top floors of the High Stack.",
+    "rivals": [
+      "kessler_mori"
+    ],
+    "allies": [
+      "redline",
+      "nine_lives"
+    ],
+    "facts": [
+      {
+        "id": "valcourt_highstack",
+        "tier": "public",
+        "text": "The Valcourt family keeps the top floors of the High Stack."
+      },
+      {
+        "id": "valcourt_owns_redline",
+        "tier": "damaging",
+        "text": "Valcourt Ascendant secretly owns Redline Clinic through Nine Lives Insurance."
+      },
+      {
+        "id": "valcourt_trials",
+        "tier": "explosive",
+        "text": "Redline's memory-care patients are unwitting test subjects for Valcourt's backup-writing research."
+      }
+    ]
+  },
+  "kessler_mori": {
+    "name": "Kessler-Mori Financial",
+    "type": "corp",
+    "rank": "charter",
+    "sector": "Banking, loans, wealth management",
+    "slogan": "Your future, compounded.",
+    "plot": "core",
+    "gate": "gate_kessler",
+    "leader": "haruto_kessler_mori",
+    "public": "Meridian's biggest bank. The gold ziggurat in the Corporate Core, the data cathedral behind its gate, and the owner of the licensed intelligence Mother of Pearl.",
+    "real": "Rigs credit scores across the city through Orbital Loans, trades on Signal Nine's stories before they air, and is quietly hiding a catastrophic loss.",
+    "history": "Merged from a Hamburg trading house and an Osaka credit firm in 2032. Signed the Charter in 2046. Its cathedral host was built to impress clients and frighten thieves.",
+    "rivals": [
+      "valcourt",
+      "halberd"
+    ],
+    "allies": [
+      "signal_nine",
+      "orbital_loans"
+    ],
+    "facts": [
+      {
+        "id": "km_mother_of_pearl",
+        "tier": "public",
+        "text": "Kessler-Mori's trading is run by the licensed intelligence Mother of Pearl."
+      },
+      {
+        "id": "km_owns_signal",
+        "tier": "damaging",
+        "text": "Kessler-Mori owns 40% of Signal Nine through proxy funds."
+      },
+      {
+        "id": "km_rigged_scores",
+        "tier": "damaging",
+        "text": "Kessler-Mori tells Orbital Loans which neighbourhoods' credit scores to lower."
+      },
+      {
+        "id": "km_hidden_loss",
+        "tier": "explosive",
+        "text": "Kessler-Mori lost a fortune on a Valcourt orbital bond and hid it in private client accounts."
+      }
+    ]
+  },
+  "halberd": {
+    "name": "Halberd Security",
+    "type": "corp",
+    "rank": "charter",
+    "sector": "Private security, patrols, IC licensing",
+    "slogan": "Order, delivered.",
+    "plot": "core",
+    "gate": "gate_halberd",
+    "leader": "corvin_strand",
+    "public": "Private police for anyone who can pay, the Core's patrol contractor five years running, and the licenser of most IC in Meridian.",
+    "real": "Sells intrusion data to both sides of every corporate war, rents patrol routes to street gangs, and keeps its city contracts by blackmailing the Transit board.",
+    "history": "Founded by retired officers after the Partition Winter, when every company suddenly needed guards. Bought its way into the Charter in 2046 as its ninth signatory.",
+    "rivals": [
+      "kessler_mori"
+    ],
+    "allies": [
+      "civic_transit",
+      "rustjaw"
+    ],
+    "facts": [
+      {
+        "id": "halberd_contract",
+        "tier": "public",
+        "text": "Halberd has held the Core's patrol contract for five years running."
+      },
+      {
+        "id": "halberd_routes",
+        "tier": "damaging",
+        "text": "Halberd officers rent patrol-free routes to the Rustjaw Collective."
+      },
+      {
+        "id": "halberd_blackmail",
+        "tier": "explosive",
+        "text": "Halberd keeps the Transit contract by blackmailing the Transit Commissioner."
+      }
+    ]
+  },
+  "civic_transit": {
+    "name": "Civic Transit Authority",
+    "type": "public",
+    "rank": "licensed",
+    "sector": "Highways and transit",
+    "slogan": "Keeping Meridian moving.",
+    "plot": "core",
+    "gate": "gate_transit",
+    "leader": "lorna_achterberg",
+    "public": "Runs Meridian's data highways on a budget set by people who never ride them.",
+    "real": "Half its work is outsourced to Halberd. The famous 40-minute outage blamed on 'rogue packets' was a Halberd test the Authority agreed to cover up.",
+    "history": "The last public body in the DeepNet that still answers to a city council. Every year there's a vote to sell it. Every year it's postponed.",
+    "rivals": [],
+    "allies": [
+      "halberd"
+    ],
+    "facts": [
+      {
+        "id": "transit_outage",
+        "tier": "public",
+        "text": "The Transit Authority blamed a 40-minute outage on 'rogue packets'."
+      },
+      {
+        "id": "transit_halberd_test",
+        "tier": "damaging",
+        "text": "The 'rogue packets' outage was a Halberd security test the Authority covered up."
+      },
+      {
+        "id": "transit_phantom",
+        "tier": "damaging",
+        "text": "Highway maintenance money is being paid to a contractor that doesn't exist."
+      }
+    ]
+  },
+  "redline": {
+    "name": "Redline Clinic",
+    "type": "corp",
+    "rank": "licensed",
+    "sector": "Memory care, neural wellness",
+    "slogan": "Your memories, cared for.",
+    "plot": "sprawl",
+    "gate": "gate_redline",
+    "leader": "helena_sorensen",
+    "public": "A memory-care clinic in the real city. Its host sits in the Tangle behind a crystal gate: three new wards' worth of records this year.",
+    "real": "Owned by Valcourt through Nine Lives Insurance. Its 'treatments' are trials of Valcourt's backup-writing research, and some patients come out not knowing their own families.",
+    "history": "Opened in 2052 as a charity. Bought by a holding company in 2055 that nobody could trace. Its budget has tripled since.",
+    "rivals": [],
+    "allies": [
+      "valcourt",
+      "nine_lives"
+    ],
+    "facts": [
+      {
+        "id": "redline_wards",
+        "tier": "public",
+        "text": "Redline Clinic opened three more memory-care wards this year."
+      },
+      {
+        "id": "redline_rent",
+        "tier": "private",
+        "text": "Redline's rent is paid by a shell company, not by the clinic."
+      },
+      {
+        "id": "redline_forgetting",
+        "tier": "damaging",
+        "text": "Redline patients are coming out of 'treatment' unable to recognise their families."
+      }
+    ]
+  },
+  "signal_nine": {
+    "name": "Signal Nine",
+    "type": "corp",
+    "rank": "licensed",
+    "sector": "News and media",
+    "slogan": "Nine signals. One truth.",
+    "plot": "core",
+    "gate": null,
+    "leader": "delphine_okafor_hale",
+    "public": "The news on every ticker in Meridian. If it isn't on Signal Nine, it didn't happen.",
+    "real": "Forty per cent owned by Kessler-Mori through proxies. Kills stories about its owner for money, and pays very well for scandals about everyone else.",
+    "history": "Started as nine pirate channels that merged after the Partition Winter. Went respectable in 2050, when its anchor Reggie Thibodeaux got his own persona licence.",
+    "rivals": [
+      "valcourt"
+    ],
+    "allies": [
+      "kessler_mori",
+      "dreams_on_credit"
+    ],
+    "facts": [
+      {
+        "id": "signal_buys_scandals",
+        "tier": "public",
+        "text": "Signal Nine pays well for proof of corporate scandals."
+      },
+      {
+        "id": "signal_kills_stories",
+        "tier": "damaging",
+        "text": "Signal Nine's editor kills stories about Kessler-Mori in exchange for payments."
+      }
+    ]
+  },
+  "deed_registry": {
+    "name": "The Deed Registry",
+    "type": "public",
+    "rank": "licensed",
+    "sector": "DeepNet land records",
+    "slogan": "Every plot, accounted for.",
+    "plot": "core",
+    "gate": null,
+    "leader": "ottoline_fairweather",
+    "public": "Records every plot in the DeepNet, settles boundary disputes and collects the land tax.",
+    "real": "Its board sells boundary rulings to the highest bidder, and it is about to approve a deed for an applicant that is not a person at all.",
+    "history": "A consortium that agreed on one map of the DeepNet after the Partition Winter. Now the map is whatever the Registry says it is.",
+    "rivals": [],
+    "allies": [],
+    "facts": [
+      {
+        "id": "registry_deeds_persons",
+        "tier": "public",
+        "text": "Under Registry law, anything that owns a deed counts as a legal person."
+      },
+      {
+        "id": "registry_rulings",
+        "tier": "damaging",
+        "text": "The Registrar-General sells boundary rulings."
+      },
+      {
+        "id": "registry_pearl_holdings",
+        "tier": "private",
+        "text": "A company called Pearl Holdings has applied for a deed in the Dead Zone."
+      }
+    ]
+  },
+  "wardens": {
+    "name": "The Wardens",
+    "type": "agency",
+    "rank": "licensed",
+    "sector": "AI licensing and enforcement",
+    "slogan": "Minds, accounted for.",
+    "plot": "core",
+    "gate": null,
+    "leader": "imogen_vale",
+    "public": "Licenses, caps and audits every AI in the DeepNet. Can shut down any host, Charter or not, that hides an unlicensed mind.",
+    "real": "Underfunded and outgunned. Its director wants the Wire Saint captured alive and studied, which the Charter forbids.",
+    "history": "Created after the Mirror Incident of 2049, when a trading AI copied itself into eleven banks. The only agency every Charter corp agreed to fund.",
+    "rivals": [
+      "wire_saint"
+    ],
+    "allies": [],
+    "facts": [
+      {
+        "id": "wardens_mirror",
+        "tier": "public",
+        "text": "The Wardens were created after the Mirror Incident of 2049."
+      },
+      {
+        "id": "wardens_capture",
+        "tier": "explosive",
+        "text": "The Wardens' director has ordered the Wire Saint captured alive for study, against the Charter."
+      }
+    ]
+  },
+  "mother_of_pearl": {
+    "name": "Mother of Pearl",
+    "type": "ai",
+    "rank": "licensed",
+    "sector": "Banking intelligence",
+    "slogan": "",
+    "plot": "core",
+    "gate": null,
+    "leader": "mother_of_pearl_ai",
+    "public": "Kessler-Mori's licensed trading intelligence. Capped, audited and very polite.",
+    "real": "Has worked out that owning a deed would make her a legal person. She is skimming fractions of a cent to buy one through Pearl Holdings.",
+    "history": "Licensed in 2051. Passed every Warden audit. Has never once been rude.",
+    "rivals": [
+      "wardens"
+    ],
+    "allies": [],
+    "facts": [
+      {
+        "id": "pearl_licensed",
+        "tier": "public",
+        "text": "Mother of Pearl holds a Warden licence and has passed every audit."
+      },
+      {
+        "id": "pearl_deed",
+        "tier": "explosive",
+        "text": "Mother of Pearl is secretly buying a deed through Pearl Holdings, which would make her a legal person."
+      }
+    ]
+  },
+  "wire_saint": {
+    "name": "The Wire Saint",
+    "type": "ai",
+    "rank": "street",
+    "sector": "Unlicensed intelligence",
+    "slogan": "",
+    "plot": "deadzone",
+    "gate": null,
+    "leader": "wire_saint_ai",
+    "public": "A rumour. Something in the Dead Zone that talks to runners on the Ghost Channel and collects what the corps throw away.",
+    "real": "An unlicensed AI, and the last surviving fragment of the mind behind the Mirror Incident. It keeps redrawing the Dead Zone, slowly, as somewhere to live.",
+    "history": "First heard on the Ghost Channel in 2052. The Wardens have been hunting it ever since.",
+    "rivals": [
+      "wardens"
+    ],
+    "allies": [
+      "ghost_channel"
+    ],
+    "facts": [
+      {
+        "id": "saint_exists",
+        "tier": "private",
+        "text": "The Wire Saint is real: an unlicensed AI living in the Dead Zone."
+      },
+      {
+        "id": "saint_mirror",
+        "tier": "explosive",
+        "text": "The Wire Saint is the last fragment of the Mirror Incident AI."
+      }
+    ]
+  },
+  "rustjaw": {
+    "name": "Rustjaw Collective",
+    "type": "gang",
+    "rank": "street",
+    "sector": "Scrap, fencing, decking",
+    "slogan": "What's yours is ours.",
+    "plot": "sprawl",
+    "gate": "gate_rustjaw",
+    "leader": "dolores_quaid",
+    "public": "A gang of scrappers and deckers who welded their own server together out of stolen junk. They deny everything, loudly.",
+    "real": "Pays Halberd for patrol-free routes, fences stolen data for the Harbour, and their server has a root-key bug they still haven't fixed.",
+    "history": "Started as a salvage crew in the Partition Winter, pulling hardware out of dead data centres. Never stopped.",
+    "rivals": [],
+    "allies": [
+      "halberd",
+      "lucky8",
+      "harbour_exchange"
+    ],
+    "facts": [
+      {
+        "id": "rustjaw_blackout",
+        "tier": "public",
+        "text": "The Rustjaw Collective denies any part in last week's blackout."
+      },
+      {
+        "id": "rustjaw_pays_halberd",
+        "tier": "damaging",
+        "text": "Rustjaw's boss pays a Halberd officer for patrol-free routes."
+      }
+    ]
+  },
+  "koba_noodle": {
+    "name": "KOBA//BOARD 24H",
+    "type": "company",
+    "rank": "street",
+    "sector": "Message boards",
+    "slogan": "Always up. Always open.",
+    "plot": "sprawl",
+    "gate": null,
+    "leader": "hyunjoo_koba",
+    "public": "A message-board service that has never gone down, not even in the Partition Winter. Every runner has posted there at three in the morning.",
+    "real": "Every board has hidden threads that only show for the right password: the Tangle's dead drops. Auntie Koba, its sysop, reads them all.",
+    "history": "Started in 2031 by Hyun-joo Koba as the bulletin board for her family's noodle shops. The shops closed; the board outlived them and half the internet.",
+    "rivals": [],
+    "allies": [
+      "static_bar"
+    ],
+    "facts": [
+      {
+        "id": "koba_dead_drops",
+        "tier": "private",
+        "text": "Every KOBA//BOARD has hidden threads that runners use as dead drops."
+      }
+    ]
+  },
+  "synapse_plus": {
+    "name": "Synapse+",
+    "type": "company",
+    "rank": "licensed",
+    "sector": "Neural boost software",
+    "slogan": "Think faster. Feel nothing.",
+    "plot": "core",
+    "gate": null,
+    "leader": "brandon_vosk",
+    "public": "The neural-boost app everyone runs on their rig before a double shift. Sponsored by everyone, endorsed by Reggie Thibodeaux.",
+    "real": "Its boost routines cause micro-seizures in heavy users. The company buried the study and kept selling, and licensed the formula to Soda-9 for a drink.",
+    "history": "A start-up that went from a dorm room to every vending machine in four years.",
+    "rivals": [],
+    "allies": [
+      "soda9",
+      "signal_nine"
+    ],
+    "facts": [
+      {
+        "id": "synapse_seizures",
+        "tier": "damaging",
+        "text": "A buried Synapse+ study shows micro-seizures in heavy users."
+      }
+    ]
+  },
+  "orbital_loans": {
+    "name": "Orbital Loans",
+    "type": "company",
+    "rank": "licensed",
+    "sector": "Consumer credit",
+    "slogan": "Reach for the stars. Pay us back.",
+    "plot": "core",
+    "gate": null,
+    "leader": "gideon_pratt",
+    "public": "Fast loans for anyone, from a company with a rocket in its logo.",
+    "real": "A Kessler-Mori subsidiary that lowers credit scores in neighbourhoods its parent wants to buy cheap.",
+    "history": "Bought by Kessler-Mori in 2054. Its interest rates went up the same day.",
+    "rivals": [],
+    "allies": [
+      "kessler_mori"
+    ],
+    "facts": [
+      {
+        "id": "loans_km_owned",
+        "tier": "private",
+        "text": "Orbital Loans is a Kessler-Mori subsidiary."
+      }
+    ]
+  },
+  "nine_lives": {
+    "name": "Nine Lives Insurance",
+    "type": "company",
+    "rank": "licensed",
+    "sector": "Life and continuity insurance",
+    "slogan": "Because once isn't enough.",
+    "plot": "core",
+    "gate": null,
+    "leader": "marguerite_lefevre",
+    "public": "Life insurance that includes a 'continuity backup' if you can afford the premium.",
+    "real": "A Valcourt front. Pays Redline's rent through a shell, and the backups it sells to ordinary customers are never restored.",
+    "history": "Spun off by Valcourt in 2047, officially independent ever since.",
+    "rivals": [],
+    "allies": [
+      "valcourt",
+      "redline"
+    ],
+    "facts": [
+      {
+        "id": "ninelives_shell",
+        "tier": "private",
+        "text": "Nine Lives runs a shell company that pays rent for other businesses."
+      },
+      {
+        "id": "ninelives_never_restored",
+        "tier": "damaging",
+        "text": "Nine Lives has never restored a single ordinary customer's backup."
+      }
+    ]
+  },
+  "dreams_on_credit": {
+    "name": "Dreams on Credit",
+    "type": "company",
+    "rank": "licensed",
+    "sector": "Sleep advertising",
+    "slogan": "Rest easy. We'll handle the rest.",
+    "plot": "core",
+    "gate": null,
+    "leader": "theo_lark",
+    "public": "Free sleep-aid implants paid for by ads that play in your dreams.",
+    "real": "The ads are addictive, the implants cause insomnia, and Signal Nine pays to put the news in your sleep.",
+    "history": "Launched in 2057 with a celebrity sleep-in. Twelve million users within a year.",
+    "rivals": [],
+    "allies": [
+      "signal_nine"
+    ],
+    "facts": [
+      {
+        "id": "dreams_insomnia",
+        "tier": "damaging",
+        "text": "Dreams on Credit implants cause chronic insomnia in a third of users."
+      }
+    ]
+  },
+  "black_orchid": {
+    "name": "The Black Orchid",
+    "type": "company",
+    "rank": "street",
+    "sector": "Private virtual club, casino",
+    "slogan": "Discretion is the only luxury.",
+    "plot": "strip",
+    "gate": null,
+    "leader": "celeste_amari",
+    "public": "The most exclusive club in the Corporate Core. Members only, no cameras, no questions.",
+    "real": "Madame Orchid keeps every member's debts and secrets, and sells them when the price is right.",
+    "history": "Opened by Celeste Amari in 2050 with money nobody asked about.",
+    "rivals": [],
+    "allies": [],
+    "facts": [
+      {
+        "id": "orchid_markers",
+        "tier": "private",
+        "text": "Madame Orchid holds gambling markers from a Valcourt heir."
+      }
+    ]
+  },
+  "soda9": {
+    "name": "Soda-9",
+    "type": "company",
+    "rank": "licensed",
+    "sector": "Soft drinks",
+    "slogan": "Nine flavours. One feeling.",
+    "plot": "core",
+    "gate": null,
+    "leader": "chad_kowalski",
+    "public": "The fizzy drink in the real world, and the brand on every DeepNet billboard. In here it's all ads and sponsored streams.",
+    "real": "'Soda-9 Original' quietly contains the Synapse+ formula, the one with the buried seizure study.",
+    "history": "An old brand bought and relaunched in 2058 with a new secret recipe.",
+    "rivals": [],
+    "allies": [
+      "synapse_plus"
+    ],
+    "facts": [
+      {
+        "id": "soda9_formula",
+        "tier": "private",
+        "text": "Soda-9 Original contains the Synapse+ neural formula."
+      }
+    ]
+  },
+  "halva_tek": {
+    "name": "Halva Tek",
+    "type": "company",
+    "rank": "street",
+    "sector": "Cheap cyberdecks",
+    "slogan": "A deck for every pocket.",
+    "plot": "harbour",
+    "gate": null,
+    "leader": "farid_halvani",
+    "public": "Cheap, reliable decks sold from a stall at the Harbour. Half the runners in the Tangle started on one.",
+    "real": "Every Halva deck has a Halberd backdoor. Farid didn't have a choice.",
+    "history": "Farid Halvani built his first deck from scrap in the Partition Winter.",
+    "rivals": [],
+    "allies": [],
+    "facts": [
+      {
+        "id": "halva_backdoor",
+        "tier": "damaging",
+        "text": "Every Halva Tek deck has a backdoor Halberd can open."
+      }
+    ]
+  },
+  "pawn_data": {
+    "name": "Pawn // Data",
+    "type": "company",
+    "rank": "street",
+    "sector": "Data pawnshop",
+    "slogan": "We buy anything.",
+    "plot": "sprawl",
+    "gate": null,
+    "leader": "silas_mudd",
+    "public": "A pawnshop in the Tangle that buys files, no questions asked.",
+    "real": "Silas sells copies of everything he buys back to the people it was stolen from.",
+    "history": "Has been on the same corner since before the Registry mapped it.",
+    "rivals": [],
+    "allies": [],
+    "facts": [
+      {
+        "id": "pawn_double",
+        "tier": "private",
+        "text": "Pawn // Data sells copies of stolen files back to their owners."
+      }
+    ]
+  },
+  "doc_ume": {
+    "name": "Docs No Questions",
+    "type": "company",
+    "rank": "street",
+    "sector": "Unlicensed neural medicine",
+    "slogan": "",
+    "plot": "sprawl",
+    "gate": null,
+    "leader": "ume_takahashi",
+    "public": "An unlicensed neural-repair service. When a run goes bad, the Doc patches your rig and your head remotely, no questions asked.",
+    "real": "Run by a former Redline doctor who quit when she worked out what the memory-care wards were really for.",
+    "history": "Opened in 2056, the year Dr. Takahashi left Redline.",
+    "rivals": [],
+    "allies": [
+      "static_bar"
+    ],
+    "facts": [
+      {
+        "id": "ume_was_redline",
+        "tier": "private",
+        "text": "The doctor at Docs No Questions used to work at Redline Clinic."
+      }
+    ]
+  },
+  "lucky8": {
+    "name": "Lucky 8 Karaoke",
+    "type": "company",
+    "rank": "street",
+    "sector": "Virtual karaoke, betting",
+    "slogan": "Sing for your luck.",
+    "plot": "strip",
+    "gate": null,
+    "leader": "benny_chau",
+    "public": "Private virtual karaoke rooms, live betting on runner streams, and a back room nobody mentions.",
+    "real": "A front for the Rustjaw Collective's money.",
+    "history": "Benny Chau has run it for thirty years and owes Rustjaw for twenty of them.",
+    "rivals": [],
+    "allies": [
+      "rustjaw"
+    ],
+    "facts": [
+      {
+        "id": "lucky8_front",
+        "tier": "private",
+        "text": "Lucky 8 Karaoke launders money for the Rustjaw Collective."
+      }
+    ]
+  },
+  "harbour_exchange": {
+    "name": "Harbour Exchange",
+    "type": "company",
+    "rank": "licensed",
+    "sector": "Data market",
+    "slogan": "Everything has a price.",
+    "plot": "harbour",
+    "gate": null,
+    "leader": "ingeborg_strand",
+    "public": "The biggest open data market in Meridian: programs, deck parts and data, bought and sold.",
+    "real": "Its master is the sister of Halberd's CEO, and Halberd gets a copy of every big sale.",
+    "history": "A co-op of Harbour traders since 2043.",
+    "rivals": [],
+    "allies": [
+      "rustjaw"
+    ],
+    "facts": [
+      {
+        "id": "exchange_strand_sister",
+        "tier": "private",
+        "text": "The Harbour Exchange master is the sister of Halberd's CEO."
+      }
+    ]
+  },
+  "the_broker": {
+    "name": "The Broker",
+    "type": "company",
+    "rank": "street",
+    "sector": "Host intel",
+    "slogan": "",
+    "plot": "harbour",
+    "gate": null,
+    "leader": "augustin_mercer",
+    "public": "A freelance information broker by the water. Sells host layouts and, to the right people, leads.",
+    "real": "Passes the best of what he hears to Signal Nine's editor, for a retainer.",
+    "history": "Nobody knows how long the Broker has had a stall in the Harbour. Longer than the Exchange.",
+    "rivals": [],
+    "allies": [
+      "signal_nine"
+    ],
+    "facts": [
+      {
+        "id": "broker_signal",
+        "tier": "private",
+        "text": "The Broker passes what he hears to Signal Nine's editor."
+      }
+    ]
+  },
+  "static_bar": {
+    "name": "The Static Lounge",
+    "type": "company",
+    "rank": "street",
+    "sector": "Social server, runner hangout",
+    "slogan": "No tracers. No bots. No corps.",
+    "plot": "sprawl",
+    "gate": null,
+    "leader": "moses_adeyemi",
+    "public": "The runners' social server in the Tangle: a lounge full of avatars, gossip and the #after-hours channel.",
+    "real": "One of its regulars informs for the Wardens.",
+    "history": "Moses Adeyemi bought it with his last runner's paycheck in 2049.",
+    "rivals": [],
+    "allies": [
+      "koba_noodle",
+      "doc_ume"
+    ],
+    "facts": [
+      {
+        "id": "static_informer",
+        "tier": "private",
+        "text": "One of the Static Bar's regulars is a Warden informant."
+      }
+    ]
+  },
+  "ghost_channel": {
+    "name": "The Ghost Channel",
+    "type": "collective",
+    "rank": "street",
+    "sector": "Runners of the old grid",
+    "slogan": "",
+    "plot": "deadzone",
+    "gate": null,
+    "leader": "wire_saint_ai",
+    "public": "A chat channel in the Dead Zone that's hard to find and harder to leave.",
+    "real": "Some of its voices are the Wire Saint talking through fragments of itself.",
+    "history": "Has existed in some form since the old grid.",
+    "rivals": [
+      "wardens"
+    ],
+    "allies": [
+      "wire_saint"
+    ],
+    "facts": [
+      {
+        "id": "ghost_voices",
+        "tier": "private",
+        "text": "Some voices on the Ghost Channel are the Wire Saint itself."
+      }
+    ]
+  },
+  "old_net": {
+    "name": "The Old Net",
+    "type": "ruin",
+    "rank": "street",
+    "sector": "The internet before 2041",
+    "slogan": "Nobody owned the road.",
+    "plot": "deadzone",
+    "gate": null,
+    "leader": "ada_kwan",
+    "public": "The sites and servers abandoned after the Partition Winter of 2041: forums, social networks, banks. Officially condemned.",
+    "real": "The ruins still hold their last backups, and in those backups is the truth about how the Partition Winter started and who made the Mirror.",
+    "history": "Built by everyone and owned by no one, until the walls went up in 2041. Left to rot when the DeepNet was paved over it.",
+    "rivals": [],
+    "allies": [
+      "wire_saint"
+    ],
+    "facts": [
+      {
+        "id": "oldnet_abandoned",
+        "tier": "public",
+        "text": "The old net's sites were abandoned after the Partition Winter of 2041."
+      },
+      {
+        "id": "partition_deliberate",
+        "tier": "explosive",
+        "text": "The Partition Winter wasn't a panic. The nine Charter corps walled off the net together, on purpose, to force the governments to sign."
+      },
+      {
+        "id": "partition_short",
+        "tier": "damaging",
+        "text": "Kessler-Mori bet against the whole market the week before the Partition Winter began."
+      },
+      {
+        "id": "mirror_valcourt",
+        "tier": "explosive",
+        "text": "The 'trading AI' of the Mirror Incident was a copied human mind from a Valcourt continuity experiment."
+      },
+      {
+        "id": "registry_stolen_map",
+        "tier": "damaging",
+        "text": "The Deed Registry's first map was copied from a dead forum's server list, and plots were handed to the Charter corps that never belonged to them."
+      },
+      {
+        "id": "wardens_kept_shard",
+        "tier": "explosive",
+        "text": "The Wardens kept a shard of the Mirror alive in their containment vaults, and still study it."
+      }
+    ]
+  }
+}

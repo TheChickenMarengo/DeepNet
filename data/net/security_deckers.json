@@ -1,0 +1,77 @@
+{
+  "kessler_mori": {
+    "person": "rafael_quintero",
+    "at": 15,
+    "rating_bonus": 1,
+    "boxes": 8,
+    "kit": "ghost",
+    "primary": "#ffc74d",
+    "accent": "#ff3040",
+    "taunts": {
+      "start": "Rafael Quintero. I built this cathedral. You're trespassing in my church.",
+      "trace": "Got your scent now.",
+      "repair": "Not done yet.",
+      "beaten": "...I'll remember that persona."
+    }
+  },
+  "rustjaw": {
+    "person": "sparkplug",
+    "at": 15,
+    "rating_bonus": 0,
+    "boxes": 9,
+    "kit": "punk",
+    "primary": "#ff8a2a",
+    "accent": "#ffe14a",
+    "taunts": {
+      "start": "Sparkplug, best decker in the Tangle. You picked the wrong yard.",
+      "trace": "Ooh, I can see your house from here!",
+      "repair": "Patch, patch, patch.",
+      "beaten": "Lucky. Next time, no luck."
+    }
+  },
+  "redline": {
+    "person": "ivo_petrov",
+    "at": 10,
+    "rating_bonus": 0,
+    "boxes": 5,
+    "kit": "ghost",
+    "primary": "#e8f4f4",
+    "accent": "#ff4d99",
+    "taunts": {
+      "start": "Ugh. Ivo Petrov, sysadmin. I was on my break.",
+      "trace": "Okay, tracing. Is this how you trace?",
+      "repair": "Rebooting...",
+      "beaten": "Fine. Not paid enough for this."
+    }
+  },
+  "ruin_friendloop": {
+    "person": "bex_albright",
+    "at": 8,
+    "rating_bonus": 0,
+    "boxes": 9,
+    "kit": "punk",
+    "primary": "#9aa4b8",
+    "accent": "#7fd8ff",
+    "taunts": {
+      "start": "Warden Albright. This ruin is under Warden protection. Ironic, I know: I used to run here.",
+      "trace": "I know your tricks. I invented half of them.",
+      "repair": "Warden-grade patch.",
+      "beaten": "You'll make a good Warden one day. Or a good prisoner."
+    }
+  },
+  "ruin_mutual": {
+    "person": "tariq_benali",
+    "at": 10,
+    "rating_bonus": 1,
+    "boxes": 8,
+    "kit": "ghost",
+    "primary": "#9aa4b8",
+    "accent": "#ffffff",
+    "taunts": {
+      "start": "Agent Benali, Wardens. I'm hunting something out here. You're in my way.",
+      "trace": "Hold still. This won't hurt you. Much.",
+      "repair": "Patience.",
+      "beaten": "Tell the Saint I said hello. It'll know who you mean."
+    }
+  }
+}

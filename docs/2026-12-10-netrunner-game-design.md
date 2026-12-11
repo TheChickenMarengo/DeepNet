@@ -78,6 +78,13 @@ Anti-goals: it fails even if it technically works if…
 - Generic genre words are fine: decker, cyberdeck, persona, IC/ICE, node,
   host, jack in.
 - All names of corporations, places and characters are invented.
+- **Inspiration sources (owner decided 2026-12-10):** all editions of the
+  tabletop game, Neal Stephenson's *Snow Crash* and William Gibson's
+  *Neuromancer* books. We take mood, themes and kinds of things (megacorp
+  politics, a commercial virtual city, status shown through avatars,
+  constrained AIs, data as currency), never names, invented terms, text,
+  characters or plots. See the lore and intel plan for the list of terms we
+  avoid.
 
 ## 5. Approaches considered
 
@@ -230,6 +237,41 @@ Exact numbers are the builder's to tune, keeping these structures:
   conversations. Dialogue in data files.
 - Physical-world spaces use the same stylized look, warmer and grubbier;
   no combat there.
+
+### 6.5a Lore and intel (owner decided 2026-12-10)
+
+- Every corporation, company and entity in the DeepNet is fleshed out:
+  what it does, its CEO, board and employees, its public face and its
+  secrets.
+- You can dig up information on people and companies and **use it**:
+  blackmail people, or sell it for a high price. See the lore and intel plan.
+- Built (2026-12-11): the lore bible (`docs/lore/world.md`, `data/lore/`:
+  26 entities, 105 people, 12 connections); secrets come in four tiers
+  (public, private, damaging, explosive). Sources: "Dig for dirt" in host
+  rooms (worse secrets deeper), the Broker, chat-room gossip, public records
+  and intel jobs. Uses: sell (rivals pay double, the fence least), blackmail
+  (Credits, a cut every run, or a password; they may pay, haggle, call your
+  bluff or retaliate), leak (news, small fish fired). Each company tracks heat;
+  at 8+ it puts a bounty on you and its hosts start on alert. Avatar licences
+  (Street, Licensed, Charter) cap what your persona shows.
+
+### 6.5b An internet city (owner decided 2026-12-11)
+
+- The DeepNet is today's internet (search, shops, feeds, streams, forums, AI
+  assistants) walked through as your avatar. Only network things exist in
+  it; people and companies live in the real world. See
+  `docs/superpowers/plans/2026-12-11-internet-city.md`.
+- Built: your server (the old safe house); web addresses on every node;
+  licensed AI assistants (ask them, or jailbreak them for secrets at a risk);
+  cookie drones and ads; avatars logging on and off; goods trading at the
+  Bazaar and Pawn // Data (prices drift and move with the news; grey goods
+  draw heat); walk-in lounges with regulars you talk to and trade gossip with
+  (Static Lounge, the Mezzanine, Pulse Hall, Lucky 8, Ghost Channel); security
+  deckers (named people; attack, trace, repair, lockdown; beat them for
+  reputation, or blackmail them to stand down); the Dead Zone's ruins of the
+  old net (feral IC, rich paydata, old-net secrets, relic programs) and the
+  Wire Saint's shrines; the Neon Strip (Arena bets, casino, arcade, concert,
+  karaoke) plus venues scattered elsewhere.
 
 ### 6.6 Story
 

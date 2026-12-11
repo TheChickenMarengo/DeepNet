@@ -237,11 +237,17 @@ func show_creator(then: Callable) -> void:
 	state = &"creator"
 	creator = PersonaCreator.new()
 	creator.setup(look, deck, Dice.new())
+	creator.licence = career.licence() if career else -1
 	creator.finished.connect(func(l: PersonaLook):
 		look = l
 		then.call())
 	ui.add_child(creator)
 	screen = creator
+
+
+## Your look as your avatar licence lets you wear it in the DeepNet.
+func _worn_look() -> PersonaLook:
+	return look.licensed(career.licence()) if career else look
 
 
 func show_briefing() -> void:
@@ -274,7 +280,7 @@ func show_grid() -> void:
 	g.free_run.connect(func(h: HostDef):
 		if career and (career.body_damage >= 7 or career.persona_damage >= 7) and not _hurt_warned:
 			_hurt_warned = true
-			grid_message.text = "You're badly hurt. Heal at the safe house, or press E again to go in anyway."
+			grid_message.text = "You're badly hurt. Heal on your server, or press E again to go in anyway."
 			return
 		_hurt_warned = false
 		start_run(JobBoard.free_job(h)))
@@ -282,13 +288,13 @@ func show_grid() -> void:
 		# Badly hurt? Warn once; pressing E again goes in anyway.
 		if career and (career.body_damage >= 7 or career.persona_damage >= 7) and not _hurt_warned:
 			_hurt_warned = true
-			grid_message.text = "You're badly hurt (body %d/10, persona %d/10). Heal at the safe house, or press E again to go in anyway." % [career.body_damage, career.persona_damage]
+			grid_message.text = "You're badly hurt (body %d/10, persona %d/10). Heal on your server, or press E again to go in anyway." % [career.body_damage, career.persona_damage]
 			return
 		_hurt_warned = false
 		start_run())
 	world = g
 	add_child(g)
-	g.persona.apply_look(look, career.deck if career else deck)
+	g.persona.apply_look(_worn_look(), career.deck if career else deck)
 	# Your mark floats above you on the grid.
 	var mark := RigBuilder.sigil(look, 2.2)
 	mark.name = "GridSigil"
@@ -320,6 +326,7 @@ func _hook_career_grid(g: Grid) -> void:
 	city_hud.job = current_job
 	ui.add_child(city_hud)
 	g.node_used.connect(open_node_panel)
+	g.talk_used.connect(open_talk)
 	g.career_changed.connect(_refresh_grid_hint)
 	g.courier_tick.connect(func(left, target):
 		if is_instance_valid(grid_message):
@@ -334,11 +341,84 @@ func _refresh_grid_hint() -> void:
 
 
 func open_node_panel(nid: StringName) -> void:
-	if state != &"grid" or career == null or is_instance_valid(node_panel) or not (world is Grid):
+	if not _in_city() or career == null or is_instance_valid(node_panel):
 		return
-	var g: Grid = world
-	var n := g.map.node(nid)
-	node_panel = NodePanels.make(n.kind, n, career)
+	var n := NetMap.load_default().node(nid) if not (world is Grid) else (world as Grid).map.node(nid)
+	if state == &"grid" and InteriorScene.enterable(n.kind):
+		enter_interior(nid)      # buildings: walk inside first
+		return
+	_show_node_panel(NodePanels.make(n.kind, n, career))
+
+
+## True while you're walking around the DeepNet (outside, or inside a building).
+func _in_city() -> bool:
+	return (state == &"grid" and world is Grid) or (state == &"interior" and world is InteriorScene)
+
+
+var interior_node: StringName = &""
+
+
+## Walk into a building (lounge, market, your server...). Inside, E uses
+## things and talks to people; the door brings you back out.
+func enter_interior(nid: StringName) -> void:
+	var m := NetMap.load_default()
+	var n := m.node(nid)
+	_clear()
+	state = &"interior"
+	interior_node = nid
+	var s := InteriorScene.new().setup(n, career, m.district(n.district).color)
+	s.name = "Interior"
+	world = s
+	add_child(s)
+	s.persona.apply_look(_worn_look(), career.deck)
+	s.panel_used.connect(func(kind: StringName, at: StringName):
+		if is_instance_valid(node_panel):
+			return
+		var pn := m.node(at)
+		if pn.is_empty():
+			pn = n
+		_show_node_panel(NodePanels.make(kind, {"id": at, "label": pn.get("label", "")}, career)))
+	s.talk_used.connect(open_talk)
+	s.exit_requested.connect(leave_interior)
+	grid_message = ThemeUtil.label("%s · walk up to people and things and press E · the glowing door leads out" % n.label, 16, ThemeUtil.INK)
+	grid_message.position = Vector2(24, 20)
+	grid_message.theme = ThemeUtil.theme()
+	ui.add_child(grid_message)
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func leave_interior() -> void:
+	var nid := interior_node
+	interior_node = &""
+	enter_deepnet()
+	if world is Grid and nid != &"":
+		var g: Grid = world
+		g.persona.global_position = g.map.node(nid).pos + Vector3(0, 0.1, 6.0)
+		g.persona.velocity = Vector3.ZERO
+		g._update_streaming(true)
+
+
+## Talk to someone in a lounge, or an AI assistant at a kiosk.
+func open_talk(info: Dictionary) -> void:
+	if not _in_city() or career == null or is_instance_valid(node_panel):
+		return
+	var p := TalkPanel.new().open_talk(String(info.room), String(info.handle))
+	p.setup(String(info.handle), career)
+	_show_node_panel(p)
+
+
+## Your intel files, from your server or the Esc menu.
+func open_intel() -> void:
+	close_grid_menu()
+	close_node_panel()
+	if not _in_city() or career == null:
+		return
+	_show_node_panel(NodePanels.make(&"intel", {"id": &"intel", "label": "Intel files"}, career))
+
+
+func _show_node_panel(panel: NodePanel) -> void:
+	var g = world
+	node_panel = panel
 	if node_panel == null:
 		return
 	ui.add_child(node_panel)
@@ -346,27 +426,30 @@ func open_node_panel(nid: StringName) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	node_panel.closed.connect(close_node_panel)
 	node_panel.changed.connect(func():
-		g.persona.apply_look(look, career.deck)
+		g.persona.apply_look(_worn_look(), career.deck)
 		if career.hardcore and career.slot >= 0:
 			SaveGame.save(career, career.slot)      # hardcore keeps every purchase
 		_refresh_grid_hint())
 	node_panel.job_taken.connect(func(j: JobDef):
 		current_job = j
-		g.job = j
+		if g is Grid:
+			g.job = j
 		if city_hud:
 			city_hud.job = j
 		_refresh_grid_hint())
+	node_panel.intel_requested.connect(open_intel.call_deferred)
 	node_panel.courier_requested.connect(func():
 		close_node_panel()
-		g.start_courier())
+		if g is Grid:
+			g.start_courier())
 
 
 func close_node_panel() -> void:
 	if is_instance_valid(node_panel):
 		node_panel.queue_free()
 	node_panel = null
-	if state == &"grid" and world is Grid:
-		(world as Grid).persona.input_enabled = true
+	if _in_city():
+		world.persona.input_enabled = true
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -389,6 +472,10 @@ func toggle_grid_menu() -> void:
 	var resume := ThemeUtil.button("Resume", close_grid_menu)
 	resume.name = "Resume"
 	box.add_child(resume)
+	if career:
+		var intel := ThemeUtil.button("Intel files", open_intel)
+		intel.name = "IntelFiles"
+		box.add_child(intel)
 	box.add_child(SettingsPanel.new())
 	var quit := ThemeUtil.button("Quit to title", func(): pass)
 	quit.name = "QuitToTitle"
@@ -400,8 +487,8 @@ func toggle_grid_menu() -> void:
 		show_title())
 	box.add_child(quit)
 	ui.add_child(grid_menu)
-	if world is Grid:
-		(world as Grid).persona.input_enabled = false
+	if _in_city():
+		world.persona.input_enabled = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -409,8 +496,8 @@ func close_grid_menu() -> void:
 	if is_instance_valid(grid_menu):
 		grid_menu.queue_free()
 	grid_menu = null
-	if state == &"grid" and world is Grid:
-		(world as Grid).persona.input_enabled = true
+	if _in_city():
+		world.persona.input_enabled = true
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -438,8 +525,8 @@ func close_map() -> void:
 	if is_instance_valid(net_map_screen):
 		net_map_screen.queue_free()
 	net_map_screen = null
-	if state == &"grid" and world is Grid:
-		(world as Grid).persona.input_enabled = true
+	if _in_city():
+		world.persona.input_enabled = true
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -463,6 +550,7 @@ func _route_flash(text: String) -> void:
 ## Starts a run: your taken job, or `p_job` (a free run at another gate).
 func start_run(p_job: JobDef = null) -> void:
 	_clear()
+	var decker_line := ""
 	state = &"run"
 	run_job = p_job if p_job else current_job
 	if career:
@@ -477,11 +565,18 @@ func start_run(p_job: JobDef = null) -> void:
 			SaveGame.save(career, career.slot)
 		if career.host_on_alert(run_job.host.id):
 			run.tally.value = Career.ALERT_START_TALLY   # still twitchy after your last heist
+		run.tally.value = maxi(run.tally.value, Intel.start_tally(career, run_job.host.id))   # they hate you
+		run.dirt = Intel.host_dirt(career, run_job.host, run_job)
+		decker_line = SecurityDeckers.add_to(run, career)
+		if Relics.has(career, "old_root"):
+			run.trace_shield = Relics.TRACE_SHIELD
 	hud_pay_line = ""
 	if career and run_job:
 		if run_job.complication_id == &"rival":
 			run.tally.value = maxi(run.tally.value, CareerRules.RIVAL_START_TALLY)
-		if run_job.free:
+		if run_job.ruin:
+			hud_pay_line = "A ruin: paydata in every room, old secrets, and %s in the vault" % run_job.file_label
+		elif run_job.free:
 			hud_pay_line = "No client: grab paydata in the side rooms"
 		elif run_job.heist:
 			hud_pay_line = "Your heist: sell it to %s" % (run_job.buyer if run_job.buyer != "" else "the fence")
@@ -489,13 +584,15 @@ func start_run(p_job: JobDef = null) -> void:
 			hud_pay_line = "Pays %d Credits (%d clean)" % [CareerRules.job_pay(run_job, false), CareerRules.job_pay(run_job, true)]
 		if run_job.complication != "":
 			hud_pay_line += "\n" + run_job.complication
+		if decker_line != "":
+			hud_pay_line += "\n" + decker_line
 	else:
 		run = RunState.new(job, decker, deck, Dice.new())
 	var hs: HostScene = preload("res://scenes/host/host_scene.tscn").instantiate()
 	world = hs
 	add_child(hs)
 	hs.setup(run)
-	hs.persona.apply_look(look, career.deck if career else deck)
+	hs.persona.apply_look(_worn_look(), career.deck if career else deck)
 	flood = FloodLayer.new()
 	add_child(flood)
 	flood.setup(run)
@@ -540,7 +637,10 @@ func start_run(p_job: JobDef = null) -> void:
 		if r.op == &"locate" and r.success and run.job.file_node != run.host.vault_node():
 			hud.show_message("Located: the file is in %s." % run.host.node_def(run.job.file_node).get("label", run.job.file_node))
 		elif r.op == &"paydata" and r.success:
-			hud.show_message("Paydata grabbed (%d units so far)." % run.paydata_units))
+			hud.show_message("Paydata grabbed (%d units so far)." % run.paydata_units)
+		elif r.op == &"dig" and r.success:
+			var f := Lore.fact(run.dug[-1])
+			hud.show_message("Dirt (%s): %s" % [Intel.TIER_NAMES[f.tier], f.text]))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	hud.show_message("Press E and log on.")
 
@@ -645,7 +745,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if state != &"run" or run == null:
 		if state == &"grid" and event.is_action_pressed("map"):
 			open_map()
-		elif state == &"grid" and event.is_action_pressed("menu"):
+		elif (state == &"grid" or state == &"interior") and event.is_action_pressed("menu"):
 			toggle_grid_menu()
 		return
 	if event.is_action_pressed("menu"):

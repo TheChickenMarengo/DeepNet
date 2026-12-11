@@ -21,6 +21,12 @@ static func make(kind: StringName, node: Dictionary, career: Career) -> NodePane
 		&"broker": p = BrokerPanel.new()
 		&"info": p = InfoPanel.new()
 		&"chat": p = ChatPanel.new()
+		&"intel": p = IntelPanel.new()
+		&"bazaar": p = BazaarPanel.new()
+		&"shrine": p = ShrinePanel.new()
+		&"arena": p = ArenaPanel.new()
+		&"casino": p = CasinoPanel.new()
+		&"arcade": p = ArcadePanel.new()
 		_: return null
 	p.set_meta("node", node.get("id", &""))
 	p.setup(String(node.get("label", "")), career)
