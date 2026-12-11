@@ -1,6 +1,6 @@
 # Plan: an internet city (owner feedback 2026-12-11)
 
-**Status:** proposed; waiting on the owner's answers below.
+**Status:** owner approved everything (2026-12-11): all proposals as written; entertainment gets its own district **and** is scattered around the others. Building in the order 1 → 1b → 2 → 4 → 3 → 2b.
 
 ## What the owner asked
 

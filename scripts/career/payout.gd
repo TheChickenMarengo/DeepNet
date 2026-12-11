@@ -47,7 +47,7 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 				for f in run.dug:
 					if Intel.subject(f).person == job.dirt_on and Intel.has_fact(career, f):
 						Intel.dossier(career)[f].used = "sold"     # the client paid for it
-			p.lines.append("Dirt: %d secret%s for your intel files (safe house)." % [run.dug.size(), "s" if run.dug.size() != 1 else ""])
+			p.lines.append("Dirt: %d secret%s for your intel files (on your server)." % [run.dug.size(), "s" if run.dug.size() != 1 else ""])
 		else:
 			p.lines.append("The dirt you dug up was lost when you were thrown out.")
 	if job != null and job.free:
@@ -93,5 +93,5 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 	if p.reputation != 0:
 		p.lines.append("Reputation %+d (now %d)." % [p.reputation, career.reputation])
 	if career.body_damage > 0 or career.persona_damage > 0:
-		p.lines.append("You carry %d body and %d persona damage. Heal at the safe house." % [career.body_damage, career.persona_damage])
+		p.lines.append("You carry %d body and %d persona damage. Heal on your server." % [career.body_damage, career.persona_damage])
 	return p

@@ -1,31 +1,31 @@
 {
   "sprawl_chat": {
-    "title": "The Static Bar // #after-hours",
-    "handles": {"STATIC_MARY": "#ff6ab4", "NOODLE_KID": "#ffd166", "VOLTA": "#4cf2ff", "GRANDPA_ROM": "#9fe870", "BARKEEP": "#c0c8d8"},
+    "title": "The Static Lounge // #after-hours",
+    "handles": {"STATIC_MARY": "#ff6ab4", "NOODLE_KID": "#ffd166", "VOLTA": "#4cf2ff", "GRANDPA_ROM": "#9fe870", "MOD": "#c0c8d8"},
     "ambient": [
-      ["BARKEEP", "Two-drink minimum, and no tracers in my bar."],
+      ["MOD", "House rules: no tracers, no bots, no corp scrapers in my lounge."],
       ["VOLTA", "anyone else's deck running hot tonight? fans screaming"],
       ["NOODLE_KID", "Kessler-Mori stock went UP after the breach. how does that work"],
       ["GRANDPA_ROM", "Back in my day the IC was polite. It knocked before it fried you."],
       ["STATIC_MARY", "rule one: never fight in the vault. rule two: see rule one"],
       ["VOLTA", "rode the harbour highway three times today, the packets look like rain from up there"],
-      ["NOODLE_KID", "who keeps leaving caches on the Tangle roofs? not complaining"],
+      ["NOODLE_KID", "who keeps leaving caches on top of the Tangle server blocks? not complaining"],
       ["GRANDPA_ROM", "Overclock is for kids. Real runners walk."],
-      ["BARKEEP", "Someone left a deck at the bar. Pink, covered in stickers. Claim it or I sell it."],
+      ["MOD", "Someone left a cracked skin pack in the lost-and-found channel. Pink, covered in stickers. Claim it or I auction it."],
       ["STATIC_MARY", "Halberd's patrol contract renewed again. nobody's surprised"],
       ["VOLTA", "the Dead Zone glitched under me yesterday, fell straight through. woke up on safe ground"],
-      ["NOODLE_KID", "Rustjaw guys are throwing a party on their server again. it's mostly fire"]
+      ["NOODLE_KID", "Rustjaw guys are throwing a party on their server again. it's mostly fire effects and bad music"]
     ],
     "reactions": {
       "first_run": [["STATIC_MARY", "{name} made their first run. welcome to the life."]],
       "dumpshocked": [["GRANDPA_ROM", "Heard {name} got dumpshocked. Drink water, kid. Lots of it."]],
-      "rich": [["NOODLE_KID", "{name}'s got credits to burn. buy a round!"]],
+      "rich": [["NOODLE_KID", "{name}'s got credits to burn. buy everyone a skin!"]],
       "rep_high": [["VOLTA", "{name}? the {name}? people are talking about you"]],
       "heist": [["NOODLE_KID", "did you see {host} on the news? somebody walked off with their data"], ["STATIC_MARY", "whoever hit {host}: smooth. they'll be twitchy for a while"]]
     },
     "questions": [
       {"id": "ask_first_job", "ask": "Anyone know an easy first job?",
-       "reply": [["NOODLE_KID", "Redline Clinic. Grade 1, sleepy IC, dead drop on Noodle Row has the details."], ["STATIC_MARY", "and take the job kiosk work till people know your name"]]},
+       "reply": [["NOODLE_KID", "Redline Clinic. Grade 1, sleepy IC, there's a pinned post on Board Row with the details."], ["STATIC_MARY", "and take the gig board work till people know your name"]]},
       {"id": "ask_kessler", "ask": "What's Kessler-Mori like inside?",
        "reply": [["STATIC_MARY", "a cathedral full of gold and bad tempers. pray you brought Evade."], ["GRANDPA_ROM", "The crypt is where good runners go to stop being runners."]],
        "tip": "Kessler-Mori's crypt IC are dangerous: Evade or Deceive instead of fighting."},
@@ -54,8 +54,8 @@
       {"id": "ask_who", "ask": "Who are you?",
        "reply": [["???", "the ones who stayed when the grid was paved."], ["ECHO", "...paved."]]},
       {"id": "ask_secret", "ask": "Any secrets worth knowing?",
-       "reply": [["WIRE_SAINT", "The Fracture dead drop holds a key, if you can read it. Computer 6 or better."]],
-       "tip": "The Dead Zone's Fracture drop needs Computer 6 to read."}
+       "reply": [["WIRE_SAINT", "The Fracture, the old forum, holds a key, if you can read it. Computer 6 or better."]],
+       "tip": "The Fracture (an old forum in the Dead Zone) needs Computer 6 to read."}
     ]
   }
 }

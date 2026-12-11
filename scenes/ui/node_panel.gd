@@ -1,6 +1,6 @@
 class_name NodePanel
 extends PanelContainer
-## Base for the windows public nodes open in the DeepNet (safe house, job
+## Base for the windows public nodes open in the DeepNet (your server, gig
 ## kiosk, market, broker, information nodes, chat rooms). A title, a body
 ## you fill in `_build()`, a status line, and Close (Esc closes too).
 

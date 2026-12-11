@@ -48,12 +48,14 @@ const NEWS := [
 	"CIVIC // Transit Authority blames 'rogue packets' for a 40-minute outage",
 	"HEALTH // Redline Clinic opens three more memory-care wards",
 	"SECURITY // Halberd wins the Core's patrol contract for a fifth year",
-	"HARBOUR // Container prices fall as the Exchange floods with stolen data",
+	"HARBOUR // Bazaar prices for cracked software fall as the Exchange floods with stolen data",
 	"STREET // Rustjaw Collective denies any part in last week's blackout",
 ]
 
 var job: JobDef
 var map: NetMap
+## Little internet touches: tracker drones, ad popups, avatars logging on and off.
+var touches: NetTouches
 ## The career playing (null in a quick run): public nodes, caches, couriers, taps.
 var career: Career
 var courier_target: StringName = &""
@@ -116,6 +118,10 @@ func _ready() -> void:
 			_marker(n)
 	_highways()
 	LoreScenery.high_stack(self)
+	touches = NetTouches.new()
+	touches.name = "NetTouches"
+	add_child(touches)
+	touches.setup(self)
 	_tickers_build()
 	_rain_build()
 	_riders_build()
@@ -275,7 +281,7 @@ func collect_cache(cid: String) -> void:
 		var prog: StringName = CACHE_PROGRAMS[h % CACHE_PROGRAMS.size()]
 		if career.owned.get(prog, 0) < 2:
 			career.owned[prog] = 2
-			text = "Cache cracked: %s 2! Load it at your safe house." % NodePanels.PROGRAMS.get(prog, String(prog))
+			text = "Cache cracked: %s 2! Load it on your server." % NodePanels.PROGRAMS.get(prog, String(prog))
 	if text == "":
 		var credits := 150 + (h % 11) * 25
 		career.credits += credits
@@ -597,7 +603,7 @@ func _gate(n: Dictionary) -> void:
 	light.position.y = 3
 	area.add_child(light)
 	var label := Label3D.new()
-	label.text = "PRESS E" if map.host_def(n.id) != null else "NO CONTRACT"
+	label.text = ("PRESS E" if map.host_def(n.id) != null else "NO CONTRACT") + ("\n" + String(n.address) if n.has("address") else "")
 	label.position.y = 6.2
 	label.pixel_size = 0.012
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -632,7 +638,8 @@ func _marker(n: Dictionary) -> void:
 		&"jobs":
 			CityKit.solid(area, Vector3(2.4, 3.0, 0.8), Vector3(0, 1.5, -2.5), body)
 			CityKit.prop(area, Vector3(2.0, 1.4, 0.05), Vector3(0, 2.1, -2.08), CityKit.emissive(Color(0.3, 1.0, 0.5), 2.5))
-			title = "JOBS"
+			title = "GIGS"
+			NetTouches.assistant(area, Vector3(2.6, 0, -2.2), "GIGI", "licensed gig assistant")
 		&"info":
 			var shard := MeshInstance3D.new()
 			var pm := PrismMesh.new()
@@ -642,27 +649,29 @@ func _marker(n: Dictionary) -> void:
 			shard.material_override = CityKit.emissive(Color(0.6, 0.9, 1.0), 4.0)
 			shard.name = "Shard"
 			area.add_child(shard)
-			title = "DEAD DROP"
+			title = "BOARD"
 		&"chat":
 			for s in [-1.0, 1.0]:
 				CityKit.solid(area, Vector3(0.6, 4.5, 3.0), Vector3(2.2 * s, 2.25, -2.0), body)
 			CityKit.prop(area, Vector3(5.0, 0.5, 3.0), Vector3(0, 4.7, -2.0), glow)
-			title = "CHAT"
+			title = "LOUNGE"
 		&"safehouse":
 			CityKit.solid(area, Vector3(7, 4.5, 6), Vector3(0, 2.25, -6.0), body)
 			CityKit.prop(area, Vector3(2.0, 3.0, 0.1), Vector3(0, 1.5, -2.94), CityKit.emissive(Color(1.0, 0.7, 0.3), 2.0))
-			title = "SAFE HOUSE"
+			title = "YOUR SERVER"
+			NetTouches.assistant(area, Vector3(2.8, 0, -3.0), "HOMEBOT", "your server's assistant")
 		&"market":
 			for s in [-1.0, 1.0]:
 				CityKit.solid(area, Vector3(0.8, 6.0, 0.8), Vector3(4.0 * s, 3.0, -3.0), body)
 			CityKit.prop(area, Vector3(9.0, 0.8, 2.0), Vector3(0, 6.0, -3.0), glow)
 			title = "EXCHANGE"
+			NetTouches.assistant(area, Vector3(-2.6, 0, -2.0), "TALLY", "licensed exchange clerk")
 		&"broker":
 			CityKit.solid(area, Vector3(1.6, 7.0, 1.6), Vector3(0, 3.5, -3.0), body)
 			CityKit.prop(area, Vector3(0.2, 6.0, 1.7), Vector3(0.82, 3.5, -3.0), glow)
 			title = "BROKER"
 	var label := Label3D.new()
-	label.text = "%s\n%s" % [title, n.label]
+	label.text = "%s\n%s" % [title, n.label] + ("\n" + String(n.address) if n.has("address") else "")
 	label.position.y = 7.0 if n.kind != &"plaza" else 11.0
 	label.pixel_size = 0.012
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

@@ -78,22 +78,41 @@ everywhere in Meridian, lit gold at night, and almost nobody you know has
 been inside. The most powerful family in the city, the **Valcourts of
 Valcourt Ascendant**, keep their private floors at the very top.
 
+## The DeepNet is the internet, walked through
+
+The DeepNet is the internet as it is now (search, shops, feeds, streams,
+forums, AI assistants everywhere), built as a city you walk through as your
+avatar. People and companies live in the real world ("meatspace"); in the
+DeepNet you only find what exists on a network: hosts and servers,
+storefronts that sell software, data and licences, message boards, chat
+lounges, streams, ads and avatars. Nobody eats or drinks in here. Real goods
+are ordered here and delivered out there.
+
+**Licensed AIs are everywhere.** Like today's assistants, capped and audited
+AIs run the shop counters, kiosks, help desks and the ad voices that follow
+you around. They are polite, limited and logged. A clever runner can
+sometimes talk one past its rules ("jailbreaking"), and sometimes that trips
+an alarm.
+
 ## The districts of Meridian
 
-- **The Corporate Core:** glass data spires, corporate gates and the fastest
-  highways. It's clean, quiet and watched. The Uplink Plaza at its heart is
-  where most people jack in, and news crawls across the boards there all
-  day.
-- **The Tangle:** the oldest district, built before the Registry finished its
-  map, and never quite brought into line. Low roofs, crooked alleys, noodle
-  bars, pawn shops, street docs and the best gossip in the city. Runners
-  live here. So do the people who sell runners out.
-- **The Data Harbour:** where information is shipped, stacked and sold.
-  Container data blocks the size of buildings, cranes, and the Harbour
-  Exchange, the biggest open market for data in Meridian, stolen or not.
-- **The Dead Zone:** the broken remains of the old grid, before the Registry,
-  floating in pieces over the void. Officially it's condemned. Unofficially
-  it's where the Ghost Channel meets, where old caches hide, and where
+- **The Corporate Core:** the big platforms: search, banking, cloud, and the
+  corporations' hosts, on the fastest highways. Clean, quiet and watched. The
+  Uplink Plaza at its heart is where most people log in, and the feed scrolls
+  across its boards all day.
+- **The Tangle:** the oldest district, cheap shared hosting stacked high and
+  never brought into line: forums, message boards, fan sites, mirrors, pawn
+  shops for data and the best gossip online. Runners rent their servers here,
+  and hang out in its chat lounges. So do the people who sell runners out.
+- **The Data Harbour:** online shopping and trade. The Bazaar's stalls,
+  auction houses, delivery lanes, data in containers the size of buildings,
+  and the Harbour Exchange, the biggest open market for data, stolen or not.
+- **The Entertainment Strip:** streams, concerts, arcades, the casino and
+  karaoke rooms, with smaller venues scattered through every district.
+- **The Dead Zone:** the wreck of the internet from before the Partition
+  Winter, floating in pieces over the void: dead social networks, old forums,
+  abandoned banks. Officially it doesn't exist. Unofficially it's where the
+  Ghost Channel meets, where feral security programs still run, and where
   people say they've seen things that think.
 
 ## Minds in the machine
@@ -109,10 +128,10 @@ does.
   Ghost Channel through voices that may or may not be other people. The
   Wardens have been looking for it for nine years.
 
-## Life on the street
+## Life online
 
 - **Runners** (deckers who work for hire) are hired through **Suits**: fixers
-  in good clothes who never give their real names and always give you a
+  with expensive avatars who never give their real names and always give you a
   deadline.
 - **Data is money.** People pay for files, for secrets and for silence. A
   good secret about the right executive is worth more than a year's wages.
@@ -149,7 +168,8 @@ The **Charter** corporations in the story so far:
 - **The Deed Registry** and **the Wardens.**
 
 **Street:** the Rustjaw Collective, the Tangle's businesses, and the runners
-of the Static Bar and the Ghost Channel.
+of the Static Lounge and the Ghost Channel. Each runner rents a small private
+server in the Tangle: their home in the DeepNet.
 
 Full details, with every company's people and secrets, are in
 `data/lore/entities.json` and `data/lore/people.json`.

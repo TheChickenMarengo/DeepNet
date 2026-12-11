@@ -91,6 +91,7 @@ func loiterers(world_pos: Vector3, count: int) -> void:
 		var a := r() * TAU
 		rig.position = to_local_pos(world_pos) + Vector3(cos(a), 0, sin(a)) * (5.0 + r() * 4.0)
 		rig.rotation.y = a + PI * 0.5 + (r() - 0.5)
+		rig.add_to_group(&"avatars")    # they log off and on (NetTouches)
 		add_child(rig)
 		var ap := RigBuilder.animation_player(rig)
 		if ap:

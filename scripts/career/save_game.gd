@@ -1,7 +1,7 @@
 class_name SaveGame
 extends RefCounted
 ## Career save slots under user://saves (JSON, versioned). Saving happens only
-## between runs, at the safe house. Hardcore careers have one slot that is
+## between runs, on your server. Hardcore careers have one slot that is
 ## saved after every run and deleted when you flatline.
 
 const SLOTS := 3

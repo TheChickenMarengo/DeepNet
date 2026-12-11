@@ -127,7 +127,7 @@ func test_news_reaches_the_tickers():
 
 func test_other_public_nodes_describe_themselves():
 	watch_signals(grid)
-	grid.set_near("Safe House")
+	grid.set_near("Your Server")
 	assert_false(grid.try_interact())
 	assert_signal_emitted(grid, "message")
 
@@ -143,7 +143,7 @@ func _career_grid() -> Career:
 func test_career_public_nodes_open_panels():
 	_career_grid()
 	watch_signals(grid)
-	grid.set_near("Safe House")
+	grid.set_near("Your Server")
 	grid.try_interact()
 	assert_signal_emitted_with_parameters(grid, "node_used", [&"sprawl_safehouse"])
 

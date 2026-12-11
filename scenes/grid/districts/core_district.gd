@@ -3,7 +3,7 @@ extends District
 ## Corporate Core: towering glass data spires with lit windows, beacons and
 ## neon signs, kept clear of the avenue to Kessler-Mori and every gate.
 
-const SIGNS := ["ORBITAL LOANS", "KOBA NOODLE 24H", "SYNAPSE+", "DREAMS ON CREDIT", "VOLT",
+const SIGNS := ["ORBITAL LOANS", "SEARCH//ALL", "SYNAPSE+", "DREAMS ON CREDIT", "VOLT",
 	"NINE LIVES INSURANCE", "BLACK ORCHID", "MEMORY CLINIC", "SODA-9", "NO REFUNDS", "HALVA TEK"]
 
 

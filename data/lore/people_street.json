@@ -37,21 +37,21 @@
     "facts": [{"id": "lugnut_muscle", "tier": "public", "text": "Lugnut guards Rustjaw's turf."},
       {"id": "lugnut_redline", "tier": "private", "text": "Lugnut lost a year of memories after a 'free check-up' at Redline."}]},
 
-  "hyunjoo_koba": {"name": "Hyun-joo Koba", "entity": "koba_noodle", "role": "Owner", "age": 63, "importance": 2,
+  "hyunjoo_koba": {"name": "Hyun-joo Koba", "entity": "koba_noodle", "role": "Sysop", "age": 63, "importance": 2,
     "personality": "Brisk, generous, hears everything.", "wants": "To keep the stall open.", "fears": "Rent.",
     "reports_to": null, "relations": [], "facts": [
-      {"id": "koba_owner", "tier": "public", "text": "Hyun-joo Koba has run Koba Noodle for thirty years."},
-      {"id": "koba_drops", "tier": "private", "text": "Hyun-joo Koba takes a cut for every dead drop left in her menu."}]},
-  "danny_koba": {"name": "Danny Koba", "entity": "koba_noodle", "role": "Cook", "age": 29, "importance": 1,
+      {"id": "koba_owner", "tier": "public", "text": "Hyun-joo Koba has run KOBA//BOARD for thirty years."},
+      {"id": "koba_drops", "tier": "private", "text": "Hyun-joo Koba takes a cut for every hidden thread on her boards."}]},
+  "danny_koba": {"name": "Danny Koba", "entity": "koba_noodle", "role": "Moderator", "age": 29, "importance": 1,
     "personality": "Easygoing, a wannabe decker.", "wants": "To run once.", "fears": "His mother.",
     "reports_to": "hyunjoo_koba", "relations": [], "facts": [
-      {"id": "danny_cook", "tier": "public", "text": "Danny Koba cooks at his mother's stall."},
-      {"id": "danny_reads", "tier": "private", "text": "Danny Koba reads the dead drops before the runners collect them."}]},
-  "pip_okoye": {"name": "Pip Okoye", "entity": "koba_noodle", "role": "Delivery", "age": 17, "importance": 1,
+      {"id": "danny_cook", "tier": "public", "text": "Danny Koba moderates his mother's boards."},
+      {"id": "danny_reads", "tier": "private", "text": "Danny Koba reads the hidden threads before the runners collect them."}]},
+  "pip_okoye": {"name": "Pip Okoye", "entity": "koba_noodle", "role": "Spam filter trainer", "age": 17, "importance": 1,
     "personality": "Fast and cheeky.", "wants": "Tips.", "fears": "Halberd patrols.",
     "reports_to": "hyunjoo_koba", "relations": [], "facts": [
-      {"id": "pip_delivery", "tier": "public", "text": "Pip Okoye delivers Koba Noodle across the Tangle."},
-      {"id": "pip_carries", "tier": "private", "text": "Pip Okoye carries more than noodles in the delivery bags."}]},
+      {"id": "pip_delivery", "tier": "public", "text": "Pip Okoye trains the spam filters on KOBA//BOARD."},
+      {"id": "pip_carries", "tier": "private", "text": "Pip Okoye lets certain spam through for a fee."}]},
 
   "brandon_vosk": {"name": "Brandon Vosk", "entity": "synapse_plus", "role": "Founder and CEO", "age": 34, "importance": 2,
     "personality": "Relentlessly positive, a little hollow.", "wants": "An acquisition.", "fears": "The lawsuits.",
@@ -184,7 +184,7 @@
   "ume_takahashi": {"name": "Dr. Ume Takahashi", "entity": "doc_ume", "role": "Street doctor", "age": 52, "importance": 2,
     "personality": "Blunt, kind, unflappable.", "wants": "To make up for Redline.", "fears": "Being recognised.",
     "reports_to": null, "relations": [{"to": "marcus_obi", "kind": "former colleague"}], "facts": [
-      {"id": "ume_doctor", "tier": "public", "text": "Doc Ume patches up runners, no questions asked."},
+      {"id": "ume_doctor", "tier": "public", "text": "Doc Ume repairs runners' rigs and heads remotely, no questions asked."},
       {"id": "ume_redline", "tier": "private", "text": "Doc Ume worked at Redline until she saw what the wards were for."}]},
   "felix_moreau": {"name": "Felix Moreau", "entity": "doc_ume", "role": "Assistant", "age": 23, "importance": 1,
     "personality": "Squeamish, loyal.", "wants": "Medical school.", "fears": "Blood.",
@@ -246,20 +246,20 @@
       {"id": "brenner_courier", "tier": "public", "text": "Otto Brenner carries the Broker's packages by hand."},
       {"id": "brenner_route", "tier": "private", "text": "Otto Brenner takes the same tram route every Tuesday."}]},
 
-  "moses_adeyemi": {"name": "Moses Adeyemi (BARKEEP)", "entity": "static_bar", "role": "Owner", "age": 58, "importance": 3,
-    "personality": "Gentle, unshockable, remembers every runner's drink.", "wants": "A safe place for runners.", "fears": "The day the Wardens come.",
+  "moses_adeyemi": {"name": "Moses Adeyemi (MOD)", "entity": "static_bar", "role": "Owner", "age": 58, "importance": 3,
+    "personality": "Gentle, unshockable, remembers every runner's handle and every grudge.", "wants": "A safe place for runners.", "fears": "The day the Wardens come.",
     "reports_to": null, "relations": [], "facts": [
-      {"id": "barkeep_owner", "tier": "public", "text": "BARKEEP runs the Static Bar's chat room."},
-      {"id": "barkeep_past", "tier": "private", "text": "BARKEEP was the runner who first mapped the Dead Zone, back in 2047."}]},
+      {"id": "barkeep_owner", "tier": "public", "text": "MOD runs the Static Lounge."},
+      {"id": "barkeep_past", "tier": "private", "text": "MOD was the runner who first mapped the Dead Zone, back in 2047."}]},
   "static_mary": {"name": "STATIC_MARY (Mary Okonjo)", "entity": "static_bar", "role": "Regular, veteran runner", "age": 44, "importance": 2,
     "personality": "Sardonic, generous with tips.", "wants": "One last big score.", "fears": "Burning out.",
     "reports_to": null, "relations": [], "facts": [
       {"id": "mary_veteran", "tier": "public", "text": "STATIC_MARY has run for twenty years and never been caught."},
-      {"id": "mary_debt", "tier": "private", "text": "STATIC_MARY owes the Black Orchid more than a big score would pay."}]},
+      {"id": "mary_debt", "tier": "private", "text": "STATIC_MARY owes the Black Orchid's tables more than a big score would pay."}]},
   "joaquin_reyes": {"name": "NOODLE_KID (Joaquín Reyes)", "entity": "static_bar", "role": "Regular, rookie runner", "age": 18, "importance": 1,
     "personality": "Enthusiastic, always hungry.", "wants": "A name.", "fears": "Black IC.",
     "reports_to": null, "relations": [], "facts": [
-      {"id": "noodlekid_rookie", "tier": "public", "text": "NOODLE_KID is the Static Bar's newest regular."},
+      {"id": "noodlekid_rookie", "tier": "public", "text": "NOODLE_KID is the Static Lounge's newest regular."},
       {"id": "noodlekid_cousin", "tier": "private", "text": "NOODLE_KID's cousin cleans the floors at Redline and hears things."}]},
   "volta": {"name": "VOLTA (Inge Paulsen)", "entity": "static_bar", "role": "Regular, rival runner", "age": 27, "importance": 2,
     "personality": "Competitive, brilliant, mean when losing.", "wants": "To beat you.", "fears": "Second place.",
@@ -270,7 +270,7 @@
     "personality": "Storyteller, harmless-seeming.", "wants": "Company.", "fears": "Dying alone.",
     "reports_to": null, "relations": [{"to": "tariq_benali", "kind": "informs for"}], "facts": [
       {"id": "rom_stories", "tier": "public", "text": "GRANDPA_ROM tells stories about the old net to anyone who'll listen."},
-      {"id": "rom_informant", "tier": "damaging", "text": "GRANDPA_ROM passes the Static Bar's gossip to a Warden agent."}]},
+      {"id": "rom_informant", "tier": "damaging", "text": "GRANDPA_ROM passes the Static Lounge's gossip to a Warden agent."}]},
 
   "ghost_unknown": {"name": "???", "entity": "ghost_channel", "role": "Voice", "age": 0, "importance": 2,
     "personality": "Silent until it isn't.", "wants": "Unknown.", "fears": "Unknown.",

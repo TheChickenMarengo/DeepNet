@@ -1,6 +1,6 @@
 class_name SafeHousePanel
 extends NodePanel
-## The safe house: save, heal and repair, your deck (load programs within
+## Your server (a private host you rent; the old "safe house"): save, heal and repair, your deck (load programs within
 ## memory), training with karma, and the heist board of leads you've found.
 
 
@@ -15,7 +15,7 @@ func _build() -> void:
 		for i in SaveGame.SLOTS:
 			var d := SaveGame.describe(i)
 			row("Slot %d: %s" % [i + 1, d if d != "" else "(empty)"], "Save here", "Save%d" % i, _save.bind(i))
-	row("Body damage %d/10. Doctors patch you up." % career.body_damage, "Heal (%d Cr)" % career.heal_price(), "Heal",
+	row("Body damage %d/10. Docs No Questions runs a remote neural repair through your rig." % career.body_damage, "Heal (%d Cr)" % career.heal_price(), "Heal",
 		func(): _did(career.heal(), "Healed."), career.body_damage > 0 and career.can_afford(career.heal_price()))
 	row("Persona damage %d/10. Repair the deck's damage." % career.persona_damage, "Repair (%d Cr)" % career.repair_price(), "Repair",
 		func(): _did(career.repair(), "Repaired."), career.persona_damage > 0 and career.can_afford(career.repair_price()))

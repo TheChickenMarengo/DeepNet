@@ -280,7 +280,7 @@ func show_grid() -> void:
 	g.free_run.connect(func(h: HostDef):
 		if career and (career.body_damage >= 7 or career.persona_damage >= 7) and not _hurt_warned:
 			_hurt_warned = true
-			grid_message.text = "You're badly hurt. Heal at the safe house, or press E again to go in anyway."
+			grid_message.text = "You're badly hurt. Heal on your server, or press E again to go in anyway."
 			return
 		_hurt_warned = false
 		start_run(JobBoard.free_job(h)))
@@ -288,7 +288,7 @@ func show_grid() -> void:
 		# Badly hurt? Warn once; pressing E again goes in anyway.
 		if career and (career.body_damage >= 7 or career.persona_damage >= 7) and not _hurt_warned:
 			_hurt_warned = true
-			grid_message.text = "You're badly hurt (body %d/10, persona %d/10). Heal at the safe house, or press E again to go in anyway." % [career.body_damage, career.persona_damage]
+			grid_message.text = "You're badly hurt (body %d/10, persona %d/10). Heal on your server, or press E again to go in anyway." % [career.body_damage, career.persona_damage]
 			return
 		_hurt_warned = false
 		start_run())
@@ -347,7 +347,7 @@ func open_node_panel(nid: StringName) -> void:
 	_show_node_panel(NodePanels.make(n.kind, n, career))
 
 
-## Your intel files, from the safe house or the Esc menu.
+## Your intel files, from your server or the Esc menu.
 func open_intel() -> void:
 	close_grid_menu()
 	close_node_panel()

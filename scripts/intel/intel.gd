@@ -325,7 +325,7 @@ static func add_heat(c: Career, entity: String, n: int) -> void:
 	h[entity] = clampi(before + n, 0, HEAT_MAX)
 	c.flags["heat"] = h
 	if before < BOUNTY_HEAT and h[entity] >= BOUNTY_HEAT:
-		message(c, "Static Bar", "Word is %s has put a bounty on you. Their hosts will be on alert the moment you log on." % Lore.entity(entity).name)
+		message(c, "Static Lounge", "Word is %s has put a bounty on you. Their hosts will be on alert the moment you log on." % Lore.entity(entity).name)
 
 
 ## Where a host's security tally starts because its company hates you.
