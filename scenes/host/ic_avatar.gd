@@ -360,12 +360,12 @@ func _build_decker(def: ICDef) -> void:
 	var tag := Label3D.new()
 	tag.name = "Tag"
 	tag.text = "%s\nSECURITY DECKER · %s" % [def.display_name, Lore.entity(String(Lore.person(def.person).get("entity", ""))).get("name", "")]
-	tag.font_size = 56
-	tag.pixel_size = 0.006
+	tag.font_size = 36
+	tag.pixel_size = 0.005
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.modulate = accent.lightened(0.3)
 	tag.outline_size = 8
-	tag.position = Vector3(0, 1.5, 0)
+	tag.position = Vector3(0, 1.4, 0)
 	look.add_child(tag)
 
 

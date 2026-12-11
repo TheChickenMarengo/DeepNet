@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="HostDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/rules/types/host_def.gd" id="1_na4v2"]
+[ext_resource type="Script" path="res://scripts/rules/types/tally_event.gd" id="2_a6u78"]
+[ext_resource type="Resource" path="res://data/ic_shredder.tres" id="3_g31yc"]
+[ext_resource type="Resource" path="res://data/ic_neuroburn.tres" id="4_spjmf"]
+
+[sub_resource type="Resource" id="Resource_1ndro"]
+script = ExtResource("2_a6u78")
+at = 4
+ic = ExtResource("3_g31yc")
+
+[sub_resource type="Resource" id="Resource_vtgcj"]
+script = ExtResource("2_a6u78")
+at = 8
+ic = ExtResource("4_spjmf")
+
+[sub_resource type="Resource" id="Resource_rg7st"]
+script = ExtResource("2_a6u78")
+at = 12
+ic = ExtResource("3_g31yc")
+
+[sub_resource type="Resource" id="Resource_4k7nb"]
+script = ExtResource("2_a6u78")
+at = 16
+ic = ExtResource("4_spjmf")
+
+[sub_resource type="Resource" id="Resource_jn7ob"]
+script = ExtResource("2_a6u78")
+at = 18
+kind = &"active_alert"
+
+[sub_resource type="Resource" id="Resource_uuywj"]
+script = ExtResource("2_a6u78")
+at = 24
+ic = ExtResource("4_spjmf")
+
+[resource]
+script = ExtResource("1_na4v2")
+display_name = "Meridian Mutual (dead bank, 2040)"
+id = &"ruin_mutual"
+grade = 4
+gate = 6
+control = 6
+index = 5
+vault = 7
+relay = 5
+tally_sheet = Array[ExtResource("2_a6u78")]([SubResource("Resource_1ndro"), SubResource("Resource_vtgcj"), SubResource("Resource_rg7st"), SubResource("Resource_4k7nb"), SubResource("Resource_jn7ob"), SubResource("Resource_uuywj")])
+nodes = Array[Dictionary]([{
+"id": &"entry",
+"kind": &"narthex",
+"label": "Narthex",
+"links": [&"nave"]
+}, {
+"id": &"nave",
+"kind": &"nave",
+"label": "Nave",
+"links": [&"index", &"control", &"vault"]
+}, {
+"id": &"index",
+"kind": &"chapel",
+"label": "Index Chapel",
+"links": []
+}, {
+"id": &"control",
+"kind": &"choir",
+"label": "Choir Loft",
+"links": []
+}, {
+"id": &"vault",
+"kind": &"crypt",
+"label": "Crypt",
+"links": []
+}])

@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="HostDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/rules/types/host_def.gd" id="1_36nnc"]
+[ext_resource type="Script" path="res://scripts/rules/types/tally_event.gd" id="2_jvyhq"]
+[ext_resource type="Resource" path="res://data/ic_watcher.tres" id="3_abph5"]
+[ext_resource type="Resource" path="res://data/ic_shredder.tres" id="4_w3gh4"]
+[ext_resource type="Resource" path="res://data/ic_neuroburn.tres" id="5_ewe01"]
+
+[sub_resource type="Resource" id="Resource_a8qot"]
+script = ExtResource("2_jvyhq")
+at = 3
+ic = ExtResource("3_abph5")
+
+[sub_resource type="Resource" id="Resource_k8ed4"]
+script = ExtResource("2_jvyhq")
+at = 7
+ic = ExtResource("4_w3gh4")
+
+[sub_resource type="Resource" id="Resource_kk7j0"]
+script = ExtResource("2_jvyhq")
+at = 11
+ic = ExtResource("3_abph5")
+
+[sub_resource type="Resource" id="Resource_q5sr5"]
+script = ExtResource("2_jvyhq")
+at = 15
+ic = ExtResource("4_w3gh4")
+
+[sub_resource type="Resource" id="Resource_2wmms"]
+script = ExtResource("2_jvyhq")
+at = 18
+kind = &"active_alert"
+
+[sub_resource type="Resource" id="Resource_kpugd"]
+script = ExtResource("2_jvyhq")
+at = 22
+ic = ExtResource("5_ewe01")
+
+[resource]
+script = ExtResource("1_36nnc")
+display_name = "The Commons (dead forum, 2040)"
+id = &"ruin_commons"
+theme = &"junkyard"
+grade = 2
+gate = 6
+control = 5
+index = 5
+vault = 7
+tally_sheet = Array[ExtResource("2_jvyhq")]([SubResource("Resource_a8qot"), SubResource("Resource_k8ed4"), SubResource("Resource_kk7j0"), SubResource("Resource_q5sr5"), SubResource("Resource_2wmms"), SubResource("Resource_kpugd")])
+nodes = Array[Dictionary]([{
+"id": &"entry",
+"kind": &"yard",
+"label": "The Yard",
+"links": [&"heap"]
+}, {
+"id": &"heap",
+"kind": &"heap",
+"label": "Scrap Heap",
+"links": [&"pit", &"workshop", &"vault"]
+}, {
+"id": &"pit",
+"kind": &"pit",
+"label": "The Pit",
+"links": []
+}, {
+"id": &"workshop",
+"kind": &"workshop",
+"label": "Workshop",
+"links": []
+}, {
+"id": &"vault",
+"kind": &"crane",
+"label": "The Crane",
+"links": []
+}])
+ic_bonus = 1

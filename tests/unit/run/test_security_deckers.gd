@@ -19,7 +19,7 @@ func test_data_points_at_real_people_and_hosts():
 		assert_true(NetMap.HOSTS.has(StringName(h)), h)
 		var p := String(SecurityDeckers.for_host(h).person)
 		assert_false(Lore.person(p).is_empty(), p)
-		assert_eq(String(Lore.person(p).entity), h)
+		assert_eq(String(Lore.person(p).entity), "wardens" if h.begins_with("ruin_") else h)
 
 
 func test_joins_the_alarm_ladder():
@@ -33,7 +33,7 @@ func test_joins_the_alarm_ladder():
 	var deckers := spawned.filter(func(w): return w.def.family == &"decker")
 	assert_eq(deckers.size(), 1)
 	assert_eq(deckers[0].def.person, "rafael_quintero")
-	assert_eq(deckers[0].rating, run.host.ic_rating() + 2)
+	assert_eq(deckers[0].rating, run.host.ic_rating() + int(SecurityDeckers.for_host("kessler_mori").rating_bonus))
 
 
 func test_bounty_brings_them_online_at_once():

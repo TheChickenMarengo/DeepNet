@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="HostDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/rules/types/host_def.gd" id="1_6p2lq"]
+[ext_resource type="Script" path="res://scripts/rules/types/tally_event.gd" id="2_0mcd3"]
+[ext_resource type="Resource" path="res://data/ic_shredder.tres" id="3_eucyt"]
+[ext_resource type="Resource" path="res://data/ic_watcher.tres" id="4_smnr2"]
+[ext_resource type="Resource" path="res://data/ic_neuroburn.tres" id="5_ocnfn"]
+
+[sub_resource type="Resource" id="Resource_rsr8x"]
+script = ExtResource("2_0mcd3")
+at = 2
+ic = ExtResource("3_eucyt")
+
+[sub_resource type="Resource" id="Resource_r1hha"]
+script = ExtResource("2_0mcd3")
+at = 6
+ic = ExtResource("4_smnr2")
+
+[sub_resource type="Resource" id="Resource_p4plg"]
+script = ExtResource("2_0mcd3")
+at = 9
+ic = ExtResource("3_eucyt")
+
+[sub_resource type="Resource" id="Resource_8w1bu"]
+script = ExtResource("2_0mcd3")
+at = 14
+ic = ExtResource("5_ocnfn")
+
+[sub_resource type="Resource" id="Resource_bftdy"]
+script = ExtResource("2_0mcd3")
+at = 18
+kind = &"active_alert"
+
+[sub_resource type="Resource" id="Resource_a6ks5"]
+script = ExtResource("2_0mcd3")
+at = 20
+ic = ExtResource("3_eucyt")
+
+[resource]
+script = ExtResource("1_6p2lq")
+display_name = "Friendloop (dead social network, 2041)"
+id = &"ruin_friendloop"
+theme = &"clinic"
+grade = 3
+gate = 5
+control = 5
+vault = 6
+relay = 3
+tally_sheet = Array[ExtResource("2_0mcd3")]([SubResource("Resource_rsr8x"), SubResource("Resource_r1hha"), SubResource("Resource_p4plg"), SubResource("Resource_8w1bu"), SubResource("Resource_bftdy"), SubResource("Resource_a6ks5")])
+nodes = Array[Dictionary]([{
+"id": &"entry",
+"kind": &"reception",
+"label": "Reception",
+"links": [&"wards"]
+}, {
+"id": &"wards",
+"kind": &"ward",
+"label": "Wards",
+"links": [&"records", &"theatre", &"vault"]
+}, {
+"id": &"records",
+"kind": &"records",
+"label": "Records",
+"links": []
+}, {
+"id": &"theatre",
+"kind": &"theatre",
+"label": "Theatre",
+"links": []
+}, {
+"id": &"vault",
+"kind": &"cold",
+"label": "Cold Storage",
+"links": []
+}])
+ic_bonus = 1

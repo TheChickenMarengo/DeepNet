@@ -552,6 +552,22 @@ func _landmark(n: Dictionary) -> void:
 			crystal.material_override = pink
 			add_child(crystal)
 			light.position = base + Vector3(0, 60, 30)
+		&"ruin":
+			# A dead site of the old net: a broken tower of slabs, gaps where floors fell out.
+			var old := CityKit.dark(Color(0.05, 0.07, 0.05), 0.3, 0.8)
+			var glow := CityKit.emissive(color, 2.0)
+			var rd := Dice.new(absi(hash(String(n.id))) % 997 + 1)
+			for k in 12:
+				if CityKit.rand(rd) < 0.25:
+					continue      # a missing floor
+				var w := 34.0 - k * 1.5
+				var p := base + Vector3((CityKit.rand(rd) - 0.5) * 6.0, k * 9.0, (CityKit.rand(rd) - 0.5) * 6.0)
+				CityKit.prop(self, Vector3(w, 6.0, w * 0.8), p, old, Vector3(CityKit.rand(rd) * 0.2 - 0.1, CityKit.rand(rd) * 0.6, CityKit.rand(rd) * 0.2 - 0.1))
+				if k % 2 == 0:
+					CityKit.prop(self, Vector3(w + 0.4, 0.4, 0.4), p + Vector3(0, 3.0, w * 0.4), glow)
+			var sign := CityKit.sign_label(self, String(n.get("address", n.label)), base + Vector3(0, 116, 0), color, 260)
+			sign.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+			light.position = base + Vector3(0, 60, 30)
 		&"scrap":
 			# A gang server: a heap of wrecked blocks and a leaning mast.
 			var rust := CityKit.dark(Color(0.16, 0.07, 0.03), 0.5, 0.8)
@@ -672,6 +688,21 @@ func _marker(n: Dictionary) -> void:
 			CityKit.prop(area, Vector3(9.0, 0.8, 2.0), Vector3(0, 6.0, -3.0), glow)
 			title = "EXCHANGE"
 			_assistant(area, Vector3(-2.6, 0, -2.0), "TALLY")
+		&"shrine":
+			# A shrine of the Wire Saint: a turning glyph ring over a slab of light.
+			var amber := CityKit.emissive(Color(1.0, 0.72, 0.3), 3.0)
+			CityKit.prop(area, Vector3(2.4, 0.6, 1.2), Vector3(0, 0.3, -2.5), amber)
+			var halo := MeshInstance3D.new()
+			var ht := TorusMesh.new()
+			ht.inner_radius = 1.4
+			ht.outer_radius = 1.55
+			halo.mesh = ht
+			halo.material_override = amber
+			halo.position = Vector3(0, 2.6, -2.5)
+			halo.rotation.x = PI * 0.5
+			halo.name = "Shard"
+			area.add_child(halo)
+			title = "SHRINE"
 		&"bazaar":
 			# Market stalls: awnings of light, each with its clerk.
 			for k in 3:

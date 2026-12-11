@@ -20,7 +20,7 @@ const STAFF_SPOTS := [
 	["kessler_mori", Vector3(0, 0, -195)], ["civic_transit", Vector3(-150, 0, -152)], ["halberd", Vector3(130, 0, -183)],
 	["valcourt", Vector3(-80, 0, -325)], ["deed_registry", Vector3(160, 0, -36)], ["signal_nine", Vector3(-170, 0, -22)],
 	["redline", Vector3(-1250, 0, -45)], ["rustjaw", Vector3(-1050, 0, -312)], ["koba_noodle", Vector3(-1205, 0, -300)],
-	["harbour_exchange", Vector3(1110, 0, -95)], ["the_broker", Vector3(1220, 0, -225)], ["halva_tek", Vector3(1050, 0, -40)],
+	["harbour_exchange", Vector3(1110, 0, -95)], ["wardens", Vector3(14, 0, -945)], ["the_broker", Vector3(1220, 0, -225)], ["halva_tek", Vector3(1050, 0, -40)],
 ]
 
 

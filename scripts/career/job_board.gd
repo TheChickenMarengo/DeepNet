@@ -23,7 +23,7 @@ static func hosts() -> Dictionary:
 	var m := NetMap.load_default()
 	for nid in m.nodes_of_kind(&"gate"):
 		var h := m.host_def(nid)
-		if h:
+		if h and not m.node(nid).get("ruin", false):
 			out[nid] = h
 	return out
 
@@ -170,7 +170,27 @@ static func side_rooms(h: HostDef) -> Array[StringName]:
 
 
 ## A run with no client at a host you have no job for: just paydata.
+## A ruin of the old net: nobody hires you; you go for the paydata, the old
+## secrets and the relic in its vault.
+static func ruin_job(h: HostDef) -> JobDef:
+	var j := JobDef.new()
+	j.ruin = true
+	j.host = h
+	j.id = StringName("ruin_%s" % h.id)
+	j.title = "Ruin: %s" % h.display_name
+	var relic := Relics.for_ruin(String(h.id))
+	j.file_label = "the %s relic" % Relics.ALL[relic].name if relic != "" else "old backups"
+	j.file_id = &"relic"
+	j.file_node = h.vault_node()
+	j.file_size = 2
+	j.encrypted = true
+	j.briefing = "Nobody's run this place since 2041. Feral IC still patrols it. Paydata in every room, old secrets to dig up, and %s in the vault." % j.file_label
+	return j
+
+
 static func free_job(h: HostDef) -> JobDef:
+	if Relics.is_ruin(String(h.id)):
+		return ruin_job(h)
 	var j := JobDef.new()
 	j.free = true
 	j.host = h

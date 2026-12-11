@@ -32,6 +32,8 @@ var dug: Array[String] = []
 var bonus_dice := {}
 ## Security deckers: who traced you (lore person id) and who you beat.
 var traced_by := ""
+## Relic Old Root: security deckers' traces are this much harder.
+var trace_shield := 0
 var deckers_beaten: Array[String] = []
 var _decker_ratings := {}    # ICDef -> rating
 
@@ -93,7 +95,9 @@ func _place_paydata() -> void:
 		var id: StringName = n.id
 		if id == host.entry_node or id == job.file_node or int(linked.get(id, 0)) > 1:
 			continue
-		if d.d6() >= 3:
+		if job.ruin:
+			paydata[id] = 2       # ruins are rich: nobody's emptied them in twenty years
+		elif d.d6() >= 3:
 			paydata[id] = 1 + (1 if d.d6() >= 5 else 0)
 
 
@@ -364,6 +368,7 @@ func _start_encounter(trigger: ICInstance) -> void:
 		if who != trigger and who.state == &"hunting" and _in_radius.get(who, false):
 			fighters.append(who)
 	encounter = Encounter.new(dice, decker, deck, host, tally, persona, body, fighters)
+	encounter.trace_shield = trace_shield
 	encounter.log.connect(dice_log.emit)   # a lambda here would capture self and leak the run
 	encounter.ended.connect(_on_encounter_ended)
 	encounter_started.emit(encounter)

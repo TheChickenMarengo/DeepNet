@@ -34,6 +34,9 @@ const HOST_ENTITIES := {
 	"kessler_mori": ["kessler_mori", "orbital_loans", "signal_nine", "mother_of_pearl", "the_broker"],
 	"redline": ["redline", "valcourt", "nine_lives", "synapse_plus"],
 	"rustjaw": ["rustjaw", "lucky8", "halberd", "pawn_data"],
+	"ruin_commons": ["old_net", "deed_registry", "koba_noodle"],
+	"ruin_friendloop": ["old_net", "valcourt", "wardens"],
+	"ruin_mutual": ["old_net", "kessler_mori", "orbital_loans"],
 }
 
 

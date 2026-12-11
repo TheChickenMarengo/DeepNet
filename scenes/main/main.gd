@@ -516,11 +516,15 @@ func start_run(p_job: JobDef = null) -> void:
 		run.tally.value = maxi(run.tally.value, Intel.start_tally(career, run_job.host.id))   # they hate you
 		run.dirt = Intel.host_dirt(career, run_job.host, run_job)
 		decker_line = SecurityDeckers.add_to(run, career)
+		if Relics.has(career, "old_root"):
+			run.trace_shield = Relics.TRACE_SHIELD
 	hud_pay_line = ""
 	if career and run_job:
 		if run_job.complication_id == &"rival":
 			run.tally.value = maxi(run.tally.value, CareerRules.RIVAL_START_TALLY)
-		if run_job.free:
+		if run_job.ruin:
+			hud_pay_line = "A ruin: paydata in every room, old secrets, and %s in the vault" % run_job.file_label
+		elif run_job.free:
 			hud_pay_line = "No client: grab paydata in the side rooms"
 		elif run_job.heist:
 			hud_pay_line = "Your heist: sell it to %s" % (run_job.buyer if run_job.buyer != "" else "the fence")

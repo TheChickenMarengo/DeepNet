@@ -54,6 +54,19 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 		if p_outcome == &"dumpshocked":
 			p.reputation = CareerRules.REP_DUMPSHOCK
 		job = null      # no client: no pay, no reputation either way
+	if job != null and job.ruin:
+		if got_it:
+			var relic := Relics.for_ruin(String(host.id))
+			p.karma = host.grade
+			p.reputation = 1
+			if relic != "" and career.add_item("relics", relic):
+				p.lines.append("Relic: %s. %s" % [Relics.ALL[relic].name, Relics.ALL[relic].text])
+			else:
+				career.add_loot("old backups from %s" % host.display_name, host.grade, 2)
+				p.lines.append("Old backups from the vault. Sell them at the Exchange.")
+		elif p_outcome == &"dumpshocked":
+			p.reputation = CareerRules.REP_DUMPSHOCK
+		job = null
 	if job != null and job.heist:
 		if got_it:
 			career.add_loot(job.file_label, host.grade, job.file_size)
@@ -85,6 +98,9 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 			p.reputation = CareerRules.REP_FAILED
 			p.lines.append("No pay. The client is not impressed.")
 	p.lines.append_array(Intel.after_run(career))   # old grudges cool first
+	if Relics.has(career, "patchwork") and career.persona_damage > 0:
+		career.persona_damage = maxi(0, career.persona_damage - Relics.PATCH)
+		p.lines.append("Patchwork mends your persona.")
 	# Security deckers: a finished trace burns you; beating one makes your name.
 	if run.traced_by != "":
 		var e := String(Lore.person(run.traced_by).get("entity", ""))

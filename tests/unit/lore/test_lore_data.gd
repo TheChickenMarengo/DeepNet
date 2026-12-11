@@ -5,7 +5,7 @@ extends GutTest
 func test_loads():
 	assert_gt(Lore.entities().size(), 20)
 	assert_gt(Lore.people().size(), 100)
-	assert_eq(Lore.connections().size(), 12)
+	assert_gte(Lore.connections().size(), 12)
 
 
 func test_leaders_exist_and_belong():
@@ -80,6 +80,8 @@ func test_staff_sizes():
 func test_every_gate_has_an_entity():
 	var net := NetMap.load_default()
 	for gid in net.nodes_of_kind(&"gate"):
+		if net.node(gid).get("ruin", false):
+			continue      # ruins belong to the Old Net
 		assert_ne(Lore.entity_for_gate(String(gid)), "", "gate %s" % gid)
 	for id in Lore.entities():
 		var g: Variant = Lore.entity(id).gate

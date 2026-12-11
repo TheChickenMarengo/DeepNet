@@ -27,6 +27,7 @@ var outcome: StringName = &""
 var decker_score: int = 0
 ## Security deckers: whoever finished a trace on you, and those you beat.
 var traced_by := ""
+var trace_shield := 0
 var deckers_beaten: Array[String] = []
 var ic_scores: Array[int] = []
 
@@ -281,7 +282,7 @@ func _decker_act(who: ICInstance) -> void:
 		return
 	match who.acts % 4:
 		1, 3:
-			var r := Damage.resolve_attack(dice, who.rating + 2, deck.evasion, who.rating + 1, Damage.Level.MODERATE, deck.evasion, deck.armor)
+			var r := Damage.resolve_attack(dice, who.rating, deck.evasion, who.rating, Damage.Level.MODERATE, deck.evasion, deck.armor)
 			log.emit("%s attacks: %s → %s" % [who.def.display_name, r.attack_roll.describe(), Damage.NAMES[r.final_level]])
 			persona.apply(r.boxes)
 			resolved.emit({"actor": who, "action": &"strike", "target": null, "hit": r.boxes > 0, "level": r.final_level, "boxes": r.boxes,
@@ -289,7 +290,7 @@ func _decker_act(who: ICInstance) -> void:
 			if r.boxes > 0 and persona.is_full():
 				_end(&"persona_crashed")
 		2:
-			var tr := dice.roll(who.rating, deck.mask + 2)
+			var tr := dice.roll(who.rating, deck.mask + trace_shield)
 			who.trace += tr.successes
 			log.emit("%s traces you: %s (%d/%d)" % [who.def.display_name, tr.describe(), who.trace, SecurityDeckers.TRACE_NEED])
 			resolved.emit({"actor": who, "action": &"trace", "target": null, "hit": tr.successes > 0, "roll": tr,

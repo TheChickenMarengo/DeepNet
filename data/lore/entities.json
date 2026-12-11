@@ -732,5 +732,54 @@
         "text": "Some voices on the Ghost Channel are the Wire Saint itself."
       }
     ]
+  },
+  "old_net": {
+    "name": "The Old Net",
+    "type": "ruin",
+    "rank": "street",
+    "sector": "The internet before 2041",
+    "slogan": "Nobody owned the road.",
+    "plot": "deadzone",
+    "gate": null,
+    "leader": "ada_kwan",
+    "public": "The sites and servers abandoned after the Partition Winter of 2041: forums, social networks, banks. Officially condemned.",
+    "real": "The ruins still hold their last backups, and in those backups is the truth about how the Partition Winter started and who made the Mirror.",
+    "history": "Built by everyone and owned by no one, until the walls went up in 2041. Left to rot when the DeepNet was paved over it.",
+    "rivals": [],
+    "allies": [
+      "wire_saint"
+    ],
+    "facts": [
+      {
+        "id": "oldnet_abandoned",
+        "tier": "public",
+        "text": "The old net's sites were abandoned after the Partition Winter of 2041."
+      },
+      {
+        "id": "partition_deliberate",
+        "tier": "explosive",
+        "text": "The Partition Winter wasn't a panic. The nine Charter corps walled off the net together, on purpose, to force the governments to sign."
+      },
+      {
+        "id": "partition_short",
+        "tier": "damaging",
+        "text": "Kessler-Mori bet against the whole market the week before the Partition Winter began."
+      },
+      {
+        "id": "mirror_valcourt",
+        "tier": "explosive",
+        "text": "The 'trading AI' of the Mirror Incident was a copied human mind from a Valcourt continuity experiment."
+      },
+      {
+        "id": "registry_stolen_map",
+        "tier": "damaging",
+        "text": "The Deed Registry's first map was copied from a dead forum's server list, and plots were handed to the Charter corps that never belonged to them."
+      },
+      {
+        "id": "wardens_kept_shard",
+        "tier": "explosive",
+        "text": "The Wardens kept a shard of the Mirror alive in their containment vaults, and still study it."
+      }
+    ]
   }
 }

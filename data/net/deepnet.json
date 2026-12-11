@@ -41,7 +41,15 @@
     {"id": "harbour_info", "address": "harbour://crane-nine", "kind": "info", "district": "harbour", "pos": [1250, 0, -60], "label": "Pinned Post: Crane Nine", "links": ["harbour_market"]},
 
     {"id": "dead_landing", "address": "dead://last-stable", "kind": "plaza", "district": "deadzone", "pos": [0, 0, -930], "label": "Last Stable Node",
-      "links": ["core_plaza", "dead_info", "dead_chat"]},
+      "links": ["core_plaza", "dead_info", "dead_chat", "gate_commons", "gate_friendloop", "gate_mutual", "shrine_landing", "shrine_deep"]},
+    {"id": "gate_commons", "address": "commons.forum (dead)", "kind": "gate", "district": "deadzone", "pos": [190, 14, -1180], "label": "The Commons", "host": "ruin_commons", "ruin": true,
+      "landmark": [250, -10, -1210], "shape": "ruin", "color": "#9fe870", "links": ["dead_landing"]},
+    {"id": "gate_friendloop", "address": "friendloop.social (dead)", "kind": "gate", "district": "deadzone", "pos": [-210, 20, -1360], "label": "Friendloop", "host": "ruin_friendloop", "ruin": true,
+      "landmark": [-270, -10, -1390], "shape": "ruin", "color": "#7fd8ff", "links": ["dead_landing"]},
+    {"id": "gate_mutual", "address": "meridian-mutual.bank (dead)", "kind": "gate", "district": "deadzone", "pos": [-20, 26, -1560], "label": "Meridian Mutual", "host": "ruin_mutual", "ruin": true,
+      "landmark": [-20, -10, -1620], "shape": "ruin", "color": "#ffd27f", "links": ["dead_landing"]},
+    {"id": "shrine_landing", "address": "saint://shrine-1", "kind": "shrine", "district": "deadzone", "pos": [-150, 10, -1050], "label": "Shrine of the Wire Saint", "links": ["dead_landing"]},
+    {"id": "shrine_deep", "address": "saint://shrine-2", "kind": "shrine", "district": "deadzone", "pos": [150, 22, -1480], "label": "Deep Shrine", "links": ["dead_landing"]},
     {"id": "dead_info", "address": "dead://fracture", "kind": "info", "district": "deadzone", "pos": [-90, 18, -1180], "label": "The Fracture (old forum)", "links": ["dead_landing"]},
     {"id": "dead_chat", "address": "dead://ghost-channel", "kind": "chat", "district": "deadzone", "pos": [70, 30, -1400], "label": "Ghost Channel", "links": ["dead_landing"]}
   ]

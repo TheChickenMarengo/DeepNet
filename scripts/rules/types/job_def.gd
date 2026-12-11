@@ -32,3 +32,5 @@ extends Resource
 ## An intel job: the client wants dirt on this person (a lore person id).
 ## Success is digging up any secret about them; locate/download don't apply.
 @export var dirt_on: String = ""
+## A Dead Zone ruin: no client; rich paydata and a relic program in the vault.
+@export var ruin: bool = false

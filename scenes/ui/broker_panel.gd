@@ -63,7 +63,7 @@ func _leads() -> void:
 	var m := NetMap.load_default()
 	for nid in m.nodes_of_kind(&"gate"):
 		var h := m.host_def(nid)
-		if h == null:
+		if h == null or m.node(nid).get("ruin", false):
 			continue
 		var lead := broker_lead(h, nid, career.runs)
 		var price := LEAD_PRICE_PER_GRADE * h.grade

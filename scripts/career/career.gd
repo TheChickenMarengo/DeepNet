@@ -219,9 +219,12 @@ func add_password(host: String, op: String, dice: int, label: String) -> bool:
 ## Extra dice your passwords give on a host, op -> dice.
 func bonus_dice(host_id: StringName) -> Dictionary:
 	var pw: Dictionary = flags.get("passwords", {})
-	if not pw.has(String(host_id)):
-		return {}
-	return {StringName(pw[String(host_id)].op): int(pw[String(host_id)].dice)}
+	var out := {}
+	if pw.has(String(host_id)):
+		out[StringName(pw[String(host_id)].op)] = int(pw[String(host_id)].dice)
+	if Relics.has(self, "ghostkey"):
+		out[&"log_on"] = int(out.get(&"log_on", 0)) + 1
+	return out
 
 
 func has_intel(host_id: StringName) -> bool:
