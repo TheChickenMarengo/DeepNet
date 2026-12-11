@@ -12,7 +12,7 @@ func _build() -> void:
 		var parts: PackedStringArray = []
 		for id in Trade.stock(career):
 			parts.append("%s × %d" % [Trade.good(id).name, int(Trade.stock(career)[id])])
-		line("Goods in storage (%d/%d): %s. Sell them at the Bazaar or Pawn // Data." % [Trade.used_space(career), Trade.SPACE, ", ".join(parts)])
+		line("Goods in storage (%d/%d): %s. Sell them at the Bazaar or Pawn // Data." % [Trade.used_space(career), Trade.space(career), ", ".join(parts)])
 	heading("Your spray")
 	line("Press T facing a wall anywhere in the city to spray it.", ThemeUtil.DIM, 13)
 	var grid := GridContainer.new()

@@ -97,6 +97,11 @@ static func stock(c: Career) -> Dictionary:
 	return c.flags["stock"]
 
 
+## Your storage: the base plus what your home's server tier adds.
+static func space(c: Career) -> int:
+	return SPACE + Home.extra_space(c)
+
+
 static func used_space(c: Career) -> int:
 	var n := 0
 	for k in stock(c):
@@ -105,7 +110,7 @@ static func used_space(c: Career) -> int:
 
 
 static func buy(c: Career, good_id: String, market_id: String) -> bool:
-	if not market_goods(market_id).has(good_id) or used_space(c) >= SPACE:
+	if not market_goods(market_id).has(good_id) or used_space(c) >= space(c):
 		return false
 	if not c.spend(buy_price(c, good_id, market_id)):
 		return false

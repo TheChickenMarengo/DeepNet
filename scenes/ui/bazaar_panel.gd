@@ -21,7 +21,7 @@ func _build() -> void:
 	var news := Trade.market_news(career)
 	if not news.is_empty():
 		line("Market moves: " + ", ".join(news), ThemeUtil.AMBER, 14)
-	heading("Your stock · %d/%d slots on your server" % [Trade.used_space(career), Trade.SPACE])
+	heading("Your stock · %d/%d slots on your server" % [Trade.used_space(career), Trade.space(career)])
 	var st := Trade.stock(career)
 	if st.is_empty():
 		line("Nothing in stock.")
@@ -37,7 +37,7 @@ func _build() -> void:
 		var base := float(g.base)
 		var trend := " ▼ cheap" if p < base * 0.9 else (" ▲ dear" if p > base * 1.25 else "")
 		row("%s%s%s\n%s" % [g.name, "  [GREY]" if g.get("grey", false) else "", trend, g.get("blurb", "")], "Buy (%d Cr)" % p, "BuyGood_" + String(id),
-			_buy.bind(String(id)), career.can_afford(p) and Trade.used_space(career) < Trade.SPACE)
+			_buy.bind(String(id)), career.can_afford(p) and Trade.used_space(career) < Trade.space(career))
 	line("Grey goods sell well but draw attention: Halberd's patrols and the brand you bootlegged notice.", ThemeUtil.DIM, 12)
 
 
