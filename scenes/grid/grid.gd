@@ -554,18 +554,24 @@ func _landmark(n: Dictionary) -> void:
 			light.position = base + Vector3(0, 60, 30)
 		&"ruin":
 			# A dead site of the old net: a broken tower of slabs, gaps where floors fell out.
-			var old := CityKit.dark(Color(0.05, 0.07, 0.05), 0.3, 0.8)
-			var glow := CityKit.emissive(color, 2.0)
+			var old := CityKit.dark(Color(0.07, 0.09, 0.07), 0.3, 0.8)
+			var glow := CityKit.emissive(color, 3.0)
 			var rd := Dice.new(absi(hash(String(n.id))) % 997 + 1)
 			for k in 12:
-				if CityKit.rand(rd) < 0.25:
+				if CityKit.rand(rd) < 0.22:
 					continue      # a missing floor
-				var w := 34.0 - k * 1.5
-				var p := base + Vector3((CityKit.rand(rd) - 0.5) * 6.0, k * 9.0, (CityKit.rand(rd) - 0.5) * 6.0)
-				CityKit.prop(self, Vector3(w, 6.0, w * 0.8), p, old, Vector3(CityKit.rand(rd) * 0.2 - 0.1, CityKit.rand(rd) * 0.6, CityKit.rand(rd) * 0.2 - 0.1))
-				if k % 2 == 0:
-					CityKit.prop(self, Vector3(w + 0.4, 0.4, 0.4), p + Vector3(0, 3.0, w * 0.4), glow)
-			var sign := CityKit.sign_label(self, String(n.get("address", n.label)), base + Vector3(0, 116, 0), color, 260)
+				var w := 64.0 - k * 3.5
+				var p := base + Vector3((CityKit.rand(rd) - 0.5) * 10.0, k * 14.0, (CityKit.rand(rd) - 0.5) * 10.0)
+				var rot := Vector3(CityKit.rand(rd) * 0.2 - 0.1, CityKit.rand(rd) * 0.6, CityKit.rand(rd) * 0.2 - 0.1)
+				CityKit.prop(self, Vector3(w, 9.0, w * 0.8), p, old, rot)
+				CityKit.prop(self, Vector3(w + 0.6, 0.6, 0.6), p + Vector3(0, 4.5, w * 0.4), glow, rot)
+			# Its last posts still float around it, fading.
+			var posts := ["last backup 2041-02-11", "they're closing the roads", "mirror everything", "404", "is anyone still here?", "login: ________"]
+			for k in posts.size():
+				var a := TAU * k / posts.size()
+				var pl := CityKit.sign_label(self, posts[k], base + Vector3(cos(a) * 55.0, 40.0 + k * 12.0, sin(a) * 55.0), color.darkened(0.2), 200)
+				pl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+			var sign := CityKit.sign_label(self, String(n.get("address", n.label)), base + Vector3(0, 175, 0), color, 400)
 			sign.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 			light.position = base + Vector3(0, 60, 30)
 		&"scrap":
