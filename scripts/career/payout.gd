@@ -15,6 +15,7 @@ var lines: PackedStringArray = []
 ## client); then only damage and the run count change.
 static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringName) -> Payout:
 	var p := Payout.new()
+	var the_job := job
 	p.outcome = p_outcome
 	var host := run.host
 	var first: int = host.tally_sheet[0].at if host.tally_sheet.size() > 0 else 9999
@@ -120,6 +121,7 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 		var nm := String(Lore.person(who).get("name", who)).get_slice(" (", 0)
 		p.lines.append("You threw %s offline. Word gets around." % nm)
 		Intel.message(career, nm, SecurityDeckers.taunt(who, "beaten"))
+	p.lines.append_array(SaintStory.after_run(career, the_job, p_outcome, got_it))
 	career.credits += p.credits
 	career.karma += p.karma
 	career.reputation = maxi(0, career.reputation + p.reputation)

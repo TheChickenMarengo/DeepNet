@@ -23,7 +23,7 @@ static func hosts() -> Dictionary:
 	var m := NetMap.load_default()
 	for nid in m.nodes_of_kind(&"gate"):
 		var h := m.host_def(nid)
-		if h and not m.node(nid).get("ruin", false):
+		if h and not m.node(nid).get("ruin", false) and not m.node(nid).get("story", false):
 			out[nid] = h
 	return out
 
@@ -45,6 +45,9 @@ static func offers(career: Career) -> Array[JobDef]:
 	var ij := intel_job(career)
 	if ij and career.can_take(ij):
 		out.append(ij)
+	var sj := SaintStory.job(career)
+	if sj and career.can_take(sj):
+		out.push_front(sj)
 	return out
 
 
@@ -60,6 +63,9 @@ static func all_jobs(career: Career) -> Array[JobDef]:
 	var ij := intel_job(career)
 	if ij:
 		out.append(ij)
+	var sj := SaintStory.job(career)
+	if sj:
+		out.push_front(sj)
 	return out
 
 

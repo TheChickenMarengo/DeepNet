@@ -13,7 +13,8 @@ const KIND_NAMES := {&"plaza": "Plaza", &"gate": "Host gate", &"jobs": "Gig boar
 const HOSTS := {&"kessler_mori": "res://data/host_kessler_mori.tres", &"redline": "res://data/host_redline.tres",
 	&"rustjaw": "res://data/host_rustjaw.tres",
 	&"ruin_commons": "res://data/host_ruin_commons.tres", &"ruin_friendloop": "res://data/host_ruin_friendloop.tres",
-	&"ruin_mutual": "res://data/host_ruin_mutual.tres"}
+	&"ruin_mutual": "res://data/host_ruin_mutual.tres",
+	&"registry": "res://data/host_registry.tres", &"saint_heart": "res://data/host_saint_heart.tres"}
 
 var start: StringName
 var districts := {}   # id -> {id, label, center: Vector3, radius, color: Color, blurb}

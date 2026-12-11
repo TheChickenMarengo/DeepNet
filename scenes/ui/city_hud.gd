@@ -10,6 +10,7 @@ var job: JobDef
 var stats: Label
 var place: Label
 var task: Label
+var story: Label
 var compass: Control
 var target := Vector3.INF
 
@@ -45,6 +46,11 @@ func _ready() -> void:
 	task.custom_minimum_size = Vector2(250, 0)
 	row.add_child(task)
 	box.add_child(row)
+	story = ThemeUtil.label("", 13, Color(1.0, 0.72, 0.3))
+	story.name = "Story"
+	story.autowrap_mode = TextServer.AUTOWRAP_WORD
+	story.custom_minimum_size = Vector2(290, 0)
+	box.add_child(story)
 	refresh()
 
 
@@ -54,6 +60,9 @@ func refresh() -> void:
 	stats.text = "%s\n%d Credits · %d karma · rep %d" % [career.name, career.credits, career.karma, career.reputation]
 	var d := grid.map.district(grid.current_district)
 	place.text = String(d.get("label", "Between districts")).to_upper()
+	var obj := SaintStory.objective(career)
+	story.text = ("STORY: " + obj) if obj != "" else ""
+	story.visible = obj != ""
 	target = Vector3.INF
 	if grid.courier_active():
 		var n := grid.map.node(grid.courier_target)

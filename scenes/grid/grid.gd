@@ -268,9 +268,15 @@ func try_interact() -> bool:
 		return false
 	if n.kind == &"gate":
 		var host := map.host_def(n.id)
+		if SaintStory.gate_closed(career, n.id):
+			message.emit("%s: REGISTRY LAND. Closed by Warden order." % n.label)
+			return false
 		if host != null and job != null and job.host == host:
 			host_chosen.emit(host)
 			return true
+		if n.get("story", false):
+			message.emit("%s: the door won't open for you. Not yet." % n.label)
+			return false
 		if host != null and career != null:
 			free_run.emit(host)
 			return true
@@ -665,7 +671,7 @@ func _landmark(n: Dictionary) -> void:
 				CityKit.prop(self, Vector3(w, 9.0, w * 0.8), p, old, rot)
 				CityKit.prop(self, Vector3(w + 0.6, 0.6, 0.6), p + Vector3(0, 4.5, w * 0.4), glow, rot)
 			# Its last posts still float around it, fading.
-			var posts := ["last backup 2041-02-11", "they're closing the roads", "mirror everything", "404", "is anyone still here?", "login: ________"]
+			var posts: Array = n.get("posts", ["last backup 2041-02-11", "they're closing the roads", "mirror everything", "404", "is anyone still here?", "login: ________"])
 			for k in posts.size():
 				var a := TAU * k / posts.size()
 				var pl := CityKit.sign_label(self, posts[k], base + Vector3(cos(a) * 55.0, 40.0 + k * 12.0, sin(a) * 55.0), color.darkened(0.2), 200)
@@ -704,6 +710,7 @@ func _landmark(n: Dictionary) -> void:
 	name_label.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	name_label.modulate = color * 2.0
 	name_label.position = (n.pos as Vector3) + Vector3(0, 12, 0)
+	name_label.visible = n.shape != &"none"     # "none": the gate stands at a building that already wears its name
 	add_child(name_label)
 	_gates[n.id] = {"light": light, "beam": beam_mat, "base_energy": light.light_energy, "alert": 0}
 
@@ -731,6 +738,18 @@ func _gate(n: Dictionary) -> void:
 	area.add_child(light)
 	var label := Label3D.new()
 	label.text = ("PRESS E" if map.host_def(n.id) != null else "NO CONTRACT") + ("\n" + String(n.address) if n.has("address") else "")
+	if SaintStory.gate_closed(career, n.id):
+		label.text = "REGISTRY LAND\nCLOSED BY WARDEN ORDER"
+		label.modulate = Color(1.0, 0.3, 0.3)
+		veil.material_override = CityKit.additive(Color(1.0, 0.2, 0.2), 0.35, 0.0)
+		# Warden tape across the frame, and a sign you can read from the landing.
+		var tape := CityKit.emissive(Color(1.0, 0.15, 0.15), 5.0)
+		for side in [-1.0, 1.0]:
+			CityKit.prop(area, Vector3(9.0, 0.35, 0.2), Vector3(0, 2.0, 0.3), tape, Vector3(0, 0, 0.6 * side))
+		var big := CityKit.sign_label(area, "CLOSED BY WARDEN ORDER", Vector3(0, 7.6, 0), Color(1.0, 0.3, 0.3), 110)
+		big.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	elif n.get("story", false) and not (job != null and job.host == map.host_def(n.id)):
+		label.text = "SHUT\n" + String(n.get("address", ""))
 	label.position.y = 6.2
 	label.pixel_size = 0.012
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

@@ -1,0 +1,76 @@
+[gd_resource type="Resource" script_class="HostDef" format=3]
+
+[ext_resource type="Script" path="res://scripts/rules/types/host_def.gd" id="1_qvht2"]
+[ext_resource type="Script" path="res://scripts/rules/types/tally_event.gd" id="2_4suuy"]
+[ext_resource type="Resource" path="res://data/ic_shredder.tres" id="3_mnmoe"]
+[ext_resource type="Resource" path="res://data/ic_watcher.tres" id="4_a0fpc"]
+[ext_resource type="Resource" path="res://data/ic_neuroburn.tres" id="5_k0eys"]
+
+[sub_resource type="Resource" id="Resource_518f2"]
+script = ExtResource("2_4suuy")
+at = 3
+ic = ExtResource("3_mnmoe")
+
+[sub_resource type="Resource" id="Resource_totxt"]
+script = ExtResource("2_4suuy")
+at = 7
+ic = ExtResource("4_a0fpc")
+
+[sub_resource type="Resource" id="Resource_bmlep"]
+script = ExtResource("2_4suuy")
+at = 10
+ic = ExtResource("5_k0eys")
+
+[sub_resource type="Resource" id="Resource_00b0f"]
+script = ExtResource("2_4suuy")
+at = 14
+ic = ExtResource("3_mnmoe")
+
+[sub_resource type="Resource" id="Resource_24f00"]
+script = ExtResource("2_4suuy")
+at = 18
+kind = &"active_alert"
+
+[sub_resource type="Resource" id="Resource_7p0bf"]
+script = ExtResource("2_4suuy")
+at = 22
+ic = ExtResource("5_k0eys")
+
+[resource]
+script = ExtResource("1_qvht2")
+display_name = "The Saint's Heart"
+id = &"saint_heart"
+theme = &"clinic"
+grade = 4
+gate = 5
+control = 5
+vault = 6
+relay = 3
+tally_sheet = Array[ExtResource("2_4suuy")]([SubResource("Resource_518f2"), SubResource("Resource_totxt"), SubResource("Resource_bmlep"), SubResource("Resource_00b0f"), SubResource("Resource_24f00"), SubResource("Resource_7p0bf")])
+nodes = Array[Dictionary]([{
+"id": &"entry",
+"kind": &"reception",
+"label": "Reception",
+"links": [&"wards"]
+}, {
+"id": &"wards",
+"kind": &"ward",
+"label": "Wards",
+"links": [&"records", &"theatre", &"vault"]
+}, {
+"id": &"records",
+"kind": &"records",
+"label": "Records",
+"links": []
+}, {
+"id": &"theatre",
+"kind": &"theatre",
+"label": "Theatre",
+"links": []
+}, {
+"id": &"vault",
+"kind": &"cold",
+"label": "Cold Storage",
+"links": []
+}])
+ic_bonus = 1

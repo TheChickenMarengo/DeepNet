@@ -19,7 +19,8 @@ func test_data_points_at_real_people_and_hosts():
 		assert_true(NetMap.HOSTS.has(StringName(h)), h)
 		var p := String(SecurityDeckers.for_host(h).person)
 		assert_false(Lore.person(p).is_empty(), p)
-		assert_eq(String(Lore.person(p).entity), "wardens" if h.begins_with("ruin_") else h)
+		var owner: String = {"registry": "deed_registry", "saint_heart": "wardens"}.get(h, "wardens" if h.begins_with("ruin_") else h)
+		assert_eq(String(Lore.person(p).entity), owner)
 
 
 func test_joins_the_alarm_ladder():

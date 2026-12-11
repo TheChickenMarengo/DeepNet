@@ -95,7 +95,9 @@ func _process(delta: float) -> void:
 			var r := 1.8 + scatter * 5.0
 			var want := p + Vector3(cos(a) * r, 3.1 + sin(_t * 2.0 + i) * 0.3 + scatter * 2.5, sin(a) * r)
 			d.global_position = d.global_position.lerp(want, minf(1.0, delta * 2.0))
-			d.look_at(p + Vector3(0, 1.5, 0), Vector3.UP, true)
+			var to := p + Vector3(0, 1.5, 0) - d.global_position
+			if Vector2(to.x, to.z).length() > 0.05:      # straight above you, look_at has no sideways to work with
+				d.look_at(p + Vector3(0, 1.5, 0), Vector3.UP, true)
 	_tick_ad(delta, on, p)
 	_tick_flicker(delta)
 	_tick_decor()

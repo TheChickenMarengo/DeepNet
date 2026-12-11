@@ -47,8 +47,9 @@ static func place_name(host_id: String) -> String:
 	return host_id
 
 
-static func make_def(host_id: String) -> ICDef:
-	var d := for_host(host_id)
+static func make_def(host_id: String, d: Dictionary = {}) -> ICDef:
+	if d.is_empty():
+		d = for_host(host_id)
 	var def := ICDef.new()
 	def.id = &"decker"
 	def.family = &"decker"
@@ -69,6 +70,8 @@ static func add_to(run: RunState, c: Career) -> String:
 	var d := for_host(hid)
 	if d.is_empty() or c == null:
 		return ""
+	if hid == "saint_heart":
+		d = SaintStory.decker_for(c, d)      # who leads the raid depends on your choices
 	var name := String(Lore.person(String(d.person)).get("name", "")).get_slice(" (", 0)
 	if stands_down(c, hid):
 		return "%s is standing down tonight (you made sure of that)." % name
@@ -81,7 +84,7 @@ static func add_to(run: RunState, c: Career) -> String:
 	if Intel.has_bounty(c, hid):
 		at = run.tally.value + 1
 		line = "Bounty: %s is logged in and waiting for you." % name
-	run.add_security_decker(make_def(hid), at, run.host.ic_rating() + bonus)
+	run.add_security_decker(make_def(hid, d), at, run.host.ic_rating() + bonus)
 	return line
 
 
