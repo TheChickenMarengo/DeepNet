@@ -45,6 +45,22 @@ func _ready() -> void:
 	rs.custom_minimum_size = Vector2(280, 32)
 	rs.value_changed.connect(func(v): _settings.retro_strength = v / 100.0; _settings.save_settings())
 	add_child(rs)
+	var blur := CheckBox.new()
+	blur.name = "DistanceBlur"
+	blur.text = "Distance blur and colour bleed"
+	blur.button_pressed = _settings.blur_enabled
+	blur.toggled.connect(func(on): _settings.blur_enabled = on; _settings.save_settings())
+	add_child(blur)
+	add_child(ThemeUtil.label("Distance blur strength", 14))
+	var bls := HSlider.new()
+	bls.name = "BlurStrength"
+	bls.min_value = 0
+	bls.max_value = 100
+	bls.step = 5
+	bls.value = _settings.blur_strength * 100.0
+	bls.custom_minimum_size = Vector2(280, 32)
+	bls.value_changed.connect(func(v): _settings.blur_strength = v / 100.0; _settings.save_settings())
+	add_child(bls)
 	add_child(ThemeUtil.label("Fight animations", 14))
 	var bs := OptionButton.new()
 	bs.name = "BattleSpeed"

@@ -27,6 +27,16 @@ var retro_strength := 1.0:
 		retro_strength = clampf(v, 0.0, 1.0)
 		changed.emit()
 
+## Distance blur and colour bleed over the DeepNet (on by default).
+var blur_enabled := true:
+	set(v):
+		blur_enabled = v
+		changed.emit()
+var blur_strength := 0.8:
+	set(v):
+		blur_strength = clampf(v, 0.0, 1.0)
+		changed.emit()
+
 
 ## Fight animations: 1 normal, 2 double speed, 0 skip (results only).
 var battle_speed := 1:
@@ -52,6 +62,8 @@ func load_settings() -> void:
 	show_dice = cfg.get_value("ui", "show_dice", false)
 	retro_enabled = cfg.get_value("fx", "retro_enabled", true)
 	retro_strength = cfg.get_value("fx", "retro_strength", 1.0)
+	blur_enabled = cfg.get_value("fx", "blur_enabled", true)
+	blur_strength = cfg.get_value("fx", "blur_strength", 0.8)
 	battle_speed = cfg.get_value("fx", "battle_speed", 1)
 	sfx_volume = cfg.get_value("audio", "sfx_volume", 0.8)
 
@@ -63,6 +75,8 @@ func save_settings() -> void:
 	cfg.set_value("ui", "show_dice", show_dice)
 	cfg.set_value("fx", "retro_enabled", retro_enabled)
 	cfg.set_value("fx", "retro_strength", retro_strength)
+	cfg.set_value("fx", "blur_enabled", blur_enabled)
+	cfg.set_value("fx", "blur_strength", blur_strength)
 	cfg.set_value("fx", "battle_speed", battle_speed)
 	cfg.set_value("audio", "sfx_volume", sfx_volume)
 	cfg.save(PATH)
