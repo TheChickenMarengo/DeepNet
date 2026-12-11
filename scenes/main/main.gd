@@ -381,6 +381,22 @@ func _on_hunter_caught(info: Dictionary) -> void:
 	p.sent_home.connect(func():
 		close_node_panel()
 		enter_interior(&"sprawl_safehouse"))
+	p.flatlined.connect(_hunter_flatline)
+
+
+## A bounty hunter's feedback killed you: the same ending as flatlining in a run.
+func _hunter_flatline() -> void:
+	if career and career.hardcore and career.slot >= 0:
+		SaveGame.delete(career.slot)
+	var hardcore := career != null and career.hardcore
+	_clear()
+	state = &"result"
+	var box := _menu_screen("Flatlined", "A bounty hunter's feedback found your body through the wire.")
+	var outcome_label: Label = box.get_child(0)
+	outcome_label.name = "Outcome"
+	box.add_child(ThemeUtil.label("Hardcore: this career is over." if hardcore else "Load your last save to carry on.", 16, Color(1.0, 0.45, 0.4)))
+	career = null
+	box.add_child(ThemeUtil.button("Back to title", show_title))
 
 
 ## After decorating: the pet you just called (or dismissed) appears at once.

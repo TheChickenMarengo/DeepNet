@@ -1,5 +1,9 @@
 # DeepNet story outlines
 
+> **Decision (2026-12-11):** the owner picked **A then C** as the main
+> campaign. Option B is dropped; Mother of Pearl stays as background lore
+> (the ??? on the Ghost Channel) rather than a chapter of her own.
+
 Three options for a main story. Each one is built from lore already in
 the game: the people, secrets and places you can find in the Intel screen
 today. Pick one, or pick an order to play them in. They are written so
@@ -167,14 +171,14 @@ Mirror the Wardens never caught.** The Mirror was a Valcourt copy (Option
 C). The Wire Saint came out of it (Option A). Mother of Pearl is listening
 to all of it on the Ghost Channel (Option B).
 
-So they work as three chapters of one campaign, in this order:
+The chosen campaign is two chapters:
 1. **The Saint's Archive:** you learn the ruins and meet the minds.
-2. **Pearl's Deed:** you learn how power works: land, law and money.
-3. **The Same Age for Forty Years:** you find out who built all of it.
+2. **The Same Age for Forty Years:** you find out who built all of it.
 
 Choices carry forward: if you sold the Saint to Vale, the Wardens are your
-allies in chapter 3, and if Pearl owns a tower, she bids against Valcourt
-for you.
+allies in chapter 2. If you gave the archive to the Saint, it knows what
+Valcourt did in 2049 and helps you prove it. If you published it, Kim
+Ha-eun already trusts you.
 
 ## My recommendation
 

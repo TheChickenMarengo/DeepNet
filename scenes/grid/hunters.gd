@@ -176,8 +176,16 @@ static func payoff(c: Career) -> int:
 	return maxi(300, int(c.credits * 0.15))
 
 
+## What losing costs: they rob you (every file and all the paydata you're
+## carrying, plus LOSS_CUT of your Credits) and the feedback hurts your real
+## body. Paying them off is always the cheaper way out.
+const LOSS_CUT := 0.3
+const LOSS_BODY := 3          # body damage from the feedback (+1 from elite hunters)
+
+
 ## Fight it out with the real fight rules (you attack every turn). Returns
-## {won, text}. Losing crashes your persona and they take a cut.
+## {won, text, flatlined}. Losing crashes your persona, robs you and burns your
+## body; if your body track fills, you flatline.
 static func fight(c: Career, info: Dictionary, d: Dice) -> Dictionary:
 	var def := ICDef.new()
 	def.id = &"decker"
@@ -207,11 +215,29 @@ static func fight(c: Career, info: Dictionary, d: Dice) -> Dictionary:
 		c.reputation += 1
 		c.karma += 1
 		Intel.message(c, String(info.name), "Nothing personal. Next time it'll be someone better.")
-		return {"won": true, "text": "You throw %s offline. %s's grudge cools a little (heat -2). Reputation +1, karma +1." % [info.name, info.company]}
-	var cut := int(c.credits * 0.1)
+		return {"won": true, "flatlined": false, "text": "You throw %s offline. %s's grudge cools a little (heat -2). Reputation +1, karma +1." % [info.name, info.company]}
+	return lose(c, info, e.outcome == &"flatlined")
+
+
+## The price of losing to a hunter (see LOSS_CUT and LOSS_BODY).
+static func lose(c: Career, info: Dictionary, already_dead := false) -> Dictionary:
+	var cut := int(c.credits * LOSS_CUT)
 	c.credits -= cut
-	c.persona_damage = mini(10, c.persona_damage)
-	return {"won": false, "text": "%s crashes your persona and takes %d Credits for %s. You come to on your server." % [info.name, cut, info.company]}
+	var taken: Array = c.loot()
+	c.flags["loot"] = []
+	var hurt := LOSS_BODY + (1 if int(info.get("rating", 4)) >= 6 else 0)
+	c.body_damage = mini(10, c.body_damage + hurt)
+	c.persona_damage = 10
+	var dead := already_dead or c.body_damage >= 10
+	var robbed := "%d Credits" % cut
+	if not taken.is_empty():
+		robbed = "%d file%s and %s" % [taken.size(), "s" if taken.size() != 1 else "", robbed]
+	var text := "%s crashes your persona and takes %s for %s. " % [info.name, robbed, info.company]
+	if dead:
+		text += "The feedback goes down the wire and stops your heart."
+	else:
+		text += "The feedback burns through your rig into your skull: body damage %d/10. You come to on your server." % c.body_damage
+	return {"won": false, "flatlined": dead, "text": text}
 
 
 static func pay(c: Career, info: Dictionary) -> bool:
