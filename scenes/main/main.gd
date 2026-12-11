@@ -338,7 +338,21 @@ func open_node_panel(nid: StringName) -> void:
 		return
 	var g: Grid = world
 	var n := g.map.node(nid)
-	node_panel = NodePanels.make(n.kind, n, career)
+	_show_node_panel(NodePanels.make(n.kind, n, career))
+
+
+## Your intel files, from the safe house or the Esc menu.
+func open_intel() -> void:
+	close_grid_menu()
+	close_node_panel()
+	if state != &"grid" or career == null or not (world is Grid):
+		return
+	_show_node_panel(NodePanels.make(&"intel", {"id": &"intel", "label": "Intel files"}, career))
+
+
+func _show_node_panel(panel: NodePanel) -> void:
+	var g: Grid = world
+	node_panel = panel
 	if node_panel == null:
 		return
 	ui.add_child(node_panel)
@@ -356,6 +370,7 @@ func open_node_panel(nid: StringName) -> void:
 		if city_hud:
 			city_hud.job = j
 		_refresh_grid_hint())
+	node_panel.intel_requested.connect(open_intel.call_deferred)
 	node_panel.courier_requested.connect(func():
 		close_node_panel()
 		g.start_courier())
@@ -389,6 +404,10 @@ func toggle_grid_menu() -> void:
 	var resume := ThemeUtil.button("Resume", close_grid_menu)
 	resume.name = "Resume"
 	box.add_child(resume)
+	if career:
+		var intel := ThemeUtil.button("Intel files", open_intel)
+		intel.name = "IntelFiles"
+		box.add_child(intel)
 	box.add_child(SettingsPanel.new())
 	var quit := ThemeUtil.button("Quit to title", func(): pass)
 	quit.name = "QuitToTitle"
@@ -477,6 +496,8 @@ func start_run(p_job: JobDef = null) -> void:
 			SaveGame.save(career, career.slot)
 		if career.host_on_alert(run_job.host.id):
 			run.tally.value = Career.ALERT_START_TALLY   # still twitchy after your last heist
+		run.tally.value = maxi(run.tally.value, Intel.start_tally(career, run_job.host.id))   # they hate you
+		run.dirt = Intel.host_dirt(career, run_job.host)
 	hud_pay_line = ""
 	if career and run_job:
 		if run_job.complication_id == &"rival":
@@ -540,7 +561,10 @@ func start_run(p_job: JobDef = null) -> void:
 		if r.op == &"locate" and r.success and run.job.file_node != run.host.vault_node():
 			hud.show_message("Located: the file is in %s." % run.host.node_def(run.job.file_node).get("label", run.job.file_node))
 		elif r.op == &"paydata" and r.success:
-			hud.show_message("Paydata grabbed (%d units so far)." % run.paydata_units))
+			hud.show_message("Paydata grabbed (%d units so far)." % run.paydata_units)
+		elif r.op == &"dig" and r.success:
+			var f := Lore.fact(run.dug[-1])
+			hud.show_message("Dirt (%s): %s" % [Intel.TIER_NAMES[f.tier], f.text]))
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	hud.show_message("Press E and log on.")
 

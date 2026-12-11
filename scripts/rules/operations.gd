@@ -11,6 +11,7 @@ const DEFS := {
 	&"download": {"sub": &"vault", "prog": &"siphon", "base": 4.0, "label": "Download file"},
 	&"log_off": {"sub": &"gate", "prog": &"spoof", "base": 4.0, "label": "Log off"},
 	&"paydata": {"sub": &"index", "prog": &"siphon", "base": 3.0, "label": "Grab paydata"},
+	&"dig": {"sub": &"control", "prog": &"probe", "base": 5.0, "label": "Dig for dirt"},
 }
 const CRIT_FAIL_TALLY := {&"log_on": 3}
 

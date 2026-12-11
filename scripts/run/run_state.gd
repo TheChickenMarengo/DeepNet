@@ -25,6 +25,9 @@ const LOUD_SECONDS := 1.5
 ## Paydata in side rooms (node id -> units), and how much you've grabbed.
 var paydata := {}
 var paydata_units := 0
+## Dirt in rooms (node id -> lore fact id, see Intel.host_dirt), and what you dug up.
+var dirt := {}
+var dug: Array[String] = []
 ## Extra dice for an operation this run (a password found in the DeepNet), op -> dice.
 var bonus_dice := {}
 
@@ -240,6 +243,8 @@ func _can_start(op: StringName) -> bool:
 			return logged_on
 		&"paydata":
 			return logged_on and paydata.has(current_node)
+		&"dig":
+			return logged_on and dirt.has(current_node)
 	return false
 
 
@@ -281,6 +286,9 @@ func _tick_operation(delta: float) -> void:
 			&"paydata":
 				paydata_units += int(paydata.get(current_node, 0))
 				paydata.erase(current_node)
+			&"dig":
+				dug.append(String(dirt[current_node]))
+				dirt.erase(current_node)
 	operation_finished.emit(r)
 	if r.success and op == &"log_off":
 		_end_run(&"success" if has_file or job.free else &"failed")

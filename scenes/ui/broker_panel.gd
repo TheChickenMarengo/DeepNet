@@ -15,6 +15,7 @@ const BIG_FILES := ["merger files", "trial data", "offshore ledger", "board blac
 
 
 func _build() -> void:
+	_dirt()
 	_leads()
 	heading("Host intel")
 	line("Buy a host's layout and your runs there start with the map and tally bar revealed, as if you'd analyzed it.")
@@ -26,6 +27,29 @@ func _build() -> void:
 		else:
 			row("%s (grade %d)" % [h.display_name, h.grade], "Buy intel (%d Cr)" % price(h), "Intel_" + String(h.id),
 				_buy.bind(h), career.can_afford(price(h)))
+
+
+## Secrets for sale: three a run, any company.
+func _dirt() -> void:
+	heading("Secrets for sale")
+	var stock := Intel.broker_stock(career)
+	if stock.is_empty():
+		line("\"You know everything I know. Come back when the city's been busy.\"")
+	for fid in stock:
+		var s := Intel.subject(fid)
+		var who: String = Lore.person(s.person).get("name", "") if s.person != "" else Lore.entity(s.entity).get("name", "")
+		var p := Intel.broker_price(fid)
+		row("[%s] Something on %s (%s). Worth about %d to the right buyer." % [Intel.TIER_NAMES[Intel.tier(fid)], who,
+			Lore.entity(s.entity).get("name", ""), Intel.price(fid)], "Buy (%d Cr)" % p, "Dirt_" + fid, _buy_dirt.bind(fid, p),
+			career.can_afford(p))
+
+
+func _buy_dirt(fid: String, p: int) -> void:
+	if career.spend(p):
+		var got := Intel.add_fact(career, fid, "Bought from the Broker")
+		say(Lore.fact(fid).text + (" It fits with something you had." if got.size() > 1 else ""))
+		changed.emit()
+	rebuild()
 
 
 ## Data Brokerage 3+: the Broker sells big leads (size 3, the most valuable

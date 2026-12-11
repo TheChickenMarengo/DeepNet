@@ -5,6 +5,9 @@ extends NodePanel
 
 
 func _build() -> void:
+	heading("Intel files")
+	row("%d secrets on file. Sell them, blackmail people, or leak them." % Intel.dossier(career).size(), "Open intel files", "Intel",
+		func(): intel_requested.emit())
 	heading("Rest")
 	if career.hardcore:
 		line("Hardcore: your career saves itself after every run.", ThemeUtil.GOLD)

@@ -34,6 +34,18 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 				CareerRules.paydata_value(host.grade, run.paydata_units)])
 		else:
 			p.lines.append("The paydata was lost when you were thrown out.")
+	# Dirt comes home the same way.
+	if not run.dug.is_empty():
+		if p_outcome == &"success" or p_outcome == &"failed":
+			var found := 0
+			for f in run.dug:
+				for nf in Intel.add_fact(career, f, "Dug up in %s" % host.display_name):
+					found += 1
+					if Lore.fact_kind(nf) == "connection":
+						p.lines.append("Two secrets fit together: %s" % Lore.fact(nf).text)
+			p.lines.append("Dirt: %d secret%s for your intel files (safe house)." % [run.dug.size(), "s" if run.dug.size() != 1 else ""])
+		else:
+			p.lines.append("The dirt you dug up was lost when you were thrown out.")
 	if job != null and job.free:
 		if p_outcome == &"dumpshocked":
 			p.reputation = CareerRules.REP_DUMPSHOCK
@@ -68,6 +80,7 @@ static func apply(career: Career, job: JobDef, run: RunState, p_outcome: StringN
 		else:
 			p.reputation = CareerRules.REP_FAILED
 			p.lines.append("No pay. The client is not impressed.")
+	p.lines.append_array(Intel.after_run(career))
 	career.credits += p.credits
 	career.karma += p.karma
 	career.reputation = maxi(0, career.reputation + p.reputation)

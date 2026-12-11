@@ -98,6 +98,18 @@ static func fact_owner(id: String) -> String:
 	return _facts.get(id, {}).get("owner", "")
 
 
+static func fact_kind(id: String) -> String:
+	load_all()
+	return _facts.get(id, {}).get("kind", "")
+
+
+static func connection(id: String) -> Dictionary:
+	for c in connections():
+		if c.id == id:
+			return c
+	return {}
+
+
 static func all_fact_ids() -> Array:
 	load_all()
 	return _facts.keys()

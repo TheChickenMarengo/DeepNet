@@ -259,6 +259,7 @@ func mark_heist(host: HostDef, what: String) -> void:
 	alerts[String(host.id)] = runs + ALERT_RUNS
 	flags["alerts"] = alerts
 	flags["last_heist"] = host.display_name
+	Intel.add_heat(self, String(host.id), 3)
 	var news: Array = flags.get("news", [])
 	news.push_front("BREACH // %s confirms the theft of %s; security tightened" % [host.display_name, what])
 	flags["news"] = news.slice(0, 6)

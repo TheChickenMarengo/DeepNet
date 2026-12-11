@@ -8,6 +8,7 @@ signal closed
 signal changed     # the career changed (credits, programs, job...)
 signal job_taken(job: JobDef)
 signal courier_requested
+signal intel_requested
 
 var career: Career
 var body: VBoxContainer
