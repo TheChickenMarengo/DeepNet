@@ -29,7 +29,20 @@ func insert(e: TallyEvent) -> void:
 	while _next < _sheet.size() and _sheet[_next].at <= value:
 		var ev := _sheet[_next]
 		_next += 1
+		_apply(ev)
 		event_fired.emit(ev)
+
+
+## What crossing an event does to the tally itself (alerts, shutdown).
+func _apply(e: TallyEvent) -> void:
+	match e.kind:
+		&"passive_alert":
+			if alert == &"none":
+				alert = &"passive"
+		&"active_alert":
+			alert = &"active"
+		&"shutdown":
+			shutdown_triggered = true
 
 
 ## Adds points; returns every newly crossed event, in sheet order, and emits each.
@@ -41,14 +54,7 @@ func add(points: int) -> Array[TallyEvent]:
 	while _next < _sheet.size() and _sheet[_next].at <= value:
 		var e := _sheet[_next]
 		_next += 1
-		match e.kind:
-			&"passive_alert":
-				if alert == &"none":
-					alert = &"passive"
-			&"active_alert":
-				alert = &"active"
-			&"shutdown":
-				shutdown_triggered = true
+		_apply(e)
 		fired.append(e)
 	for e in fired:
 		event_fired.emit(e)

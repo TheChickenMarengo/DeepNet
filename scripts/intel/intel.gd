@@ -219,7 +219,7 @@ static func demands(id: String) -> Array:
 		out.append({"id": "password", "label": "A way into their host (+%d dice to log on)" % PASSWORD_DICE})
 	var guards := SecurityDeckers.host_of(blackmail_target(id))
 	if guards != "":
-		out.append({"id": "stand_down", "label": "Stand down: stay offline during your next run at %s" % Lore.entity(guards).get("name", guards)})
+		out.append({"id": "stand_down", "label": "Stand down: stay offline during your next run at %s" % SecurityDeckers.place_name(guards)})
 	return out
 
 
@@ -281,7 +281,7 @@ static func blackmail(c: Career, id: String, demand: String, dice: Dice) -> Dict
 				var sd: Dictionary = c.flags.get("stand_down", {})
 				sd[SecurityDeckers.host_of(who)] = c.runs
 				c.flags["stand_down"] = sd
-				res.text = "%s agrees to stay offline during your next run at %s." % [pname, Lore.entity(SecurityDeckers.host_of(who)).name]
+				res.text = "%s agrees to stay offline during your next run at %s." % [pname, SecurityDeckers.place_name(SecurityDeckers.host_of(who))]
 			"password":
 				var host := target_host(id)
 				var dice_n := PASSWORD_DICE if full else PASSWORD_DICE / 2
@@ -387,6 +387,11 @@ static func host_dirt(c: Career, host: HostDef, job: JobDef = null) -> Dictionar
 	if job != null and job.dirt_on != "":
 		# An intel job: their worst open secret waits in the job's room.
 		var theirs := person_open_facts(c, job.dirt_on)
+		if theirs.is_empty():
+			# You already know their secrets: the client still wants the proof.
+			for f in Lore.person(job.dirt_on).get("facts", []):
+				if f.tier != "public":
+					theirs.append(f.id)
 		if not theirs.is_empty():
 			out[job.file_node] = theirs[-1]
 			pool.erase(theirs[-1])
@@ -424,10 +429,19 @@ static func broker_stock(c: Career) -> Array:
 	for e in Lore.entities():
 		if e != "the_broker":
 			all.append(e)
-	var pool := open_facts(c, all, 1).filter(func(f): return TIER_VALUE[tier(f)] <= 2)
+	# The run's three are picked from every secret (held or not), so buying one
+	# doesn't reshuffle the rest; what you already know just drops off.
+	var pool := []
+	for f in Lore.all_fact_ids():
+		var k := Lore.fact_kind(f)
+		if k == "connection" or not all.has(String(subject(f).entity)):
+			continue
+		if TIER_VALUE[tier(f)] >= 1 and TIER_VALUE[tier(f)] <= 2:
+			pool.append(f)
+	pool.sort()
 	var d := Dice.new(absi(hash("broker" + str(c.runs))) % 100000 + 1)
 	_shuffle(pool, d)
-	return pool.slice(0, 3)
+	return pool.slice(0, 3).filter(func(f): return not has_fact(c, f))
 
 
 static func broker_price(id: String) -> int:

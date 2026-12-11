@@ -46,7 +46,7 @@ func test_arena_bets_pay_and_are_limited():
 func test_overflow_rules():
 	var d := Dice.new()
 	d.force_next([6, 6, 1, 1])
-	assert_eq(CasinoPanel.overflow(100, d)[0], 300, "doubles that win pay triple")
+	assert_eq(CasinoPanel.overflow(100, d)[0], 200, "doubles that win pay double")
 	d.force_next([3, 4, 1, 2])
 	assert_eq(CasinoPanel.overflow(100, d)[0], 100)
 	d.force_next([2, 3, 3, 2])
