@@ -21,7 +21,7 @@ func _build() -> void:
 		_assistant()
 		return
 	var w := Lounges.who(room, handle)
-	if w.is_empty():
+	if w.is_empty() or SaintStory.gone(career, room, handle):
 		line("They've logged off.")
 		return
 	Lounges.meet(career, room, handle)
@@ -39,6 +39,18 @@ func _build() -> void:
 		var b := ThemeUtil.button(String(t.ask) + ("  (asked)" if done else ""), _ask.bind(t))
 		b.name = "Topic_" + String(t.id)
 		body.add_child(b)
+	for t in SaintStory.topics(career, room, handle):
+		var sb := ThemeUtil.button(String(t.ask), _story_ask.bind(String(t.id)))
+		sb.name = "Topic_" + String(t.id)
+		sb.add_theme_color_override("font_color", Color(1.0, 0.72, 0.3))
+		body.add_child(sb)
+	var picks := SaintStory.choices(career, handle)
+	if not picks.is_empty():
+		heading("What do you do?")
+		for pk in picks:
+			var cb := ThemeUtil.button(String(pk[1]), _story_choose.bind(String(pk[0])))
+			cb.name = "Choice_" + String(pk[0])
+			body.add_child(cb)
 	if w.get("trades", false):
 		heading("Trade gossip")
 		if not Lounges.can_trade(career, room, handle):
@@ -110,3 +122,17 @@ func _jailbreak() -> void:
 	changed.emit()
 	rebuild()
 	say({"leaked": "It leaked. Noted in your intel files.", "alarm": "Alarm tripped: heat with its owner.", "refused": "It held."}.get(r.result, ""))
+
+
+func _story_ask(id: String) -> void:
+	_reply = SaintStory.ask(career, id)
+	changed.emit()
+	rebuild()
+
+
+func _story_choose(id: String) -> void:
+	var text := SaintStory.choose(career, id)
+	_reply = text
+	changed.emit()
+	rebuild()
+	say(text)

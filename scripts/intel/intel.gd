@@ -37,6 +37,8 @@ const HOST_ENTITIES := {
 	"ruin_commons": ["old_net", "deed_registry", "koba_noodle"],
 	"ruin_friendloop": ["old_net", "valcourt", "wardens"],
 	"ruin_mutual": ["old_net", "kessler_mori", "orbital_loans"],
+	"registry": ["deed_registry", "wardens", "civic_transit"],
+	"saint_heart": ["wire_saint", "wardens", "old_net"],
 }
 
 

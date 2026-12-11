@@ -40,7 +40,7 @@ static func offer(c: Career, secret: String) -> bool:
 		if not Intel.usable(c, secret):
 			return false
 		Intel.dossier(c)[secret].used = "offered"
-	elif not c.spend(CREDIT_OFFERING):
+	elif not c.spend(SaintStory.offering_price(c)):
 		return false
 	c.add_item("shrine", str(c.runs))
 	c.flags["shrine_pending"] = c.runs

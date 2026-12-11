@@ -798,7 +798,29 @@ func _notification(what: int) -> void:
 		set_paused(true)
 
 
+var _story_wait := 0.0
+
+
+## Story scenes that find you in the city: Benali waits until you've been
+## back in the Dead Zone for a couple of seconds with nothing else open.
+func _tick_story(delta: float) -> void:
+	if state != &"grid" or career == null or not (world is Grid) or is_instance_valid(node_panel):
+		_story_wait = 0.0
+		return
+	var g: Grid = world
+	if not SaintStory.benali_due(career) or g.current_district != &"deadzone" or not g.persona.input_enabled:
+		_story_wait = 0.0
+		return
+	_story_wait += delta
+	if _story_wait >= 2.0:
+		_story_wait = 0.0
+		var p := StoryPanel.new()
+		p.setup("Agent Benali", career)
+		_show_node_panel(p)
+
+
 func _process(delta: float) -> void:
+	_tick_story(delta)
 	_drift_title_camera(delta)
 	if run and not get_tree().paused:
 		run.tick(delta)

@@ -41,4 +41,4 @@ func test_validate_catches_one_way_links():
 func test_nearest_node_and_kinds():
 	assert_eq(m.nearest_node(Vector3(1, 0, 18), 10.0), &"core_plaza")
 	assert_eq(m.nearest_node(Vector3(500, 0, 500), 10.0), &"")
-	assert_eq(m.nodes_of_kind(&"gate").size(), 8, "5 hosts and 3 Dead Zone ruins")
+	assert_eq(m.nodes_of_kind(&"gate").size(), 10, "6 hosts, 3 Dead Zone ruins and the Saint's Heart")

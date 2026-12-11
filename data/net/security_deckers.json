@@ -73,5 +73,35 @@
       "repair": "Patience.",
       "beaten": "Tell the Saint I said hello. It'll know who you mean."
     }
+    },
+  "registry": {
+    "person": "abebe_tesfaye",
+    "at": 14,
+    "rating_bonus": 0,
+    "boxes": 7,
+    "kit": "ghost",
+    "primary": "#b3d9ff",
+    "accent": "#ffffff",
+    "taunts": {
+      "start": "Abebe Tesfaye, Registry host admin. Every plot in this city is in my files. So is your persona, now.",
+      "trace": "Filing you.",
+      "repair": "Restoring from backup.",
+      "beaten": "Fine. The map was wrong before you got here, too."
+    }
+  },
+  "saint_heart": {
+    "person": "bex_albright",
+    "at": 8,
+    "rating_bonus": 0,
+    "boxes": 6,
+    "kit": "ghost",
+    "primary": "#9aa4b8",
+    "accent": "#ffe08a",
+    "taunts": {
+      "start": "Recruit Albright, Wardens! Step away from the... the thing. Please.",
+      "trace": "Got you. I think I've got you.",
+      "repair": "They said this would be the easy one.",
+      "beaten": "I'm telling Agent Benali you were very rude."
+    }
   }
 }

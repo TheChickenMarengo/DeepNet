@@ -431,6 +431,8 @@ static func _lounge(s: InteriorScene, nid: String) -> void:
 	for handle in people:
 		if OS.has_feature("web") and i >= 3:
 			break
+		if SaintStory.gone(s.career, nid, String(handle)):
+			continue      # left because of the story (burned, or the Ghost Channel went quiet)
 		var w: Dictionary = people[handle]
 		var at: Vector3 = spots[i % spots.size()]
 		_person(s, at, Vector3(0, 0, 4), _look(String(w.get("primary", "#ffffff")), String(w.get("accent", "#ffffff")), String(w.get("kit", "ghost"))),

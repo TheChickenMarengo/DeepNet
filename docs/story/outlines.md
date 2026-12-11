@@ -67,6 +67,27 @@ event on the Dead Zone, Benali as a talkable character, a story
 "message" type for shrines, and a Warden raid boss fight (re-using the
 security deckers).
 
+**Built (2026-12-11)** in `scripts/story/saint_story.gd`:
+- Starts after your second run (a Ghost Channel message), or the first
+  time you visit a shrine. The HUD shows the current step in gold.
+- Story jobs appear first on every gig board: *The moving map* (a new
+  Deed Registry host in the Core, guarded by its admin Abebe Tesfaye),
+  *The Commons* (starts on edge), and *The raid* (a new ruin, the
+  Saint's Heart).
+- The Registry run closes Friendloop's gate ("Closed by Warden order")
+  until you publish the archive.
+- The informant: ask STATIC_MARY, then confront GRANDPA_ROM. Burn him
+  (he leaves the lounge), forgive him (his old Commons login, +2 dice) or
+  feed him lies (the raid's Warden decker logs in late).
+- Benali steps out when you're back in the Dead Zone with the archive.
+  Trust him (a rookie, Bex Albright, leads the raid) or turn him away
+  (Benali leads it himself, tougher and earlier).
+- A failed run leaves the step open to try again.
+- Endings at any shrine: publish (+3 reputation, Friendloop reopens, the
+  Wardens are angry), give it to the Saint (shrine favours are free and
+  speak in Ada's voice), or sell it (15,000 Credits, the Wardens forget
+  you, the shrines and Ghost Channel go dark).
+
 ---
 
 ## Option B: Pearl's Deed
