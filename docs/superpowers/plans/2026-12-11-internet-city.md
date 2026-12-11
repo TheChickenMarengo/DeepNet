@@ -1,6 +1,6 @@
 # Plan: an internet city (owner feedback 2026-12-11)
 
-**Status:** owner approved everything (2026-12-11): all proposals as written; entertainment gets its own district **and** is scattered around the others. Building in the order 1 → 1b → 2 → 4 → 3 → 2b.
+**Status:** owner approved everything (2026-12-11): all proposals as written; entertainment gets its own district **and** is scattered around the others. Built (2026-12-11): all of tasks 1, 1b, 2, 4, 3 and 2b. Not yet: couriers with real cargo, Warden avatars that patrol on foot, hunters in the city for bounties.
 
 ## What the owner asked
 
