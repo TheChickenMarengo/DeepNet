@@ -40,6 +40,7 @@ var _waves: Array = []
 var _eyes: Array[Node3D] = []
 var _glitches: Array = []
 var _pulses: Array = []
+var _shader_mats: Array[ShaderMaterial] = []
 var look_target := Vector3.INF
 
 
@@ -237,7 +238,20 @@ func die(speed := 1.0) -> void:
 		dying = false)
 
 
+## Shader surfaces (ICBodies' skin, energy and sigils) take part in flares.
+func register_shader(m: ShaderMaterial) -> void:
+	_shader_mats.append(m)
+
+
 func _flare(energy: float, seconds: float, c := Color(0, 0, 0, 0)) -> void:
+	if not _shader_mats.is_empty():
+		var tw := create_tween()
+		tw.set_ignore_time_scale(true)
+		tw.tween_method(func(v: float):
+			for m in _shader_mats:
+				m.set_shader_parameter("flare", v * energy * 0.4)
+				if c.a > 0.0:
+					m.set_shader_parameter("flash_color", Color(c.r, c.g, c.b, v)), 1.0, 0.0, seconds)
 	for m in _glow_mats:
 		var base := m.emission_energy_multiplier
 		var col := m.emission
