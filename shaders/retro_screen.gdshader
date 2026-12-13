@@ -1,6 +1,7 @@
 shader_type canvas_item;
 // The "90s screen": low resolution, ordered dither, scanlines, colour fringe,
-// grain, vignette and a slight CRT curve. A full-screen ColorRect on top.
+// grain and vignette. A full-screen ColorRect on top. The picture is flat:
+// no curved-glass bend.
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_nearest;
 uniform float strength : hint_range(0.0, 1.0) = 1.0;
@@ -9,7 +10,6 @@ uniform float levels = 28.0;
 uniform float scan = 0.28;
 uniform float aberration = 1.2;
 uniform float grain = 0.05;
-uniform float curve = 0.06;
 uniform float desaturate = 0.0;
 uniform float impact = 0.0;   // impact frame: inverts the picture for a frame or two
 // "Filmed on a phone": moiré bands that drift, a fine slanted line pattern
@@ -27,8 +27,7 @@ float bayer4(vec2 p) {
 
 void fragment() {
 	vec2 c = SCREEN_UV * 2.0 - 1.0;
-	c *= 1.0 + curve * dot(c, c) * strength;
-	vec2 uv = c * 0.5 + 0.5;
+	vec2 uv = SCREEN_UV;
 	vec2 res = 1.0 / SCREEN_PIXEL_SIZE;
 	float ps = mix(1.0, pixel_size, strength);
 	vec2 cell = floor(uv * res / ps);
@@ -55,6 +54,5 @@ void fragment() {
 	float n = fract(sin(dot(cell + floor(TIME * 24.0) * 7.0, vec2(12.9898, 78.233))) * 43758.5453);
 	col += (n - 0.5) * grain * strength;
 	col *= 1.0 - 0.45 * strength * smoothstep(0.4, 1.6, dot(c, c));
-	if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { col = vec3(0.0); }
 	COLOR = vec4(col, 1.0);
 }

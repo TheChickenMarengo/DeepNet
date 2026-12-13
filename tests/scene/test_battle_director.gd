@@ -84,3 +84,20 @@ func test_sounds_are_synthesised():
 	for n in Sfx.NAMES:
 		var w := Sfx.stream(n)
 		assert_gt(w.data.size(), 1000, "%s has samples" % n)
+
+func test_attack_leaps_swings_and_comes_home():
+	var who := _ic()
+	hs.begin_freeze([who])
+	var rig: Node3D = hs.persona.animator.rig
+	var weapon: Node3D = rig.find_child("Weapon", true, false)
+	assert_not_null(weapon, "every persona carries a weapon")
+	assert_false(weapon.visible, "sheathed outside a fight")
+	var ev := {"actor": &"decker", "action": &"attack", "target": who, "hit": true, "level": 2, "boxes": 3, "roll": Dice.new(1).roll(6, 4), "text": "Moderate"}
+	var t := dir.play(ev, 2.0)
+	assert_true(weapon.visible, "drawn for the attack")
+	assert_not_null(hs.find_child("WeaponTrail", true, false), "the blade leaves a trail")
+	await wait_seconds(0.25)
+	assert_gt(hs.persona.visual.position.length(), 0.3, "mid-leap, away from where you stood")
+	await wait_seconds(t / 2.0 + 0.3)
+	assert_eq(hs.persona.visual.position, Vector3.ZERO, "back where you started")
+	assert_false(weapon.visible, "put away again")

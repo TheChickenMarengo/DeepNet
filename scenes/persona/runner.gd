@@ -42,7 +42,10 @@ const VAULT_HEIGHT := 1.3
 const VAULT_VELOCITY := 10.0
 const VAULT_TIME := 0.3
 const HARD_LANDING := 6.0
-const RIDE_SPEED := 24.0
+const RIDE_SPEED := 24.0              # the speed you merge in at
+const STREAM_SPEED := 62.0            # full speed once merged with a data stream
+const MERGE_TIME := 0.32              # seconds to slide onto the stream and reach full speed
+const STREAM_EXIT_SPEED := 26.0       # thrown out forward at no more than this
 const RAIL_CATCH := 1.6
 const TETHER_SPEED := 34.0
 const HANG_TIME := 1.5
@@ -101,6 +104,9 @@ var _rail_cd := 0.0
 var _left_rail_cd := 0.0
 var _left_rail: Path3D            # the rail you just left can't catch you again for a moment
 var _ride_noise := 0.0
+## Seconds since you merged with the stream you're on (the animator uses it).
+var ride_time := 0.0
+var _merge_offset := Vector3.ZERO
 var _zip_target := Vector3.ZERO
 var _hang_t := 0.0
 var _air_peak := 0.0
@@ -525,6 +531,9 @@ func _try_catch_rail() -> void:
 		if heading == Vector3.ZERO:
 			heading = _camera_forward()
 		_rail_dir = 1.0 if heading.dot(tangent) >= 0.0 else -1.0
+		# You merge: from where you caught it, ease onto the stream's centre.
+		_merge_offset = global_position - path.to_global(closest)
+		ride_time = 0.0
 		move_state = &"ride"
 		_ride_noise = 0.0
 		noise.emit()
@@ -534,13 +543,15 @@ func _try_catch_rail() -> void:
 func _ride_step(delta: float) -> void:
 	var curve := _rail.curve
 	var length := curve.get_baked_length()
-	var speed := RIDE_SPEED * (1.5 if is_active(&"railrider") else 1.0)
+	ride_time += delta
+	var k := smoothstep(0.0, MERGE_TIME, ride_time)
+	var speed := lerpf(RIDE_SPEED, STREAM_SPEED, k) * (1.3 if is_active(&"railrider") else 1.0)
 	_rail_offset += _rail_dir * speed * delta
 	var p := _rail.to_global(curve.sample_baked(clampf(_rail_offset, 0.0, length)))
 	var ahead := _rail.to_global(curve.sample_baked(clampf(_rail_offset + _rail_dir, 0.0, length)))
 	var behind := _rail.to_global(curve.sample_baked(clampf(_rail_offset - _rail_dir, 0.0, length)))
 	var tangent := (ahead - behind).normalized()   # still valid at the very end of the rail
-	global_position = p
+	global_position = p + _merge_offset * (1.0 - k)
 	velocity = tangent * speed
 	_ride_noise += delta
 	if _ride_noise >= 1.0:
@@ -549,7 +560,7 @@ func _ride_step(delta: float) -> void:
 	var off_end := _rail_offset <= 0.0 or _rail_offset >= length
 	if _buffer > 0.0 or off_end:
 		_buffer = 0.0
-		velocity = tangent * speed * 0.8
+		velocity = tangent * minf(speed * 0.8, STREAM_EXIT_SPEED)
 		velocity.y = JUMP_VELOCITY * 0.8
 		move_state = &"air"
 		jumps_used = 1

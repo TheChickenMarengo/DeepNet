@@ -147,27 +147,98 @@ func play(ev: Dictionary, s: float) -> float:
 
 # --- your moves ---------------------------------------------------------------------
 
+## Your attack is physical: draw your weapon, crouch, leap in an arc at the
+## IC, swing through it with a glowing trail on the blade, then hop back to
+## where you stood and put the weapon away. One tween drives the whole move
+## (ignoring hit-stop), so it always finishes, even if the fight ends mid-swing.
+const LEAP_STOP := 1.5          # how far short of the IC you land (sword reach)
+const LEAP_HEIGHT := 1.1
+const SWING_SEEK := 0.5         # skip Sword_Attack's slow wind-up
+const SWING_SPEED := 1.7        # contact lands ~0.25 s after the swing starts
+
+
 func _attack(ev: Dictionary, s: float) -> float:
 	var av := _avatar(ev.get("target"))
 	var target := av.global_position + Vector3(0, 0.8, 0) if av else _me() + Vector3(0, 1, -5)
-	var punk := host.persona.look != null and host.persona.look.kit == &"punk"
 	var col: Color = host.persona.look.accent if host.persona.look else Color(0.4, 1.0, 1.0)
-	_shot_over_shoulder(target, s)
-	host.persona.facing = Vector3(target.x - _me().x, 0, target.z - _me().z).normalized()
-	if host.persona.animator:
-		host.persona.animator.perform("Punch_Cross" if punk else "Spell_Simple_Shoot", 1.0 / s, 0.05, s)
-	var travel := 0.0
-	if punk:
-		travel = 0.12
+	var me := _me()
+	var flat := Vector3(target.x - me.x, 0, target.z - me.z)
+	var dir := flat.normalized() if flat.length() > 0.1 else Vector3(0, 0, -1)
+	host.persona.facing = dir
+	var land := dir * maxf(0.0, flat.length() - LEAP_STOP)
+	_shot_side(me, target, s)
+	var vis: Node3D = host.persona.visual
+	var anim: PersonaAnimator = host.persona.animator
+	var rig: Node3D = anim.rig if anim else null
+	var weapon: Node3D = rig.find_child("Weapon", true, false) if rig else null
+	var back: Node3D = rig.find_child("Blade", true, false) if rig else null
+	var trail: WeakRef = weakref(null)     # the trail frees itself once it fades
+	if weapon:
+		weapon.visible = true
+		trail = weakref(WeaponTrail.follow(host, weapon.find_child("TrailBase", true, false), weapon.find_child("TrailTip", true, false), col))
+		BattleFX.sparks(host, weapon.global_position, col, 14, 3.0)
+	if back:
+		back.visible = false
+	_sound(&"whoosh", 1.4, -4.0)
+	if anim:
+		anim.perform("Sword_Idle", 2.0 / s, 0.06, s)
+	var tw := vis.create_tween()
+	tw.set_ignore_time_scale(true)
+	# 1. Crouch: the anticipation.
+	tw.tween_property(vis, "position", Vector3(0, -0.2, 0), 0.12 / s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	# 2. The leap: an arc that lands just in reach.
+	tw.tween_callback(func():
+		_sound(&"slash", 0.8, -2.0)
+		if rig:
+			BattleFX.afterimages(host, rig, col, 3, 0.06))
+	tw.tween_method(func(t: float): vis.position = land * t + Vector3(0, sin(PI * t) * LEAP_HEIGHT - 0.2 * (1.0 - t), 0),
+		0.0, 1.0, 0.28 / s).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	# 3. The swing starts on landing; the trail runs through the cut.
+	tw.parallel().tween_callback(func():
+		if anim:
+			anim.perform("Sword_Attack", 0.75 / s, 0.04, SWING_SPEED * s)
+			if anim.ap and anim.ap.current_animation == "Sword_Attack":
+				anim.ap.seek(SWING_SEEK, true)
+		if trail.get_ref():
+			trail.get_ref().emitting = true).set_delay(0.16 / s)
+	tw.tween_interval(0.22 / s)
+	tw.tween_callback(func():
 		_sound(&"slash", 1.1)
-		_later(0.1 / s, func(): BattleFX.slash(host, target, host.persona.facing, col))
-	else:
-		travel = 0.22
-		_sound(&"zap", 1.2, -4.0)
-		var miss_offset := Vector3.ZERO if ev.get("hit", false) else Vector3(1.6, 0.6, 0)
-		_later(0.12 / s, func(): BattleFX.spear(host, _me() + HAND, target + miss_offset, col, travel / s))
-	_later((0.12 + travel) / s, func(): _impact(ev, av, target, col, s))
-	return 0.12 + travel + (1.3 if ev.get("destroyed", false) else 0.9)
+		BattleFX.slash(host, target, dir, col)
+		_impact(ev, av, target, col, s))
+	tw.tween_interval(0.12 / s)
+	tw.tween_callback(func():
+		if trail.get_ref():
+			trail.get_ref().finish())
+	tw.tween_interval(0.18 / s)
+	# 4. Hop back to where you stood.
+	tw.tween_callback(func():
+		if anim:
+			anim.perform("Sword_Idle", 0.5 / s, 0.1, s))
+	tw.tween_method(func(t: float): vis.position = land * (1.0 - t) + Vector3(0, sin(PI * t) * 0.6, 0),
+		0.0, 1.0, 0.3 / s).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# 5. Sheathe.
+	tw.tween_interval(0.15 / s)
+	tw.tween_callback(func():
+		vis.position = Vector3.ZERO
+		if weapon:
+			weapon.visible = false
+		if back:
+			back.visible = true
+		if trail.get_ref():
+			trail.get_ref().finish())
+	return 1.4 + (0.4 if ev.get("destroyed", false) else 0.0)
+
+
+## Side-on, wide enough to see the leap from you to the IC.
+func _shot_side(me: Vector3, target: Vector3, s: float) -> void:
+	var to := target - me
+	to.y = 0
+	var dir := to.normalized() if to.length() > 0.1 else Vector3(0, 0, -1)
+	var side := Vector3(-dir.z, 0, dir.x)
+	var mid := (me + Vector3(0, 1.1, 0) + target) * 0.5
+	var span := maxf(to.length(), 3.0)
+	_move_cam(mid + side * (span * 0.6 + 2.0) - dir * 0.8 + Vector3(0, 0.9, 0), mid, s)
 
 
 ## Contact: everything that makes a hit feel heavy.

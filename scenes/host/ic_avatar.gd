@@ -32,6 +32,16 @@ var dying := false
 var _glow_mats: Array[StandardMaterial3D] = []
 var _target := Vector3.ZERO
 var _t := 0.0
+## Procedural motion for the body's parts (ICBodies registers them):
+## [node, axis, speed] spin; [node, base rotation, axis, amp, freq, phase] wave;
+## eyes that turn to the look target; shells that glitch; cores that pulse.
+var _spins: Array = []
+var _waves: Array = []
+var _eyes: Array[Node3D] = []
+var _glitches: Array = []
+var _pulses: Array = []
+var _shader_mats: Array[ShaderMaterial] = []
+var look_target := Vector3.INF
 
 
 func setup(p_ic: ICInstance, at: Vector3, p_theme: StringName = &"cathedral") -> void:
@@ -75,8 +85,62 @@ func set_detection_radius(r: float) -> void:
 		cone.scale = Vector3(r, r, r) / 9.0
 
 
+func spin(n: Node3D, axis: Vector3, speed: float) -> void:
+	_spins.append([n, axis.normalized(), speed])
+
+
+func wave(n: Node3D, axis: Vector3, amp: float, freq: float, phase := 0.0, offset := Vector3.ZERO) -> void:
+	_waves.append([n, n.rotation + offset, axis.normalized(), amp, freq, phase])
+
+
+func track(n: Node3D) -> void:
+	_eyes.append(n)
+
+
+func glitch(n: Node3D) -> void:
+	_glitches.append([n, n.position])
+
+
+func pulse(m: StandardMaterial3D, base: float, amp: float, freq: float) -> void:
+	_pulses.append([m, base, amp, freq])
+
+
+## Everything on the body moves: faster and twitchier when it's hunting you.
+func _animate(delta: float) -> void:
+	var hunting := ic != null and (ic.state == &"hunting" or ic.state == &"engaged")
+	var pace := 1.8 if hunting else 1.0
+	_clock += delta * pace
+	for sp in _spins:
+		var n: Node3D = sp[0]
+		n.rotate_object_local(sp[1], sp[2] * pace * delta)
+	for w in _waves:
+		var n: Node3D = w[0]
+		n.rotation = w[1] + w[2] * sin(_clock * w[4] + w[5]) * w[3]
+	if look_target != Vector3.INF:
+		for e in _eyes:
+			# Turn in the eye's own space: the bodies are scaled, so global bases aren't pure rotations.
+			var local := (e.get_parent() as Node3D).global_transform.affine_inverse() * look_target
+			var to := local - e.position
+			if to.length() > 0.05 and absf(to.normalized().y) < 0.98:
+				var want := Basis.looking_at(to.normalized(), Vector3.UP, true).get_rotation_quaternion()
+				e.quaternion = e.quaternion.slerp(want, clampf(delta * 6.0, 0.0, 1.0))
+	for g in _glitches:
+		var n: Node3D = g[0]
+		var on := randf() < (0.25 if hunting else 0.1)
+		n.visible = on
+		if on:
+			n.position = g[1] + Vector3(randf_range(-0.08, 0.08), randf_range(-0.04, 0.04), randf_range(-0.08, 0.08))
+	for pu in _pulses:
+		var m: StandardMaterial3D = pu[0]
+		m.emission_energy_multiplier = pu[1] + sin(_clock * pu[3]) * pu[2]
+
+
+var _clock := 0.0
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	_animate(delta)
 	position = position.move_toward(_target, 10.0 * delta)
 	if not dying:
 		visible = ic != null and ic.is_active()
@@ -92,6 +156,7 @@ func _process(delta: float) -> void:
 # --- battle beats (called by the battle director) -----------------------------------
 
 func face(p: Vector3) -> void:
+	look_target = p + Vector3(0, 1.2, 0)
 	var to := p - global_position
 	if Vector2(to.x, to.z).length() > 0.1:
 		look.rotation.y = atan2(to.x, to.z)
@@ -173,7 +238,20 @@ func die(speed := 1.0) -> void:
 		dying = false)
 
 
+## Shader surfaces (ICBodies' skin, energy and sigils) take part in flares.
+func register_shader(m: ShaderMaterial) -> void:
+	_shader_mats.append(m)
+
+
 func _flare(energy: float, seconds: float, c := Color(0, 0, 0, 0)) -> void:
+	if not _shader_mats.is_empty():
+		var tw := create_tween()
+		tw.set_ignore_time_scale(true)
+		tw.tween_method(func(v: float):
+			for m in _shader_mats:
+				m.set_shader_parameter("flare", v * energy * 0.4)
+				if c.a > 0.0:
+					m.set_shader_parameter("flash_color", Color(c.r, c.g, c.b, v)), 1.0, 0.0, seconds)
 	for m in _glow_mats:
 		var base := m.emission_energy_multiplier
 		var col := m.emission
@@ -249,100 +327,7 @@ func _limb(name_: String, pos: Vector3) -> Node3D:
 
 
 func _build(id: StringName) -> void:
-	var body := _matte(color, 0.4, 0.6 if theme != &"clinic" else 0.1)
-	var dark := _matte(Color(0.06, 0.05, 0.06), 0.6, 0.4)
-	var eye := _glow(accent, 4.0)
-	var key := String(theme) + "/" + String(id)
-	match key:
-		"cathedral/watcher":   # a gilded saint in a floating niche; its halo is the scanner
-			_part(look, _cyl(0.32, 0.45, 1.5), body, Vector3(0, -0.2, 0))
-			_part(look, _sphere(0.26), body, Vector3(0, 0.75, 0))
-			var halo := MeshInstance3D.new()
-			var tm := TorusMesh.new()
-			tm.inner_radius = 0.42
-			tm.outer_radius = 0.5
-			halo.mesh = tm
-			halo.material_override = _glow(color, 3.0)
-			halo.position = Vector3(0, 1.05, -0.08)
-			halo.rotation_degrees.x = 80
-			halo.name = "Halo"
-			look.add_child(halo)
-			for s in [-1.0, 1.0]:
-				_part(look, _sphere(0.05), eye, Vector3(s * 0.09, 0.78, 0.22))
-			_part(look, _box(0.9, 0.12, 0.6), dark, Vector3(0, -1.0, 0))
-		"cathedral/shredder":  # a censer on a chain, trailing burning smoke, with razor vanes
-			_part(look, _cyl(0.03, 0.03, 2.4, 6), dark, Vector3(0, 1.6, 0))
-			_part(look, _cyl(0.55, 0.3, 0.9, 8), body, Vector3(0, 0, 0))
-			_part(look, _cyl(0.0, 0.55, 0.5, 8), body, Vector3(0, 0.7, 0))
-			for k in 3:
-				_part(look, _box(1.3, 0.05, 0.05), eye, Vector3(0, -0.15 + k * 0.18, 0), Vector3(0, k * 60, 0))
-			var blades := _limb("Blades", Vector3.ZERO)
-			for k in 4:
-				_part(blades, _box(0.06, 0.5, 1.5), _glow(accent, 2.5), Vector3(cos(k * PI * 0.5) * 0.7, -0.1, sin(k * PI * 0.5) * 0.7), Vector3(0, k * 90, 25))
-		"cathedral/neuroburn": # a tall sealed reliquary that opens on a burning sigil
-			_part(look, _box(1.0, 2.6, 0.7), body, Vector3(0, 0.6, 0))
-			_part(look, _box(0.75, 1.9, 0.08), dark, Vector3(0, 0.6, 0.36))
-			# A burning red diamond with a slit through it (no cross: nothing that
-			# reads as a medical or religious emblem).
-			_part(look, _box(0.55, 0.55, 0.02), eye, Vector3(0, 0.85, 0.41), Vector3(0, 0, 45), "Core")
-			_part(look, _box(0.06, 0.9, 0.03), _glow(Color(1.0, 0.85, 0.6), 6.0), Vector3(0, 0.85, 0.43))
-			_part(look, _cyl(0.0, 0.62, 0.6, 4), body, Vector3(0, 2.2, 0), Vector3(0, 45, 0))
-		"clinic/watcher":      # an orderly's cart with a camera head
-			_part(look, _box(0.9, 0.6, 0.6), body, Vector3(0, -0.6, 0))
-			_part(look, _cyl(0.04, 0.04, 0.9, 6), _matte(Color(0.6, 0.62, 0.65), 0.3, 0.8), Vector3(0, 0.1, 0))
-			_part(look, _box(0.5, 0.35, 0.4), body, Vector3(0, 0.6, 0), Vector3.ZERO, "Head")
-			_part(look, _sphere(0.12), _glow(Color(0.3, 0.95, 1.0), 4.0), Vector3(0, 0.6, 0.22), Vector3.ZERO, "Eye")
-			for s in [-1.0, 1.0]:
-				for t in [-1.0, 1.0]:
-					_part(look, _sphere(0.1), dark, Vector3(s * 0.38, -0.95, t * 0.24))
-			_part(look, _box(0.3, 0.05, 0.02), eye, Vector3(0, -0.45, 0.31))
-		"clinic/shredder":     # a gurney that runs on its legs, scalpels unfolding beneath
-			_part(look, _box(1.9, 0.12, 0.7), body, Vector3(0, 0, 0))
-			for s in [-1.0, 1.0]:
-				for t in [-1.0, 1.0]:
-					var leg := _limb("Leg%d%d" % [int(s), int(t)], Vector3(s * 0.75, -0.05, t * 0.28))
-					_part(leg, _cyl(0.03, 0.03, 0.9, 6), _matte(Color(0.6, 0.62, 0.65), 0.3, 0.8), Vector3(0, -0.45, 0), Vector3(0, 0, s * 12))
-			var blades := _limb("Blades", Vector3(0.95, 0, 0))
-			for k in 3:
-				_part(blades, _box(0.04, 0.04, 0.8), _glow(accent, 3.0), Vector3(0.3, -0.1 - k * 0.05, (k - 1) * 0.2), Vector3(0, 70 + k * 10, 0))
-			_part(look, _sphere(0.08), eye, Vector3(0.9, 0.1, 0))
-		"clinic/neuroburn":    # ceiling-hung surgical arms round one lamp
-			_part(look, _cyl(0.05, 0.05, 2.0, 6), dark, Vector3(0, 2.0, 0))
-			var lamp := _part(look, _cyl(0.6, 0.35, 0.3), body, Vector3(0, 1.0, 0))
-			_part(lamp, _cyl(0.5, 0.5, 0.05), _glow(Color(1.0, 0.95, 0.85), 3.0), Vector3(0, -0.17, 0), Vector3.ZERO, "Core")
-			for k in 4:
-				var arm := _limb("Arm%d" % k, Vector3(0, 0.9, 0))
-				arm.rotation.y = k * PI * 0.5
-				_part(arm, _cyl(0.04, 0.04, 1.3, 6), _matte(Color(0.75, 0.78, 0.8), 0.3, 0.8), Vector3(0.55, -0.4, 0), Vector3(0, 0, 40))
-				_part(arm, _box(0.03, 0.4, 0.08), _glow(accent, 2.5), Vector3(1.0, -0.95, 0))
-		"junkyard/watcher":    # a car front on stilts; its headlights flick to full beam
-			_part(look, _box(1.3, 0.55, 0.7), body, Vector3(0, 0.3, 0))
-			for s in [-1.0, 1.0]:
-				_part(look, _sphere(0.13), _glow(accent, 4.0), Vector3(s * 0.42, 0.32, 0.36), Vector3.ZERO, "Eye")
-				_part(look, _cyl(0.04, 0.04, 1.4, 6), dark, Vector3(s * 0.45, -0.6, 0), Vector3(0, 0, s * 8))
-			_part(look, _cyl(0.01, 0.01, 0.9, 4), dark, Vector3(0.3, 0.95, -0.2), Vector3(0, 0, -20))
-		"junkyard/shredder":   # a scrap dog: exhaust-pipe ribs, a bumper for a jaw
-			_part(look, _box(1.6, 0.5, 0.6), body, Vector3(0, 0, 0))
-			_part(look, _box(0.5, 0.35, 0.7), body, Vector3(0.95, 0.15, 0), Vector3.ZERO, "Head")
-			_part(look, _box(0.1, 0.12, 0.75), _glow(accent, 3.0), Vector3(1.22, 0.0, 0), Vector3.ZERO, "Jaw")
-			for k in 4:
-				_part(look, _cyl(0.05, 0.05, 0.75, 6), _matte(Color(0.35, 0.35, 0.37), 0.3, 0.9), Vector3(-0.5 + k * 0.32, 0.15, 0), Vector3(90, 0, 0))
-			for s in [-1.0, 1.0]:
-				for t in [-1.0, 1.0]:
-					var leg := _limb("Leg%d%d" % [int(s), int(t)], Vector3(s * 0.6, -0.2, t * 0.25))
-					_part(leg, _cyl(0.06, 0.04, 0.7, 6), dark, Vector3(0, -0.35, 0))
-			_part(look, _sphere(0.06), eye, Vector3(1.15, 0.25, 0.2))
-			_part(look, _sphere(0.06), eye, Vector3(1.15, 0.25, -0.2))
-		"junkyard/neuroburn":  # a giant welded from wrecks, a TV for a head
-			_part(look, _box(1.5, 1.6, 0.9), body, Vector3(0, 0.6, 0))
-			_part(look, _box(0.9, 0.7, 0.6), dark, Vector3(0, 1.75, 0), Vector3.ZERO, "Head")
-			_part(look, _box(0.7, 0.5, 0.02), _glow(Color(1.0, 0.2, 0.25), 3.0), Vector3(0, 1.75, 0.31), Vector3.ZERO, "Core")
-			for s in [-1.0, 1.0]:
-				var arm := _limb("Arm%d" % int(s), Vector3(s * 0.95, 1.2, 0))
-				_part(arm, _box(0.45, 1.6, 0.45), body, Vector3(0, -0.8, 0))
-				_part(look, _box(0.5, 1.0, 0.5), dark, Vector3(s * 0.4, -0.7, 0))
-		_:
-			_build_default(id, body, dark, eye)
+	ICBodies.build(self, theme, id)
 
 
 ## A security decker is a person: a full-quality persona with a name tag.
@@ -367,33 +352,6 @@ func _build_decker(def: ICDef) -> void:
 	tag.outline_size = 8
 	tag.position = Vector3(0, 1.4, 0)
 	look.add_child(tag)
-
-
-## The family silhouettes from the mockups, for hosts without their own dress.
-func _build_default(id: StringName, body: Material, dark: Material, eye: Material) -> void:
-	match id:
-		&"watcher":
-			_part(look, _sphere(0.4), dark)
-			_part(look, _sphere(0.18), _glow(accent.lerp(Color.WHITE, 0.3), 5.0), Vector3(0, 0, 0.3), Vector3.ZERO, "Eye")
-			for k in 3:
-				var leg := _limb("Leg%d" % k, Vector3(0, -0.3, 0))
-				leg.rotation.y = k * TAU / 3.0
-				_part(leg, _cyl(0.025, 0.02, 1.6, 6), body, Vector3(0.2, -0.8, 0), Vector3(0, 0, 10))
-		&"shredder":
-			_part(look, _box(1.6, 0.5, 0.7), dark)
-			var blades := _limb("Blades", Vector3(0.6, 0.1, 0))
-			for s in [-1.0, 1.0]:
-				_part(blades, _box(0.06, 0.06, 1.4), _glow(accent, 3.0), Vector3(0.4, 0.3, s * 0.45), Vector3(0, s * 30, 40))
-			_part(look, _box(0.5, 0.06, 0.06), eye, Vector3(0.6, 0.27, 0))
-		_:
-			_part(look, _box(0.4, 2.4, 0.3), dark, Vector3(0, 0.6, 0))
-			var tm := TorusMesh.new()
-			tm.inner_radius = 0.32
-			tm.outer_radius = 0.38
-			_part(look, tm, _glow(Color(1.0, 0.2, 0.3), 4.0), Vector3(0, 2.0, 0), Vector3(90, 0, 0), "Core")
-			for s in [-1.0, 1.0]:
-				var arm := _limb("Arm%d" % int(s), Vector3(s * 0.25, 1.6, 0))
-				_part(arm, _box(0.12, 2.0, 0.12), dark, Vector3(s * 0.3, -1.0, 0), Vector3(0, 0, s * 12))
 
 
 func _build_cone() -> Node3D:
