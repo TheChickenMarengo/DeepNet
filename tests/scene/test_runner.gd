@@ -287,3 +287,34 @@ func test_frozen_runner_does_not_drift():
 	runner.input_enabled = false
 	await wait_physics_frames(10)
 	assert_almost_eq(runner.global_position.y, 5.0, 0.01)
+
+
+func _long_rail() -> Path3D:
+	var path := Path3D.new()
+	var c := Curve3D.new()
+	c.add_point(Vector3(0, 3, 0))
+	c.add_point(Vector3(0, 3, -600))
+	path.curve = c
+	path.add_to_group(Runner.RAIL_GROUP)
+	course.add_child(path)
+	return path
+
+
+func test_merging_with_a_stream_speeds_you_up_smoothly():
+	_long_rail()
+	runner.global_position = Vector3(1.2, 3.0 - Runner.BODY_CENTER, -2)
+	runner.move_state = &"air"
+	runner.velocity = Vector3(0, 0, -6)
+	runner._try_catch_rail()
+	assert_eq(runner.move_state, &"ride")
+	_step(1)
+	assert_gt(absf(runner.global_position.x), 0.5, "you slide onto the stream, you don't snap")
+	assert_lt(runner.velocity.length(), Runner.STREAM_SPEED * 0.7, "merging starts slower")
+	_step(40)
+	assert_almost_eq(runner.global_position.x, 0.0, 0.05, "merged: on the stream's centre")
+	assert_almost_eq(runner.velocity.length(), Runner.STREAM_SPEED, 0.5, "then full stream speed")
+	runner.intent.jump_pressed = true
+	_step(1)
+	runner.intent.jump_pressed = false
+	assert_eq(runner.move_state, &"air")
+	assert_lte(Vector3(runner.velocity.x, 0, runner.velocity.z).length(), Runner.STREAM_EXIT_SPEED + 0.01, "thrown out at a speed you can control")

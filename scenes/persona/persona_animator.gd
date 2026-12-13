@@ -18,6 +18,13 @@ var blend_scale := 1.0
 var _hold := 0.0          # a one-shot action is playing: locomotion waits
 var _glitch := 0.0
 var play_scale := 1.0
+## Data streams: you merge into one as a comet of light and re-form on leaving.
+const MERGE_SECONDS := 0.18
+const UNMERGE_SECONDS := 0.24
+var in_stream := false
+var stream_form: Node3D
+var _rig_scale := Vector3.ONE
+var _stream_tw: Tween
 
 
 func set_motion(style: StringName) -> void:
@@ -140,6 +147,7 @@ func _beam(target: Vector3) -> void:
 func _process(delta: float) -> void:
 	if runner == null or not is_instance_valid(rig):
 		return
+	_tick_stream()
 	if _glitch > 0.0:
 		_glitch = maxf(0.0, _glitch - delta)
 		rig.visible = _glitch <= 0.0 or fmod(_glitch, 0.12) > 0.05
@@ -192,10 +200,7 @@ func _process(delta: float) -> void:
 			var right := Vector3(-runner.facing.z, 0, runner.facing.x)
 			roll = deg_to_rad(38) * (-1.0 if runner.wall_normal.dot(right) < 0.0 else 1.0)
 		&"ride":
-			_play("Crouch_Idle_Loop", 0.12)
-			yaw_off = deg_to_rad(70)
-			roll = deg_to_rad(-8)
-			_streak()
+			_play("Jump_Loop", 0.12)        # unseen while merged: ready to land when you leave
 		&"zip":
 			_play("Jump_Loop", 0.1)
 			pitch = deg_to_rad(30)
@@ -212,7 +217,7 @@ func _process(delta: float) -> void:
 	rig.position.y = lerpf(rig.position.y, -drop, clampf(delta * 12.0, 0, 1))
 	# Speed sells it: FOV kick with speed and dashes.
 	if runner.camera:
-		var kick := clampf((spd - Runner.RUN_SPEED) / 12.0, 0.0, 1.0) * 14.0 + (10.0 if st == &"dash" else 0.0)
+		var kick := clampf((spd - Runner.RUN_SPEED) / 12.0, 0.0, 1.0) * 14.0 + (10.0 if st == &"dash" else 0.0) + (16.0 if st == &"ride" else 0.0)
 		runner.camera.fov = lerpf(runner.camera.fov, _base_fov + kick, clampf(delta * 6.0, 0, 1))
 	_streak_cd = maxf(0.0, _streak_cd - delta)
 
@@ -264,3 +269,136 @@ func _streak() -> void:
 	var tw := s.create_tween()
 	tw.tween_property(m, "albedo_color:a", 0.0, 0.25)
 	tw.tween_callback(s.queue_free)
+
+
+# --- merging with a data stream ----------------------------------------------------------
+
+func _tick_stream() -> void:
+	var riding := runner.move_state == &"ride"
+	if riding and not in_stream:
+		_merge()
+	elif not riding and in_stream:
+		_unmerge()
+	if in_stream and is_instance_valid(stream_form):
+		var v := runner.velocity
+		if v.length() > 0.5:
+			var d := v.normalized()
+			stream_form.global_transform = Transform3D(Basis.looking_at(d, Vector3.UP if absf(d.y) < 0.98 else Vector3.RIGHT),
+				runner.global_position + Vector3.UP * 0.9)
+
+func _accent() -> Color:
+	var look = runner.get("look")
+	return (look as PersonaLook).accent if look is PersonaLook else Color(0.4, 1.0, 1.0)
+
+
+## You become light: the body stretches thin along the stream, flashes and
+## is gone, and a comet takes its place.
+func _merge() -> void:
+	in_stream = true
+	_glitch = 0.0
+	_rig_scale = rig.scale if rig.scale.length() > 0.01 else _rig_scale
+	var col := _accent()
+	var parent := runner.get_parent()
+	if parent:
+		BattleFX.sparks(parent, runner.global_position + Vector3.UP * 0.9, col, 30, 7.0)
+		BattleFX.afterimages(parent, rig, col, 2, 0.05)
+	if _stream_tw:
+		_stream_tw.kill()
+	if not is_instance_valid(stream_form):
+		stream_form = _build_stream_form(col)
+	stream_form.visible = true
+	stream_form.scale = Vector3(0.2, 0.2, 0.05)
+	_stream_tw = rig.create_tween()
+	_stream_tw.tween_property(rig, "scale", _rig_scale * Vector3(0.25, 0.25, 2.6), MERGE_SECONDS).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_IN)
+	_stream_tw.parallel().tween_property(stream_form, "scale", Vector3.ONE, MERGE_SECONDS * 1.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_stream_tw.tween_callback(func(): rig.visible = false)
+
+
+## You re-form: the comet bursts and the body snaps back from stretched to whole.
+func _unmerge() -> void:
+	in_stream = false
+	var col := _accent()
+	if _stream_tw:
+		_stream_tw.kill()
+	var parent := runner.get_parent()
+	if parent:
+		BattleFX.sparks(parent, runner.global_position + Vector3.UP * 0.9, col, 40, 9.0)
+		BattleFX.rings(parent, runner.global_position + Vector3.UP * 0.9, col, 1, 3.0, false)
+	rig.visible = true
+	rig.scale = _rig_scale * Vector3(0.3, 0.3, 2.2)
+	_glitch = 0.18
+	_stream_tw = rig.create_tween()
+	_stream_tw.tween_property(rig, "scale", _rig_scale, UNMERGE_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if is_instance_valid(stream_form):
+		_stream_tw.parallel().tween_property(stream_form, "scale", Vector3(1.6, 1.6, 0.05), UNMERGE_SECONDS * 0.6)
+		_stream_tw.tween_callback(func():
+			if is_instance_valid(stream_form):
+				stream_form.visible = false)
+
+
+## The comet you travel as: a hot core, a fainter sheath, a trail of light
+## behind it and motes of the stream rushing past.
+func _build_stream_form(col: Color) -> Node3D:
+	var f := Node3D.new()
+	f.name = "StreamForm"
+	f.top_level = true
+	runner.add_child(f)
+	var core_m := StandardMaterial3D.new()
+	core_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	core_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	core_m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	core_m.albedo_color = Color(col.r * 0.6 + 0.4, col.g * 0.6 + 0.4, col.b * 0.6 + 0.4, 1.0)
+	var sheath_m := core_m.duplicate() as StandardMaterial3D
+	sheath_m.albedo_color = Color(col.r, col.g, col.b, 0.35)
+	for spec in [[0.22, 3.2, core_m, 0.4], [0.55, 5.5, sheath_m, 1.2]]:
+		var mi := MeshInstance3D.new()
+		var cm := CapsuleMesh.new()
+		cm.radius = spec[0]
+		cm.height = spec[1]
+		mi.mesh = cm
+		mi.rotation_degrees.x = 90
+		mi.position.z = spec[3]       # tail stretches behind (+Z is behind when looking down -Z)
+		mi.material_override = spec[2]
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		f.add_child(mi)
+	var web := OS.has_feature("web")
+	# The trail: particles left in the world as you pass.
+	var trail := CPUParticles3D.new()
+	trail.name = "Trail"
+	trail.local_coords = false
+	trail.amount = 40 if web else 120
+	trail.lifetime = 0.45
+	trail.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	trail.emission_sphere_radius = 0.35
+	trail.gravity = Vector3.ZERO
+	trail.initial_velocity_min = 0.0
+	trail.initial_velocity_max = 0.5
+	trail.scale_amount_min = 0.6
+	trail.scale_amount_max = 1.4
+	var q := QuadMesh.new()
+	q.size = Vector2(0.18, 0.18)
+	trail.mesh = q
+	var pm := StandardMaterial3D.new()
+	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	pm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	pm.albedo_color = col
+	trail.material_override = pm
+	var fade := Gradient.new()
+	fade.set_color(0, Color(1, 1, 1, 1))
+	fade.set_color(1, Color(1, 1, 1, 0))
+	trail.color_ramp = fade
+	f.add_child(trail)
+	# Motes of the stream around you: they stay put, so at speed they rush past.
+	var motes := trail.duplicate() as CPUParticles3D
+	motes.name = "Motes"
+	motes.amount = 30 if web else 90
+	motes.lifetime = 0.6
+	motes.emission_sphere_radius = 5.0
+	motes.position = Vector3(0, 0, -14.0)
+	var wm := pm.duplicate() as StandardMaterial3D
+	wm.albedo_color = Color(1, 1, 1, 0.7)
+	motes.material_override = wm
+	f.add_child(motes)
+	return f
