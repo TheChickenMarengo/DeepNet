@@ -144,6 +144,7 @@ func _physics_process(_delta: float) -> void:
 			var to_av := av.global_position - persona.global_position
 			av.move_to_point(persona.global_position + to_av.normalized() * HUNT_STANDOFF)
 		av.set_detection_radius(radius)
+		av.look_target = persona.global_position + Vector3(0, 1.2, 0) if who.is_active() and (who.state == &"hunting" or who.state == &"engaged") else Vector3.INF
 		run.report_proximity(who, who.is_active() and av.global_position.distance_to(persona.global_position) <= radius)
 
 

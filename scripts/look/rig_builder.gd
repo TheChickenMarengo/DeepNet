@@ -12,7 +12,7 @@ const OUTLINE := preload("res://shaders/persona_outline.gdshader")
 const BODY_SCRIPT := preload("res://scripts/look/rig_body.gd")
 const FLICKER := preload("res://scripts/look/hot_flicker.gd")
 const MAX_PLATES := 6
-const MAX_MESHES := 48
+const MAX_MESHES := 58      # 48 for the body and gear, 10 for the weapon (hidden outside fights)
 
 var _look: PersonaLook
 var _web := false
@@ -48,6 +48,7 @@ func _build(deck: DeckDef) -> Node3D:
 	else:
 		_punk_gear()
 	_sigil_patch()
+	_weapon()
 	if deck != null and _look.show_gear:
 		_gear_touches(deck)
 	root.set("materials", _materials)
@@ -121,6 +122,56 @@ func _leather(trim: Color) -> StandardMaterial3D:
 	m.emission = trim
 	m.emission_energy_multiplier = 0.05
 	return m
+
+
+# --- the weapon ---------------------------------------------------------------------
+
+## How the weapon sits in the right hand: the grip runs across the palm and
+## the blade points out past the thumb (tuned against the Sword_Attack clip).
+const GRIP_POS := Vector3(0.0, 0.085, 0.02)
+const GRIP_ROT := Vector3(0, 0, -90)
+const BLADE_LEN := {&"ghost": 0.95, &"punk": 0.78}
+
+
+## The persona's weapon, held in the right hand and hidden until a fight: a
+## Street ghost draws a thin glowing monoblade; a Vector punk swings a heavy
+## studded cleaver. "TrailBase" and "TrailTip" mark the edge for the swing trail.
+func _weapon() -> void:
+	var hand := _attach("DEF-hand.R", "Weapon")
+	hand.visible = false
+	var grip := Node3D.new()
+	grip.name = "Grip"
+	grip.position = GRIP_POS
+	grip.rotation_degrees = GRIP_ROT
+	hand.add_child(grip)
+	var len: float = BLADE_LEN[_look.kit]
+	var dark := _std(Color(0.05, 0.05, 0.07), 0.35, 0.7)
+	var edge := _glow(_look.accent, 6.0)
+	var body := _glow(_look.primary, 2.0)
+	# The handle sits in the fist: centred on the grip, a little behind it.
+	grip.add_child(_box(Vector3(0.035, 0.24, 0.035), Vector3(0, -0.04, 0), dark))
+	grip.add_child(_box(Vector3(0.05, 0.02, 0.05), Vector3(0, -0.16, 0), edge))
+	if _look.kit == &"ghost":
+		grip.add_child(_box(Vector3(0.11, 0.02, 0.05), Vector3(0, 0.09, 0), body))       # guard
+		var blade := _box(Vector3(0.012, len, 0.045), Vector3(0, 0.1 + len * 0.5, 0), _std(Color(0.08, 0.1, 0.14), 0.1, 0.9))
+		grip.add_child(blade)
+		grip.add_child(_box(Vector3(0.016, len * 0.98, 0.008), Vector3(0, 0.1 + len * 0.5, 0.024), edge))       # the glowing edge
+		grip.add_child(_cone(0.024, 0.09, Vector3(0, 0.1 + len + 0.04, 0.0), edge))
+	else:
+		var cleaver := _box(Vector3(0.022, len, 0.17), Vector3(0, 0.1 + len * 0.5, 0.05), _std(Color(0.12, 0.08, 0.07), 0.45, 0.6))
+		grip.add_child(cleaver)
+		grip.add_child(_box(Vector3(0.026, len, 0.012), Vector3(0, 0.1 + len * 0.5, 0.14), edge))       # the edge
+		for k in 5:
+			grip.add_child(_cone(0.018, 0.06, Vector3(0, 0.18 + k * len * 0.17, -0.05), body, Vector3(-90, 0, 0)))   # studs on the spine
+		grip.add_child(_torus(0.03, 0.045, Vector3(0, 0.02, 0), body, Vector3(1, 0.6, 1)))
+	var base := Node3D.new()
+	base.name = "TrailBase"
+	base.position = Vector3(0, 0.15, 0)
+	grip.add_child(base)
+	var tip := Node3D.new()
+	tip.name = "TrailTip"
+	tip.position = Vector3(0, 0.1 + len, 0)
+	grip.add_child(tip)
 
 
 # --- pieces ---------------------------------------------------------------------------

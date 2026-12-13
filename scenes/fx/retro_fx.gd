@@ -1,7 +1,7 @@
 class_name RetroFX
 extends CanvasLayer
 ## The "90s screen": low resolution, dither, scanlines, colour fringe, grain
-## and a slight CRT curve over everything, UI included. Settings turn it off
+## over everything, UI included (flat: no curved-screen bend). Settings turn it off
 ## or down; the web build gets a cheap version. Also desaturates the world
 ## during the encounter freeze.
 
@@ -33,7 +33,6 @@ func configure(enabled: bool, strength: float, reduce_flashes: bool, web: bool) 
 	_mat.set_shader_parameter("grain", 0.0 if reduce_flashes else 0.05)
 	_mat.set_shader_parameter("pixel_size", 1.0 if web else 2.0)
 	_mat.set_shader_parameter("aberration", 0.0 if web else 1.2)
-	_mat.set_shader_parameter("curve", 0.03 if web else 0.06)
 
 
 ## 0 = full colour, 1 = the drained look of a frozen encounter.

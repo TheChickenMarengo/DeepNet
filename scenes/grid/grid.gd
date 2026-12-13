@@ -84,6 +84,7 @@ var _markers: Array[Area3D] = []
 var _skylines := {}              # district id -> Node3D
 var _dice := Dice.new(77)
 var _packets: Array[MultiMeshInstance3D] = []
+var life: CityLife
 var _riders: Array[Node3D] = []
 var _rider_t: Array[float] = []
 var _rings: Array[Node3D] = []
@@ -156,6 +157,9 @@ func _ready() -> void:
 	_last_safe = persona.position
 	_discover(map.start)
 	_trophies_build()
+	life = CityLife.new()
+	add_child(life)
+	life.setup(self)
 	if career:
 		for line in career.news():
 			_news.push_front(line)
