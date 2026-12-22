@@ -64,10 +64,6 @@ func _build() -> void:
 			roofs.append([c + Vector3(0, h, 0), Vector2(sx, sz)])
 			block.set_meta("roof", h)
 	_links_between_roofs(roofs, trim)
-	for nid in map.nodes_in(id):
-		var k: StringName = map.node(nid).kind
-		if k == &"safehouse":
-			loiterers(map.node(nid).pos, 3)
 	LoreScenery.district_staff(self)
 
 

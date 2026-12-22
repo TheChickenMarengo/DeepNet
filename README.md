@@ -44,7 +44,8 @@ In an encounter, time freezes: pick Attack, Evade, Deceive or Jack out, and
 how many Hacking Pool dice to throw in.
 
 Settings (title screen or pause menu): psychedelic effect strength, reduce
-flashing, show dice rolls.
+flashing, show dice rolls, and how many people are on the city's streets (choose
+Low if the game runs slowly).
 
 ## Playing a build
 

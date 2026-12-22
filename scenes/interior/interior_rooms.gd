@@ -215,31 +215,6 @@ static func _look(primary: String, accent: String, kit := "ghost") -> PersonaLoo
 	return l
 
 
-## A crowd of cheap, flat avatars standing around (scenery).
-static func _crowd(s: Node3D, centre: Vector3, count: int, radius: float, seed_value: int, face := Vector3.ZERO) -> void:
-	var d := Dice.new(seed_value)
-	var web := OS.has_feature("web")
-	for i in (mini(count, 3) if web else count):
-		var l := PersonaLook.default_look()
-		l.kit = PersonaLook.KITS[d.d6() % 2]
-		l.primary = Color.from_hsv(CityKit.rand(d), 0.7, 1.0)
-		l.accent = Color.from_hsv(CityKit.rand(d), 0.7, 1.0)
-		var rig := RigBuilder.build(l.clamped().licensed(0), null, true)
-		var a := CityKit.rand(d) * TAU
-		var p := centre + Vector3(cos(a), 0, sin(a)) * (1.5 + CityKit.rand(d) * radius)
-		rig.position = p
-		var f := face if face != Vector3.ZERO else centre
-		rig.rotation.y = atan2(f.x - p.x, f.z - p.z) + (CityKit.rand(d) - 0.5) * 0.6
-		rig.add_to_group(&"avatars")
-		s.add_child(rig)
-		var ap := RigBuilder.animation_player(rig)
-		if ap:
-			var clip: String = ["Idle", "Spell_Simple_Idle", "Idle"][d.d6() % 3]
-			if ap.has_animation(clip):
-				ap.play(clip)
-				ap.seek(CityKit.rand(d) * 2.0, true)
-
-
 static func _plant(s: Node3D, pos: Vector3, col: Color) -> void:
 	CityKit.solid(s, Vector3(0.7, 0.6, 0.7), pos + Vector3(0, 0.3, 0), CityKit.dark(Color(0.08, 0.08, 0.1)))
 	Decor.holo_tree(s, pos + Vector3(0, 0.6, 0), col, 1.6, absi(hash(pos)) % 997 + 1)
@@ -394,7 +369,15 @@ static func _lounge(s: InteriorScene, nid: String) -> void:
 			beam.position = Vector3(-6.0 + k * 3.0, (size.y - 1.0) * 0.5 + 0.5, -size.z * 0.5 + 4.0)
 			beam.rotation.z = (k - 2) * 0.12
 			s.add_child(beam)
-		_crowd(s, Vector3(0, 0, 0), 14, 6.0, 77, Vector3(0, 0, -size.z * 0.5))
+		# The dance floor: packed at the front, loose at the back.
+		var floor_spots: Array[Dictionary] = []
+		var jitter := Dice.new(77)
+		for p in [Vector2(-1.2, -6.6), Vector2(2.4, -6.8), Vector2(-4.4, -6.4), Vector2(0.7, -4.9), Vector2(5.6, -6.2), Vector2(-3.0, -4.7),
+				Vector2(3.6, -4.6), Vector2(-6.2, -4.4), Vector2(1.6, -3.0), Vector2(-1.6, -2.8), Vector2(5.2, -2.2), Vector2(-4.6, -1.2),
+				Vector2(2.8, 0.8), Vector2(-1.4, 1.6)]:
+			var at := Vector3(p.x + (CityKit.rand(jitter) - 0.5) * 0.6, 0, p.y + (CityKit.rand(jitter) - 0.5) * 0.5)
+			floor_spots.append({"pos": at, "face": Vector3(at.x * 0.6, 0, -size.z * 0.5), "act": &"dance"})
+		IndoorCrowd.add(s, floor_spots, 77)
 	elif karaoke:
 		# Private karaoke booths along the back, each with a lit screen.
 		for k in 4:
@@ -419,6 +402,15 @@ static func _lounge(s: InteriorScene, nid: String) -> void:
 		_sofa(s, Vector3(-6, 0, 6), 0.0, col)
 		_sofa(s, Vector3(-6, 0, 9), PI, col)
 		_table(s, Vector3(-6, 0, 7.5), col)
+	if ghost:
+		IndoorCrowd.add(s, [{"pos": Vector3(-4, 0, 0), "face": Vector3(-4, 0, -9), "act": &"watch"},
+			{"pos": Vector3(5.5, 0, -9), "face": Vector3(0, 0, 0), "act": &"watch"}], 23)
+	elif not concert:
+		# A pair on a sofa and three people deep in conversation.
+		var guests := IndoorCrowd.seats(Vector3(-3, 0, -size.z * 0.5 + 3.8), PI, [-0.6, 0.6], &"sit_talk") if karaoke \
+			else IndoorCrowd.seats(Vector3(size.x * 0.5 - 2.0, 0, -1.0), -PI * 0.5, [-0.7, 0.7], &"sit_talk")
+		guests.append_array(IndoorCrowd.ring(Vector3(-3.5, 0, -2.5), 1.0, [80, 200, 320], &"talk"))
+		IndoorCrowd.add(s, guests, absi(hash(nid)) % 997 + 1)
 	_plant(s, Vector3(size.x * 0.5 - 1.5, 0, size.z * 0.5 - 2.0), col.lightened(0.2))
 	_plant(s, Vector3(-size.x * 0.5 + 1.5, 0, size.z * 0.5 - 2.0), col.lightened(0.2))
 	# The regulars, spread around the room.
@@ -477,7 +469,16 @@ static func _bazaar(s: InteriorScene, nid: String) -> void:
 		else:
 			NetTouches.assistant(s, pos, cl[0], cl[1])
 			s.add_use(pos + Vector3(0, 1, 0), {"kind": "talk", "room": "assistant", "handle": cl[0], "label": cl[0]})
-	_crowd(s, Vector3(0, 0, 3), 8, 9.0, 31)
+	# Shoppers drift from stall to stall, crossing between the rows.
+	var looks: Array = []
+	for k in 6:
+		var at := Vector3(-10.0 + (k % 3) * 10.0, 0, -7.0 + (k / 3) * 9.0)
+		for sd in [-1.0, 1.0]:
+			looks.append({"pos": at + Vector3(sd * 1.8, 0, 2.9), "face": at})
+	var shoppers: Array[Dictionary] = []
+	for k in [7, 0, 9, 4, 11, 2, 6, 5]:
+		shoppers.append({"pos": looks[k].pos, "face": looks[k].face, "act": &"browse", "stops": looks, "gaps": [-5.0, 5.0]})
+	IndoorCrowd.add(s, shoppers, 31)
 
 
 ## The Harbour Exchange: a trading floor of tickers, the program counter.
@@ -496,7 +497,11 @@ static func _exchange(s: InteriorScene) -> void:
 		var p := Vector3(-9 + k * 6, 0, 4)
 		CityKit.solid(s, Vector3(3.5, 0.9, 1.5), p + Vector3(0, 0.45, 0), CityKit.dark(Color(0.06, 0.06, 0.07)))
 		_screen(s, p + Vector3(0, 1.5, -0.5), 0.0, 2.6, 0.9, col, "▲▼▲▲▼ %d.%02d" % [100 + k * 37, k * 13 % 100], 24)
-	_crowd(s, Vector3(0, 0, 6), 6, 7.0, 55, Vector3(0, 0, 0))
+	var traders: Array[Dictionary] = [{"pos": Vector3(-5.5, 0, -1.2), "face": Vector3(-7, 0, -12), "act": &"watch"},
+		{"pos": Vector3(6.0, 0, -0.8), "face": Vector3(8, 0, -12), "act": &"watch"},
+		{"pos": Vector3(-7.0, 0, -0.4), "face": Vector3(-8, 0, -12), "act": &"watch"}]
+	traders.append_array(IndoorCrowd.ring(Vector3(6.0, 0, 7.5), 1.0, [30, 150, 270], &"talk"))
+	IndoorCrowd.add(s, traders, 55)
 
 
 ## The Broker's office: dim, a desk, files glowing in the dark.
@@ -537,20 +542,16 @@ static func _arena(s: InteriorScene) -> void:
 		CityKit.solid(s, Vector3(r * 2.0, 1.0, 1.6), Vector3(0, y, -3 - r), CityKit.dark(Color(0.06, 0.05, 0.05)))
 		for sd in [-1.0, 1.0]:
 			CityKit.solid(s, Vector3(1.6, 1.0, r * 1.6), Vector3(sd * r, y, -3), CityKit.dark(Color(0.06, 0.05, 0.05)))
-	_crowd(s, Vector3(0, 1.0, -15.5), 8, 5.0, 91, Vector3(0, 0, -3))
-	_crowd(s, Vector3(-11.5, 1.0, -3), 5, 3.0, 92, Vector3(0, 0, -3))
-	# The fight: a runner hologram and an IC shape facing off.
-	var fighter := RigBuilder.build(_look("#4cf2ff", "#ffffff", "punk").clamped(), null, true)
-	fighter.position = Vector3(-2.5, 0, -3)
-	fighter.rotation.y = PI * 0.5
-	s.add_child(fighter)
-	var ic := MeshInstance3D.new()
-	var pm := PrismMesh.new()
-	pm.size = Vector3(1.4, 2.4, 1.4)
-	ic.mesh = pm
-	ic.material_override = CityKit.emissive(Color(1.0, 0.2, 0.25), 3.0)
-	ic.position = Vector3(2.5, 1.2, -3)
-	s.add_child(ic)
+	# The crowd in the stands, on their feet, facing the pit.
+	var pit_at := Vector3(0, 0, -3)
+	var fans: Array[Dictionary] = []
+	for p in [Vector3(-2.2, 1, -13), Vector3(2.6, 1, -13), Vector3(-10, 1, -5), Vector3(10, 1, -4.2), Vector3(0.4, 2, -15.5), Vector3(-6.4, 1, -13),
+			Vector3(6.8, 1, -13), Vector3(-10, 1, -1.8), Vector3(10, 1, -7.4), Vector3(-4.2, 2, -15.5), Vector3(4.8, 2, -15.5), Vector3(-12.5, 2, -3.4),
+			Vector3(12.5, 2, -5.6)]:
+		fans.append({"pos": p, "face": Vector3(pit_at.x, p.y, pit_at.z), "act": &"watch"})
+	var crowd := IndoorCrowd.add(s, fans, 91)
+	# The fight: a runner hologram and an IC trading blows.
+	ArenaFight.add(s, pit_at, _look("#4cf2ff", "#ffffff", "punk")).crowd = crowd
 	_screen(s, Vector3(0, 9.0, -16.9), 0.0, 16.0, 4.0, col, "LIVE // NEXT FIGHT · ODDS EVEN · BETS AT THE WINDOW", 48)
 	CityKit.solid(s, Vector3(4, 1.2, 1.2), Vector3(12, 0.6, 9), CityKit.dark())
 	_screen(s, Vector3(12, 2.4, 8.4), 0.0, 4.0, 1.4, col, "BETTING WINDOW", 40)
@@ -583,8 +584,11 @@ static func _casino(s: InteriorScene) -> void:
 		s.add_child(t)
 		CityKit.prop(s, Vector3(3.8, 0.05, 0.05), p + Vector3(0, 0.92, 0), CityKit.emissive(col, 2.0))
 		s.add_use(p + Vector3(0, 1, 2.4), {"kind": "panel", "panel": "casino", "label": "Overflow table %d" % (k + 1)})
-	_crowd(s, Vector3(-8, 0, -6), 4, 2.5, 13, Vector3(-8, 0, -6))
-	_crowd(s, Vector3(8, 0, 3), 4, 2.5, 14, Vector3(8, 0, 3))
+	# Players round two of the tables, and three high rollers talking business.
+	var players := IndoorCrowd.ring(Vector3(8, 0, 3), 2.3, [-50, -130, 5, 175], &"play")
+	players.append_array(IndoorCrowd.ring(Vector3(-8, 0, -6), 2.3, [-60, -120, 0, 180], &"play"))
+	players.append_array(IndoorCrowd.seats(Vector3(10, 0, -12.5), 0.0, [-1.2, 0.0, 1.2], &"sit_talk"))
+	IndoorCrowd.add(s, players, 13)
 	# The high rollers' corner, behind a curtain of light.
 	var curtain := MeshInstance3D.new()
 	var q := QuadMesh.new()
@@ -594,7 +598,6 @@ static func _casino(s: InteriorScene) -> void:
 	curtain.position = Vector3(10, 3, -10)
 	s.add_child(curtain)
 	_sofa(s, Vector3(10, 0, -12.5), 0.0, Color(1.0, 0.8, 0.4), 4.0)
-	_crowd(s, Vector3(10, 0, -12.0), 3, 1.5, 15, Vector3(10, 0, -10))
 	s.add_use(Vector3(10, 1, -8.6), {"kind": "panel", "panel": "casino", "label": "High rollers' corner"})
 	_person(s, Vector3(0, 0, 9), Vector3(0, 0, 14), _look("#ff8ad8", "#ffffff", "punk"), {"kind": "panel", "panel": "casino", "label": "Hostess"})
 
@@ -612,4 +615,8 @@ static func _arcade(s: InteriorScene) -> void:
 			CityKit.prop(s, Vector3(1.62, 0.06, 1.22), p + Vector3(0, 2.4, 0), CityKit.emissive(c, 2.5))
 			if k == 0:
 				s.add_use(p + Vector3(0, 1, 1.6), {"kind": "panel", "panel": "arcade", "label": "ICEBREAKER cabinet %d" % (row + 1)})
-	_crowd(s, Vector3(0, 0, 2), 6, 6.0, 41, Vector3(0, 0, -6))
+	var players: Array[Dictionary] = []
+	for at in [Vector2(2, 1), Vector2(4, 1), Vector2(1, 0), Vector2(3, 0), Vector2(1, 1), Vector2(4, 0)]:
+		var p := Vector3(-8 + at.x * 4, 0, -6 + at.y * 8)
+		players.append({"pos": p + Vector3(0, 0, 1.3), "face": p, "act": &"play"})
+	IndoorCrowd.add(s, players, 41)

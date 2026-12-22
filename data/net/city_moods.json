@@ -1,0 +1,11 @@
+{
+	"core": {"crowd": 0.8, "pace": 1.25, "walk_clip": "Walk_Formal_Loop",
+		"acts": {"walk": 5, "look": 1, "talk": 1, "queue": 4, "ride": 2, "inside": 2, "work": 0, "dance": 0}},
+	"sprawl": {"crowd": 0.9, "pace": 0.9, "walk_clip": "Walk_Loop",
+		"acts": {"walk": 3, "look": 2, "talk": 5, "queue": 2, "ride": 1, "inside": 2, "work": 2, "dance": 0}},
+	"harbour": {"crowd": 0.7, "pace": 1.0, "walk_clip": "Walk_Loop", "cargo": 0.35,
+		"acts": {"walk": 3, "look": 1, "talk": 1, "queue": 0, "ride": 2, "inside": 2, "work": 5, "dance": 0}},
+	"strip": {"crowd": 1.0, "pace": 0.85, "walk_clip": "Walk_Loop",
+		"acts": {"walk": 4, "look": 2, "talk": 4, "queue": 0, "ride": 2, "inside": 4, "work": 0, "dance": 3}},
+	"deadzone": {"crowd": 0, "pace": 1.0, "walk_clip": "Walk_Loop", "lone_figure": true, "acts": {}}
+}

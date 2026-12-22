@@ -34,7 +34,6 @@ func _build() -> void:
 		_tile(target + (Vector3(0, 0, 4) if gate else Vector3.ZERO), Vector2(24, 26) if gate else Vector2(16, 16), slab, edge)
 	_debris(dim)
 	_pylons(edge)
-	loiterers(map.node(landing).pos + Vector3(0, 0, -8), 2)
 	LoreScenery.wire_saint(self, Vector3(0, 45, -1060))
 
 

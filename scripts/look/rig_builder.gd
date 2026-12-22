@@ -6,8 +6,10 @@ extends RefCounted
 ## On the web build every shader falls back to a plain material.
 
 const RIG := preload("res://assets/characters/ual/ual_standard.glb")
+const CROWD_BODY := preload("res://assets/characters/citizen_body.res")     # tools/build_citizen_mesh.gd
 const GHOST := preload("res://shaders/persona_ghost.gdshader")
 const PUNK := preload("res://shaders/persona_punk.gdshader")
+const CITIZEN := preload("res://shaders/citizen.gdshader")
 const OUTLINE := preload("res://shaders/persona_outline.gdshader")
 const BODY_SCRIPT := preload("res://scripts/look/rig_body.gd")
 const FLICKER := preload("res://scripts/look/hot_flicker.gd")
@@ -30,6 +32,119 @@ static func build(look: PersonaLook, deck: DeckDef = null, web := false) -> Node
 static func animation_player(rig: Node) -> AnimationPlayer:
 	var found := rig.find_children("*", "AnimationPlayer", true, false)
 	return found[0] if not found.is_empty() else null
+
+
+# --- citizens: cheap bodies for crowds ------------------------------------------------
+
+## A simple-suited body with a few pieces of gear, for the city's crowds (one
+## mesh; no weapon or sigil). Colour it with dress_citizen.
+static func build_citizen(kit: StringName) -> Node3D:
+	var b := RigBuilder.new()
+	b._look = PersonaLook.default_look()
+	b._look.kit = kit
+	b._look.options = PersonaLook.default_options(kit)
+	b._look = b._look.clamped()
+	b._web = true
+	var root := Node3D.new()
+	root.name = "Citizen"
+	var body: Node3D = RIG.instantiate()
+	body.name = "Body"
+	root.add_child(body)
+	b._skel = body.find_children("*", "Skeleton3D", true, false)[0]
+	var suit := ShaderMaterial.new()
+	suit.shader = CITIZEN
+	var skin: MeshInstance3D = body.find_children("*", "MeshInstance3D", true, false)[0]
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.albedo_color = Color.WHITE
+	var cloth := ShaderMaterial.new()
+	cloth.shader = CITIZEN
+	if kit == &"ghost":
+		b._attach("DEF-head", "Visor").add_child(b._box(Vector3(0.2, 0.045, 0.06), Vector3(0, 0.09, 0.09), glow))
+		var chest := b._attach("DEF-spine.003", "Coat")
+		chest.add_child(b._box(Vector3(0.4, 0.42, 0.04), Vector3(0, 0, -0.15), cloth))
+		chest.add_child(b._box(Vector3(0.02, 0.42, 0.045), Vector3(0, 0, -0.152), glow))
+		for side in ["L", "R"]:
+			b._attach("DEF-thigh.%s" % side, "Tail%s" % side).add_child(b._box(Vector3(0.2, 0.34, 0.025), Vector3(0, 0.15, 0.12), cloth, Vector3(9, 0, 0)))
+	else:
+		var crest := b._attach("DEF-head", "Crest")
+		for i in 3:
+			crest.add_child(b._cone(0.035, 0.2, Vector3(0, 0.27, 0.06 - i * 0.07), glow, Vector3(-10 - i * 12, 0, 0)))
+		b._attach("DEF-spine.003", "Collar").add_child(b._torus(0.09, 0.13, Vector3(0, 0.27, 0), cloth, Vector3.ONE, 12))
+		b._attach("DEF-hips", "Belt").add_child(b._torus(0.15, 0.175, Vector3(0, 0.08, 0), glow, Vector3(1, 1, 0.75), 12))
+	if not _crowd_meshes.has(kit):
+		_crowd_meshes[kit] = b._fuse(skin, [suit, glow, cloth])
+	else:
+		b._drop_gear()
+	skin.mesh = _crowd_meshes[kit]
+	for i in 3:
+		skin.set_surface_override_material(i, [suit, glow, cloth][i])
+	root.set_meta("suit", suit)
+	root.set_meta("glow", glow)
+	root.set_meta("cloth", cloth)
+	return root
+
+
+## Body and gear as one skinned mesh per kit (three surfaces: suit, glow,
+## cloth), so a person is three draws instead of a dozen nodes.
+static var _crowd_meshes := {}
+
+
+func _drop_gear() -> void:
+	for at in _skel.find_children("*", "BoneAttachment3D", false, false):
+		_skel.remove_child(at)
+		at.free()
+
+
+func _fuse(skin: MeshInstance3D, mats: Array) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, CROWD_BODY.surface_get_arrays(0))
+	var binds := {}
+	for i in skin.skin.get_bind_count():
+		var n := String(skin.skin.get_bind_name(i))
+		binds[n if n != "" else _skel.get_bone_name(skin.skin.get_bind_bone(i))] = i
+	for mat in mats.slice(1):
+		var v := PackedVector3Array()
+		var nrm := PackedVector3Array()
+		var bones := PackedInt32Array()
+		var weights := PackedFloat32Array()
+		var idx := PackedInt32Array()
+		for at in _skel.find_children("*", "BoneAttachment3D", false, false):
+			var bind: int = binds[at.bone_name]
+			# Where the bone is when the mesh is unposed.
+			var rest: Transform3D = skin.skin.get_bind_pose(bind).affine_inverse()
+			for mi in at.get_children():
+				if not (mi is MeshInstance3D) or mi.material_override != mat:
+					continue
+				var x: Transform3D = rest * mi.transform
+				var a: Array = mi.mesh.surface_get_arrays(0)
+				var first := v.size()
+				for p in a[Mesh.ARRAY_VERTEX]:
+					v.append(x * p)
+					bones.append_array([bind, 0, 0, 0])
+					weights.append_array([1.0, 0.0, 0.0, 0.0])
+				for q in a[Mesh.ARRAY_NORMAL]:
+					nrm.append((x.basis * q).normalized())
+				for i in a[Mesh.ARRAY_INDEX]:
+					idx.append(first + i)
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = v
+		arrays[Mesh.ARRAY_NORMAL] = nrm
+		arrays[Mesh.ARRAY_BONES] = bones
+		arrays[Mesh.ARRAY_WEIGHTS] = weights
+		arrays[Mesh.ARRAY_INDEX] = idx
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	out.custom_aabb = CROWD_BODY.custom_aabb
+	_drop_gear()
+	return out
+
+
+## Recolours a citizen's body for whoever is wearing it now.
+static func dress_citizen(rig: Node3D, primary: Color, accent: Color) -> void:
+	(rig.get_meta("suit") as ShaderMaterial).set_shader_parameter("color", primary)
+	(rig.get_meta("glow") as StandardMaterial3D).albedo_color = accent.lightened(0.25)
+	(rig.get_meta("cloth") as ShaderMaterial).set_shader_parameter("color", accent.darkened(0.4))
 
 
 func _build(deck: DeckDef) -> Node3D:
@@ -209,9 +324,12 @@ func _cone(radius: float, height: float, pos: Vector3, mat: Material, rot := Vec
 	return mi
 
 
-func _torus(inner: float, outer: float, pos: Vector3, mat: Material, scale := Vector3.ONE) -> MeshInstance3D:
+func _torus(inner: float, outer: float, pos: Vector3, mat: Material, scale := Vector3.ONE, rings := 64) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var tm := TorusMesh.new()
+	if rings < 64:
+		tm.rings = rings
+		tm.ring_segments = 6
 	tm.inner_radius = inner
 	tm.outer_radius = outer
 	mi.mesh = tm

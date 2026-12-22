@@ -1,6 +1,6 @@
 class_name SettingsPanel
 extends VBoxContainer
-## Flood strength, flash reduction, show dice.
+## Player options: effects, screen look, crowds, fights and sound.
 
 @onready var _settings: Node = SettingsAccess.of(self)
 
@@ -61,6 +61,15 @@ func _ready() -> void:
 	bls.custom_minimum_size = Vector2(280, 32)
 	bls.value_changed.connect(func(v): _settings.blur_strength = v / 100.0; _settings.save_settings())
 	add_child(bls)
+	add_child(ThemeUtil.label("Crowds in the city", 14))
+	var cd := OptionButton.new()
+	cd.name = "CrowdDensity"
+	cd.add_item("Low (faster)", 0)
+	cd.add_item("Normal", 1)
+	cd.add_item("High", 2)
+	cd.select(cd.get_item_index(_settings.crowd_density))
+	cd.item_selected.connect(func(i): _settings.crowd_density = cd.get_item_id(i); _settings.save_settings())
+	add_child(cd)
 	add_child(ThemeUtil.label("Fight animations", 14))
 	var bs := OptionButton.new()
 	bs.name = "BattleSpeed"

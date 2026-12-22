@@ -21,7 +21,7 @@ func test_everything_is_built():
 	assert_gt(life.horizon.multimesh.instance_count, 50, "a megacity on the horizon")
 	assert_gt(life.lanes.size(), 2, "sky traffic")
 	assert_gt(life.leviathans.size(), 0, "something huge in the sky")
-	assert_gt(life.crowds.size(), 2, "people in the districts")
+	assert_gt(life.sim.citizens.size(), 20, "people in the district")
 	assert_eq(g.persona.camera.far, CityLife.CAMERA_FAR, "you can see the horizon")
 
 
@@ -50,11 +50,38 @@ func test_things_move():
 	assert_gt(head.global_position.distance_to(h0), 1.0, "leviathans swim")
 
 
-func test_crowds_stay_out_of_buildings():
+## Walks every district's people about for two minutes, checking them against
+## the real walls.
+func test_people_stay_out_of_buildings():
 	var g := _grid()
-	await wait_process_frames(2)
-	for crowd in g.life.crowds:
-		for w in crowd.walkers:
-			if not (w.arc as Array).is_empty():
-				for a in [w.arc[0], w.arc[1]]:
-					assert_gt(sin(a), 0.0, "walk-in nodes: people stay in front of the door")
+	g.set_process(false)
+	g.set_physics_process(false)
+	g.life.set_process(false)
+	await wait_physics_frames(1)
+	var space := g.get_world_3d().direct_space_state
+	var ball := SphereShape3D.new()
+	ball.radius = 0.2
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = ball
+	q.exclude = [g.persona.get_rid()]
+	for did in [&"core", &"sprawl", &"harbour", &"strip"]:
+		g._ensure_district(did)
+		await wait_physics_frames(3)
+		var streets := StreetMap.create(g.map, did)
+		var sim := CitizenSim.create(streets, CitizenSim.mood(did), 80, 5)
+		var you := streets.at(streets.stops[0]) + Vector3(0, 0, 12)
+		sim.seed_mid_activity(you)
+		var inside := {}
+		var looked := 0
+		for i in 120:
+			for k in 10:
+				sim.advance(0.1, you)
+			for c in sim.citizens:
+				if not c.seen() or c.act in [CitizenSim.Act.RIDE, CitizenSim.Act.INSIDE]:
+					continue
+				looked += 1
+				q.transform.origin = c.pos + Vector3.UP
+				for hit in space.intersect_shape(q, 1):
+					inside[str(c.pos.snappedf(1.0))] = "%s: %s in %s" % [CitizenSim.Act.find_key(c.act), c.pos.snappedf(0.1), hit.collider.get_path()]
+		assert_gt(looked, 3000)
+		assert_eq(inside.size(), 0, "%s: %s" % [did, "; ".join(inside.values().slice(0, 4))])
