@@ -188,6 +188,14 @@ func test_intel_panel_builds_and_sells():
 	assert_string_contains(p.status.text, "Sold")
 
 
+func test_intel_job_is_the_same_every_time_you_look():
+	# Known answer: any order but the gates' spelling picks someone else.
+	var names := {}
+	for i in 5:
+		names[JobBoard.intel_job(c).id] = true
+	assert_eq(names.keys(), [&"dirt_hugo_brandt_0"])
+
+
 func test_intel_job_dirt_is_the_objective():
 	var j := JobBoard.intel_job(c)
 	assert_not_null(j)

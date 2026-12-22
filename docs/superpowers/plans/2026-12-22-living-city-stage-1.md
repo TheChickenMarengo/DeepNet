@@ -239,7 +239,7 @@ Replace every `_crowd()` call, then delete `_crowd()`:
 - [x] **Step 4: Fresh review** of the whole branch by one reviewer, then fix what it finds.
 - [x] **Step 5: Run** `tools/test.sh`. Expected: all PASS.
 - [x] **Step 6: Update docs:** a "Built" line under Stage 1 in the spec, and the new setting in `README.md`.
-- [ ] **Step 7: Publish** new Windows, macOS and Linux builds to the `builds` branch, and give the owner the links with a short plain-language list of what to look for. Say that real smoothness still needs judging on their PC.
+- [x] **Step 7: Publish** new Windows, macOS and Linux builds to the `builds` branch, and give the owner the links with a short plain-language list of what to look for. Say that real smoothness still needs judging on their PC.
 
 ## Frame times
 

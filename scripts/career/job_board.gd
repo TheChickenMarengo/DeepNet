@@ -78,7 +78,9 @@ static func intel_job(career: Career) -> JobDef:
 	var dice := Dice.new(5000 + career.runs * 13)
 	var hs := hosts()
 	var gates := hs.keys()
-	gates.sort()
+	# By spelling: StringNames on their own sort by memory address, so the job
+	# could change between two looks at the board.
+	gates.sort_custom(func(a, b): return String(a) < String(b))
 	var choices := []
 	for nid in gates:
 		var h: HostDef = hs[nid]
