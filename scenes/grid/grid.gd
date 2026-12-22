@@ -45,6 +45,10 @@ const HIGHWAY_SPECS := [
 	{"color": Color(0.71, 1.0, 0.42), "to": &"deadzone", "points": [Vector3(-24, 3.0, -16), Vector3(-90, 40, -200), Vector3(-110, 55, -500), Vector3(-60, 40, -800), Vector3(0, 3.0, -905)]},
 ]
 const TAP_COOLDOWN := 20.0
+## Walk-in buildings: how far behind their node the front wall (and door) stands.
+const FACADE_FRONT := 4.0
+## Launch pads sit this far under the end of their rail.
+const PAD_DROP := 2.92
 const CACHE_PROGRAMS := [&"blink", &"gravity", &"wallwalker", &"railrider"]
 const NEWS := [
 	"MARKETS // Kessler-Mori stock up 3% on rumours of a data-vault upgrade",
@@ -887,14 +891,14 @@ func _facade(area: Area3D, n: Dictionary, color: Color) -> String:
 	var sz: Vector3 = FACADE_SIZES.get(kind, Vector3(16, 9, 12))
 	var c: Color = {&"arena": Color(1.0, 0.4, 0.3), &"casino": Color(0.75, 0.3, 1.0), &"arcade": Color(0.4, 1.0, 1.0),
 		&"bazaar": Color(1.0, 0.85, 0.4), &"safehouse": Color(1.0, 0.65, 0.3), &"broker": Color(0.85, 0.6, 1.0)}.get(kind, color)
-	var back := Vector3(0, 0, -4.0 - sz.z * 0.5)
+	var back := Vector3(0, 0, -FACADE_FRONT - sz.z * 0.5)
 	var wall := CityKit.dark(Color(0.05, 0.05, 0.07), 0.4, 0.5)
 	# The block, split round a doorway so the door glows in the front face.
 	CityKit.solid(area, Vector3(sz.x, sz.y, sz.z - 0.6), back + Vector3(0, sz.y * 0.5, -0.3), wall)
 	var door := CityKit.emissive(Color(0.4, 1.0, 0.9), 3.0)
 	for sd in [-1.0, 1.0]:
-		CityKit.prop(area, Vector3(0.3, 4.2, 0.4), Vector3(sd * 2.2, 2.1, -4.0), door)
-	CityKit.prop(area, Vector3(4.7, 0.3, 0.4), Vector3(0, 4.2, -4.0), door)
+		CityKit.prop(area, Vector3(0.3, 4.2, 0.4), Vector3(sd * 2.2, 2.1, -FACADE_FRONT), door)
+	CityKit.prop(area, Vector3(4.7, 0.3, 0.4), Vector3(0, 4.2, -FACADE_FRONT), door)
 	var veil := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(4.1, 4.0)
@@ -975,7 +979,7 @@ func _launch_pad(rail_point: Vector3, color: Color, text: String) -> void:
 	cm.bottom_radius = 2.4
 	cm.height = 0.15
 	pad.mesh = cm
-	pad.position = Vector3(rail_point.x, rail_point.y - 2.92, rail_point.z)
+	pad.position = Vector3(rail_point.x, rail_point.y - PAD_DROP, rail_point.z)
 	pad.material_override = CityKit.emissive(color, 3.0)
 	add_child(pad)
 	var label := Label3D.new()
