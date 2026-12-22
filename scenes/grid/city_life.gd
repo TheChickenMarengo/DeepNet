@@ -7,7 +7,8 @@ extends Node3D
 ##   Sky traffic: streams of glowing craft looping between the districts.
 ##   Data leviathans: colossal glowing creatures swimming slowly overhead,
 ##   visible from everywhere.
-##   Crowds: avatars milling around every public node.
+##   People: the citizens of the district you're in (CitizenSim), walking,
+##   queueing, talking, riding the streams and logging on and off.
 ## The web build gets a lighter version of each.
 
 const HORIZON_SHADER := preload("res://shaders/horizon_tower.gdshader")
@@ -15,7 +16,11 @@ const CENTER := Vector3(0, 0, -150)
 const RING_MIN := 2100.0
 const RING_MAX := 3400.0
 const CAMERA_FAR := 6500.0
-const CROWD_RANGE := 520.0     # only nearby crowds walk
+const CITIZENS := 120          # in a busy district, before its own mood and the density setting
+const CITIZENS_WEB := 40
+const POOL := 24               # animated bodies on the street at once
+const POOL_WEB := 8
+const JUMP := 60.0             # move this far in one frame and you've fast travelled
 const LANE_COLORS := [Color(0.3, 0.95, 1.0), Color(1.0, 0.35, 0.7), Color(1.0, 0.8, 0.3), Color(0.6, 1.0, 0.5), Color(0.75, 0.5, 1.0)]
 
 var grid: Grid
@@ -24,7 +29,13 @@ var _dice := Dice.new(4242)
 var _t := 0.0
 var lanes: Array = []          # {points: PackedVector3Array, mm: MultiMesh, speed, offsets: PackedFloat32Array, length}
 var leviathans: Array = []     # {segments: Array[Node3D], radius, height, speed, phase}
-var crowds: Array = []         # {mm_body, mm_head, center: Vector3, walkers: Array}
+var sim: CitizenSim            # the people of the district you're in
+var sim_district: StringName = &""
+var crowd: CrowdRenderer
+var _settings: Node
+var _density := 1
+var _visits := 0
+var _last_me := Vector3.ZERO
 var horizon: MultiMeshInstance3D
 var towers: PackedVector3Array = []     # where each horizon tower stands (its base centre)
 var beacons: MultiMeshInstance3D
@@ -39,7 +50,7 @@ func setup(g: Grid) -> void:
 	_horizon()
 	_traffic()
 	_leviathans()
-	_crowds()
+	_people()
 
 
 func r() -> float:
@@ -271,116 +282,71 @@ func _tick_leviathans() -> void:
 					c.rotation.z = sin(_t * 1.4 + i) * 0.3
 
 
-# --- crowds ---------------------------------------------------------------------------
+# --- people ---------------------------------------------------------------------------
 
-func _crowds() -> void:
-	var per_node := 3 if web else 9
-	var body := CapsuleMesh.new()
-	body.radius = 0.26
-	body.height = 1.6
-	body.radial_segments = 6
-	body.rings = 2
-	var head := SphereMesh.new()
-	head.radius = 0.17
-	head.height = 0.34
-	head.radial_segments = 8
-	head.rings = 4
-	# Bodies: dark suits whose seams glow in each avatar's colour.
-	var bsh := Shader.new()
-	bsh.code = """shader_type spatial;
-varying vec3 lp;
-void vertex() { lp = VERTEX; }
-void fragment() {
-	ALBEDO = vec3(0.05, 0.05, 0.07);
-	ROUGHNESS = 0.4;
-	float seam = step(0.9, fract(lp.y * 3.0)) + step(0.92, fract(atan(lp.x, lp.z) * 0.95));
-	float rim = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.0);
-	EMISSION = COLOR.rgb * (seam * 2.5 + rim * 1.6);
-}
-"""
-	var bmat := ShaderMaterial.new()
-	bmat.shader = bsh
-	var hsh := Shader.new()
-	hsh.code = "shader_type spatial;\nrender_mode unshaded;\nvoid fragment() { ALBEDO = COLOR.rgb * 3.0; }\n"
-	var hmat := ShaderMaterial.new()
-	hmat.shader = hsh
-	for did in grid.map.districts:
-		if did == &"deadzone":
-			continue           # nobody strolls in the ruins
-		var walkers := []
-		for nid in grid.map.nodes_in(did):
-			var n: Dictionary = grid.map.node(nid)
-			if n.kind == &"gate" or (n.pos as Vector3).y > 1.0:
-				continue
-			# Walk-in buildings stand behind their node: there, people pace along the front.
-			var front := InteriorScene.enterable(n.kind)
-			for k in per_node:
-				walkers.append({"c": n.pos, "r": 9.0 + r() * 10.0, "s": r() * TAU, "w": (0.08 + r() * 0.1) * (1.0 if r() < 0.5 else -1.0),
-					"arc": [PI * 0.12, PI * 0.88] if front else [], "col": Color.from_hsv(r(), 0.7, 1.0), "a": 0.0})
-		if walkers.is_empty():
-			continue
-		var mb := MultiMesh.new()
-		mb.transform_format = MultiMesh.TRANSFORM_3D
-		mb.use_colors = true
-		mb.mesh = body
-		mb.instance_count = walkers.size()
-		var mh := MultiMesh.new()
-		mh.transform_format = MultiMesh.TRANSFORM_3D
-		mh.use_colors = true
-		mh.mesh = head
-		mh.instance_count = walkers.size()
-		for i in walkers.size():
-			mb.set_instance_color(i, walkers[i].col)
-			mh.set_instance_color(i, walkers[i].col)
-		for pair in [[mb, bmat, "Bodies"], [mh, hmat, "Heads"]]:
-			var mmi := MultiMeshInstance3D.new()
-			mmi.name = "Crowd_%s_%s" % [did, pair[2]]
-			mmi.multimesh = pair[0]
-			mmi.material_override = pair[1]
-			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(mmi)
-		var c := {"mb": mb, "mh": mh, "center": grid.map.district(did).center, "walkers": walkers}
-		crowds.append(c)
-		_place_crowd(c, 0.0)
+func _people() -> void:
+	_settings = SettingsAccess.of(self)
+	_density = _settings.crowd_density
+	_settings.changed.connect(_settings_changed)
+	_crowd_build()
 
 
-func _place_crowd(c: Dictionary, delta: float) -> void:
-	var mb: MultiMesh = c.mb
-	var mh: MultiMesh = c.mh
-	var walkers: Array = c.walkers
-	for i in walkers.size():
-		var w: Dictionary = walkers[i]
-		w.s = float(w.s) + float(w.w) * delta
-		var heading := signf(w.w)
-		if (w.arc as Array).is_empty():
-			w.a = w.s
-		else:
-			# Back and forth along the arc (s is a phase; the walker turns at each end).
-			var span: float = w.arc[1] - w.arc[0]
-			var k := 0.5 + 0.5 * sin(float(w.s) * 2.0)
-			w.a = float(w.arc[0]) + span * k
-			heading *= signf(cos(float(w.s) * 2.0)) if absf(cos(float(w.s) * 2.0)) > 0.01 else 1.0
-		var p: Vector3 = w.c + Vector3(cos(w.a) * w.r, 0, sin(w.a) * w.r)
-		var tangent := Vector3(-sin(w.a), 0, cos(w.a)) * heading
-		var b := Basis.looking_at(tangent, Vector3.UP)
-		var bob := absf(sin(_t * 7.0 + i)) * 0.06
-		mb.set_instance_transform(i, Transform3D(b, p + Vector3(0, 0.8 + bob, 0)))
-		mh.set_instance_transform(i, Transform3D(b, p + Vector3(0, 1.78 + bob, 0)))
+func _crowd_build() -> void:
+	var share := density_share(_density, web)
+	crowd = CrowdRenderer.new()
+	add_child(crowd)
+	crowd.setup(roundi((POOL_WEB if web else POOL) * share))
+	crowd.plain = _settings.reduce_flashes
+	sim = null
+	sim_district = &""
 
 
-func _tick_crowds(delta: float) -> void:
+## How much of the normal crowd to show. High is for desktops.
+static func density_share(density: int, on_web: bool) -> float:
+	return [0.5, 1.0, 1.0 if on_web else 1.4][clampi(density, 0, 2)]
+
+
+func _settings_changed() -> void:
+	if crowd == null:
+		return
+	crowd.plain = _settings.reduce_flashes
+	if _settings.crowd_density != _density:
+		_density = _settings.crowd_density
+		crowd.show_sim(null)
+		remove_child(crowd)
+		crowd.free()
+		_crowd_build()
+
+
+## Only the district you're in has people; they're already busy when you arrive.
+func _tick_people(delta: float) -> void:
 	if grid.persona == null:
 		return
 	var me := grid.persona.global_position
-	for c in crowds:
-		if Vector2(me.x - c.center.x, me.z - c.center.z).length() < CROWD_RANGE:
-			_place_crowd(c, delta)
+	var here := grid.current_district
+	# A new district, or a jump across this one: people are already there and busy.
+	var jumped := me.distance_to(_last_me) > JUMP
+	_last_me = me
+	if here != &"" and (here != sim_district or jumped):
+		sim_district = here
+		var streets := StreetMap.create(grid.map, here)
+		if here == &"deadzone" and grid.districts.has(here):
+			for t in (grid.districts[here] as DeadZoneDistrict).tiles:
+				streets.perches.append(t.global_position + Vector3(0, 0.5, 0))
+		var count := roundi((CITIZENS_WEB if web else CITIZENS) * density_share(_density, web))
+		sim = CitizenSim.create(streets, CitizenSim.mood(here), count, 9000 + _visits)
+		_visits += 1
+		sim.seed_mid_activity(me)
+		crowd.show_sim(sim)
+	if sim:
+		sim.advance(delta, me)
+		crowd.draw(me, delta)
 
 
 func _process(delta: float) -> void:
 	_t += delta
 	_tick_traffic(delta)
 	_tick_leviathans()
-	_tick_crowds(delta)
+	_tick_people(delta)
 	if beacons:
 		beacons.visible = fmod(_t, 1.6) < 0.8

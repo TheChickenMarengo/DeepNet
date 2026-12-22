@@ -48,8 +48,6 @@ func _build() -> void:
 		Decor.light_shaft(self, at, Vector3(-cos(a) * 0.3, 1.0, -sin(a) * 0.3), 260.0, 14.0, Color.from_hsv(0.1 + k * 0.15, 0.6, 1.0), 0.5, 0.2, k % 2 == 0)
 	_tower(to_local_pos(map.node(&"strip_casino").pos) + Vector3(0, 0, -28), Color(0.75, 0.3, 1.0), "THE BLACK ORCHID")
 	_karaoke(to_local_pos(map.node(&"strip_karaoke").pos) + Vector3(0, 0, -44))
-	for nid in [&"strip_arrivals", &"strip_arena"]:
-		loiterers(map.node(nid).pos, 4)
 	for spec in Grid.HIGHWAY_SPECS:
 		if spec.get("to", &"") == &"strip":
 			var c := CityKit.curve_through(spec.points)

@@ -120,7 +120,8 @@ func _person(id: int) -> Citizen:
 	c.kit = PersonaLook.KITS[id % PersonaLook.KITS.size()]
 	c.jogs = r() < 0.125
 	c.speed = 4.0 if c.jogs else _between(1.4, 2.2)
-	c.speed = minf(c.speed * float(_mood.get("pace", 1.0)), 4.6)
+	# The walk cycle looks frantic past about 2.1 m/s.
+	c.speed = minf(c.speed * float(_mood.get("pace", 1.0)), 4.6 if c.jogs else 2.1)
 	c.side = _between(1.5, 4.0)
 	c.primary = Color.from_hsv(r(), 0.8, 1.0)
 	c.accent = Color.from_hsv(r(), 0.8, 1.0)
@@ -195,7 +196,8 @@ func _step_citizen(c: Citizen, dt: float, player: Vector3) -> void:
 			if c.timer <= 0.0:
 				if c.group >= 0:
 					_leave_group(c)
-				if r() < 0.06:
+				# Far from you they log off more often, to turn up again nearer.
+				if r() < (0.06 if _flat(c.pos, player) < 150.0 else 0.35):
 					_log_off(c)
 				else:
 					_choose(c, player)
@@ -350,10 +352,10 @@ func _go(c: Citizen, goal: StringName, end: Vector3, then: int) -> void:
 		var wide := c.side
 		if i > 0:
 			dir += (mids[i] - mids[i - 1]).normalized()
-			wide = minf(wide, room[i - 1])
+			wide = minf(wide, maxf(0.0, room[i - 1] - 0.5))
 		if i < mids.size() - 1:
 			dir += (mids[i + 1] - mids[i]).normalized()
-			wide = minf(wide, room[i])
+			wide = minf(wide, maxf(0.0, room[i] - 0.5))
 		if names[i] != &"":
 			wide = minf(wide, 1.5)
 		way.append(mids[i] + dir.normalized().cross(Vector3.UP) * wide)
@@ -382,7 +384,7 @@ func _step_walk(c: Citizen, dt: float, player: Vector3) -> void:
 	c.clip = &"Push_Loop" if c.cargo else (&"Jog_Fwd_Loop" if c.jogs else StringName(_mood.get("walk_clip", "Walk_Loop")))
 	var last := c.leg >= c.way.size() - 1
 	var d := _walk_to(c, c.way[c.leg], dt, player, c.speed * (0.65 if c.cargo else 1.0))
-	if d < (0.3 if last else 1.0):
+	if d < (0.3 if last else 0.6):
 		if c.names[c.leg] != &"":
 			c.stop = c.names[c.leg]
 		c.leg += 1
@@ -656,7 +658,7 @@ func seed_mid_activity(player: Vector3) -> void:
 				_arrive(o, player)
 			groups[id].until *= maxf(0.2, r())
 		elif c.act == Act.WALK:
-			_skip_along(c, r(), player)
+			_skip_along(c, maxf(r(), 0.8 if c.then == Act.QUEUE and r() < 0.7 else 0.0), player)
 
 
 ## Jumps `share` of the way along the walk they've just begun.

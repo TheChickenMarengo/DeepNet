@@ -68,9 +68,6 @@ func _build() -> void:
 	_cranes(steel)
 	_floodlights(steel)
 	_sea()
-	for nid in map.nodes_in(id):
-		if map.node(nid).kind == &"market":
-			loiterers(map.node(nid).pos, 4)
 	LoreScenery.district_staff(self)
 	LoreScenery.mother_of_pearl(self, Vector3(1150, 70, -150))
 

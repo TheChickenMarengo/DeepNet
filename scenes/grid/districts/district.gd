@@ -99,27 +99,3 @@ func add_sign(text: String, pos: Vector3, color: Color, vertical := false, size 
 	l.set_meta("text", l.text)
 	l.set_meta("base", l.modulate)
 	return l
-
-
-## Runners standing around a public node (scenery). Skinned rigs are costly,
-## so the web build gets fewer.
-func loiterers(world_pos: Vector3, count: int) -> void:
-	var web := OS.has_feature("web")
-	for i in (mini(count, 1) if web else count):
-		var l := PersonaLook.default_look()
-		l.kit = PersonaLook.KITS[int(r() * 2.0) % 2]
-		l.primary = Color.from_hsv(r(), 0.8, 1.0)
-		l.accent = Color.from_hsv(r(), 0.8, 1.0)
-		# Street runners wear cheap, flat personas (status you can see).
-		var rig := RigBuilder.build(l.clamped().licensed(0), null, true)
-		var a := r() * TAU
-		rig.position = to_local_pos(world_pos) + Vector3(cos(a), 0, sin(a)) * (5.0 + r() * 4.0)
-		rig.rotation.y = a + PI * 0.5 + (r() - 0.5)
-		rig.add_to_group(&"avatars")    # they log off and on (NetTouches)
-		add_child(rig)
-		var ap := RigBuilder.animation_player(rig)
-		if ap:
-			var clip: String = ["Idle", "Spell_Simple_Idle", "Crouch_Idle"][int(r() * 3.0) % 3]
-			if ap.has_animation(clip):
-				ap.play(clip)
-				ap.seek(r() * 2.0, true)

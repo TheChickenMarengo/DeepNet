@@ -8,6 +8,7 @@ extends RefCounted
 const RIG := preload("res://assets/characters/ual/ual_standard.glb")
 const GHOST := preload("res://shaders/persona_ghost.gdshader")
 const PUNK := preload("res://shaders/persona_punk.gdshader")
+const CITIZEN := preload("res://shaders/citizen.gdshader")
 const OUTLINE := preload("res://shaders/persona_outline.gdshader")
 const BODY_SCRIPT := preload("res://scripts/look/rig_body.gd")
 const FLICKER := preload("res://scripts/look/hot_flicker.gd")
@@ -34,8 +35,8 @@ static func animation_player(rig: Node) -> AnimationPlayer:
 
 # --- citizens: cheap bodies for crowds ------------------------------------------------
 
-## A plain-suited body with a few pieces of gear, for the city's crowds (ten
-## meshes at most; no weapon, sigil or shaders). Colour it with dress_citizen.
+## A simple-suited body with a few pieces of gear, for the city's crowds (ten
+## meshes at most; no weapon or sigil). Colour it with dress_citizen.
 static func build_citizen(kit: StringName) -> Node3D:
 	var b := RigBuilder.new()
 	b._look = PersonaLook.default_look()
@@ -49,7 +50,8 @@ static func build_citizen(kit: StringName) -> Node3D:
 	body.name = "Body"
 	root.add_child(body)
 	b._skel = body.find_children("*", "Skeleton3D", true, false)[0]
-	var suit: StandardMaterial3D = b._suit()
+	var suit := ShaderMaterial.new()
+	suit.shader = CITIZEN
 	(body.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).material_override = suit
 	var glow := b._glow(Color.WHITE, 3.0)
 	var cloth := b._leather(Color.WHITE)
@@ -74,7 +76,7 @@ static func build_citizen(kit: StringName) -> Node3D:
 
 ## Recolours a citizen's body for whoever is wearing it now.
 static func dress_citizen(rig: Node3D, primary: Color, accent: Color) -> void:
-	(rig.get_meta("suit") as StandardMaterial3D).emission = primary
+	(rig.get_meta("suit") as ShaderMaterial).set_shader_parameter("color", primary)
 	var glow: StandardMaterial3D = rig.get_meta("glow")
 	glow.albedo_color = accent
 	glow.emission = accent
