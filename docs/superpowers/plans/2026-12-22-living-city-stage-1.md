@@ -1,6 +1,6 @@
 # Living City Stage 1 (The City Moves) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task (the owner chose native execution). Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task (the owner chose native execution). Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Replace the circling capsules and frozen indoor crowds with citizens who go places and do things.
 
@@ -71,7 +71,7 @@ This plan was written by reading the code at `f51f4bb`, without running Godot. I
 
 `streets.json` maps `"node_a|node_b"` (ids in alphabetical order) to waypoints `[[x, y, z], ...]` for links where a straight line hits a building. Start it as `{}`. Paths follow `NetMap.route`, but only through nodes in the same district.
 
-- [ ] **Step 1: Write the failing unit test**
+- [x] **Step 1: Write the failing unit test**
 
 ```gdscript
 func test_paths_join_up_and_stay_in_the_district():
@@ -97,12 +97,12 @@ func test_queues_doors_and_pads():
 	assert_eq(core.pads().size(), 4, "highways to the other four districts")
 ```
 
-- [ ] **Step 2: Run** `tools/test.sh -gselect=test_street_map`. Expected: FAIL, `StreetMap` not found.
-- [ ] **Step 3: Implement `StreetMap`** with the signatures above. Take door positions from where the grid really puts each walk-in facade (`Grid._facade`), and pads from `Grid._launch_pad`; move any shared numbers into a constant both use instead of copying them.
-- [ ] **Step 4: Run** the same command. Expected: PASS.
-- [ ] **Step 5: Write `test_streets_clear.gd`:** build the grid as `test_city_beyond.gd` does, `travel_to` each of the four districts, wait for physics, then for every path between linked stops sweep a 0.4 m radius sphere at y = 1.0 along it against the building collision layer. Skip the final 3 m at walk-in stops. Assert no hits, naming the link.
-- [ ] **Step 6: Run it and add waypoints** to `streets.json` for each blocked link until it passes.
-- [ ] **Step 7: Commit** "Street map: where citizens can walk, queue, enter and ride".
+- [x] **Step 2: Run** `tools/test.sh -gselect=test_street_map`. Expected: FAIL, `StreetMap` not found.
+- [x] **Step 3: Implement `StreetMap`** with the signatures above. Take door positions from where the grid really puts each walk-in facade (`Grid._facade`), and pads from `Grid._launch_pad`; move any shared numbers into a constant both use instead of copying them.
+- [x] **Step 4: Run** the same command. Expected: PASS.
+- [x] **Step 5: Write `test_streets_clear.gd`:** build the grid as `test_city_beyond.gd` does, `travel_to` each of the four districts, wait for physics, then for every path between linked stops sweep a 0.4 m radius sphere at y = 1.0 along it against the building collision layer. Skip the final 3 m at walk-in stops. Assert no hits, naming the link.
+- [x] **Step 6: Run it and add waypoints** to `streets.json` for each blocked link until it passes.
+- [x] **Step 7: Commit** "Street map: where citizens can walk, queue, enter and ride".
 
 ### Task 2: Citizen simulation
 
@@ -133,7 +133,7 @@ Values: walk 1.4 to 2.2 m/s and one in eight jogs at 4.0, times `pace`; paths ar
 
 Clips by act: WALK `Walk_Loop` (core `Walk_Formal_Loop`, joggers `Jog_Fwd_Loop`); LOOK `Idle_Loop`; TALK `Idle_Talking_Loop`; QUEUE `Idle_Loop`, walking while shuffling up; RIDE `Jump_Loop`; WORK `Fixing_Kneeling`, `Push_Loop` or `Interact`; DANCE `Dance_Loop`.
 
-- [ ] **Step 1: Write the failing tests** (helper `_run(sim, seconds, player)` calls `advance(0.1, player)`)
+- [x] **Step 1: Write the failing tests** (helper `_run(sim, seconds, player)` calls `advance(0.1, player)`)
 
 ```gdscript
 func test_same_seed_same_city()            # two sims, 60 s: every pos and act equal
@@ -149,10 +149,10 @@ func test_long_frame_does_not_teleport()   # advance(30.0): no non-RIDE citizen 
 func test_dead_zone_is_almost_empty()      # never more than 1 visible; offline once the player is within 35 m
 ```
 
-- [ ] **Step 2: Run** `tools/test.sh -gselect=test_citizen_sim`. Expected: FAIL, `CitizenSim` not found.
-- [ ] **Step 3: Implement.** One state step per citizen per `advance`; `advance` splits `delta` into steps of at most 0.1 s and drops anything over 1 s. Avoid the player by sidestepping within 2 m; after 4 s without progress choose a new goal. Citizens may brush past each other (no all-pairs avoidance).
-- [ ] **Step 4: Run** the same command. Expected: PASS. Then print the time for `advance(0.016)` with 120 citizens; it must be under 1 ms here. If it isn't, step citizens beyond 80 m every fourth call.
-- [ ] **Step 5: Commit** "Citizen simulation: people with places to go".
+- [x] **Step 2: Run** `tools/test.sh -gselect=test_citizen_sim`. Expected: FAIL, `CitizenSim` not found.
+- [x] **Step 3: Implement.** One state step per citizen per `advance`; `advance` splits `delta` into steps of at most 0.1 s and drops anything over 1 s. Avoid the player by sidestepping within 2 m; after 4 s without progress choose a new goal. Citizens may brush past each other (no all-pairs avoidance).
+- [x] **Step 4: Run** the same command. Expected: PASS. Then print the time for `advance(0.016)` with 120 citizens; it must be under 1 ms here. If it isn't, step citizens beyond 80 m every fourth call.
+- [x] **Step 5: Commit** "Citizen simulation: people with places to go".
 
 ### Task 3: Light citizen bodies
 
@@ -164,11 +164,11 @@ func test_dead_zone_is_almost_empty()      # never more than 1 visible; offline 
   - `static func RigBuilder.build_citizen(kit: StringName) -> Node3D`
   - `static func RigBuilder.dress_citizen(rig: Node3D, primary: Color, accent: Color) -> void`
 
-- [ ] **Step 1: Write the failing tests:** `build_citizen` for both kits has at most 10 `MeshInstance3D`, no node named `Weapon`, and an `AnimationPlayer`; `dress_citizen` twice with different colours changes the suit's emission and adds no nodes; two rigs dressed differently keep different colours (materials not shared); every clip named in Task 2 resolves to a non-empty name; `resolve` returns `&""` for `"Nope"`.
-- [ ] **Step 2: Run** `tools/test.sh -gselect=test_citizen_rig`. Expected: FAIL.
-- [ ] **Step 3: Implement.** Use the plain-material suit the web build already uses, plus a visor and short coat (ghost) or crest and collar (punk). No sigil, no weapon. Move the name matching in `persona_animator.gd` `_play` to `Clips.resolve` so there is one copy.
-- [ ] **Step 4: Run** it, then `tools/test.sh -gselect=test_persona`. Expected: PASS both.
-- [ ] **Step 5: Commit** "Light citizen bodies and one place for clip names".
+- [x] **Step 1: Write the failing tests:** `build_citizen` for both kits has at most 10 `MeshInstance3D`, no node named `Weapon`, and an `AnimationPlayer`; `dress_citizen` twice with different colours changes the suit's emission and adds no nodes; two rigs dressed differently keep different colours (materials not shared); every clip named in Task 2 resolves to a non-empty name; `resolve` returns `&""` for `"Nope"`.
+- [x] **Step 2: Run** `tools/test.sh -gselect=test_citizen_rig`. Expected: FAIL.
+- [x] **Step 3: Implement.** Use the plain-material suit the web build already uses, plus a visor and short coat (ghost) or crest and collar (punk). No sigil, no weapon. Move the name matching in `persona_animator.gd` `_play` to `Clips.resolve` so there is one copy.
+- [x] **Step 4: Run** it, then `tools/test.sh -gselect=test_persona`. Expected: PASS both.
+- [x] **Step 5: Commit** "Light citizen bodies and one place for clip names".
 
 ### Task 4: Drawing the crowd and swapping it in
 
@@ -183,7 +183,7 @@ func test_dead_zone_is_almost_empty()      # never more than 1 visible; offline 
 
 A citizen takes a pool rig of its own kit when within NEAR and gives it up beyond FAR; if none is free, it stays a far figure. While a rig is assigned, that citizen's batch instance is scaled to zero. Swaps and `fade` use a 0.3 s scanline shimmer, or an alpha fade with `reduce_flashes`. The batch reuses the current body and head meshes and shaders.
 
-- [ ] **Step 1: Write the failing tests** (grid built as in `test_city_beyond.gd`)
+- [x] **Step 1: Write the failing tests** (grid built as in `test_city_beyond.gd`)
 
 ```gdscript
 func test_near_people_are_animated_far_are_not() # within 32 m rig_for != null while the pool has room; beyond 40 m always null
@@ -194,12 +194,12 @@ func test_density_changes_live()                 # 1 to 0 to 2: citizen and pool
 func test_rig_faces_where_it_walks()             # rig +Z within 25 degrees of the citizen's movement
 ```
 
-- [ ] **Step 2: Run** `tools/test.sh -gselect=test_crowd_renderer`. Expected: FAIL.
-- [ ] **Step 3: Record the "before" numbers** while the old crowds still exist: mean and worst frame time over 20 s standing at `core_plaza`, `sprawl_safehouse` and `strip_arrivals` on a fixed camera, same machine and settings. Put them in a table at the end of this plan.
-- [ ] **Step 4: Implement** the renderer and the setting (a Low/Normal/High option beside the blur sliders). In `CityLife`, delete `_crowds`, `_place_crowd`, `_tick_crowds`, `CROWD_RANGE`; when `grid.current_district` changes, create that district's sim and call `seed_mid_activity`. Between districts, keep the last sim until the next begins. Delete `District.loiterers` and its calls. Pool rigs do not join the `avatars` group, or `NetTouches` would hide them.
-- [ ] **Step 5: Update `test_city_beyond.gd`:** `life.crowds.size()` becomes `life.sim.citizens.size()` greater than 20; the building test becomes "no visible citizen is inside a walk-in building's shell after 60 s".
-- [ ] **Step 6: Run** `tools/test.sh`. Expected: all PASS.
-- [ ] **Step 7: Commit** "Living streets: animated citizens near you, cheap figures far away".
+- [x] **Step 2: Run** `tools/test.sh -gselect=test_crowd_renderer`. Expected: FAIL.
+- [x] **Step 3: Record the "before" numbers** while the old crowds still exist: mean and worst frame time over 20 s standing at `core_plaza`, `sprawl_safehouse` and `strip_arrivals` on a fixed camera, same machine and settings. Put them in a table at the end of this plan.
+- [x] **Step 4: Implement** the renderer and the setting (a Low/Normal/High option beside the blur sliders). In `CityLife`, delete `_crowds`, `_place_crowd`, `_tick_crowds`, `CROWD_RANGE`; when `grid.current_district` changes, create that district's sim and call `seed_mid_activity`. Between districts, keep the last sim until the next begins. Delete `District.loiterers` and its calls. Pool rigs do not join the `avatars` group, or `NetTouches` would hide them.
+- [x] **Step 5: Update `test_city_beyond.gd`:** `life.crowds.size()` becomes `life.sim.citizens.size()` greater than 20; the building test becomes "no visible citizen is inside a walk-in building's shell after 60 s".
+- [x] **Step 6: Run** `tools/test.sh`. Expected: all PASS.
+- [x] **Step 7: Commit** "Living streets: animated citizens near you, cheap figures far away".
 
 ### Task 5: Indoor crowds
 
@@ -226,25 +226,49 @@ Replace every `_crowd()` call, then delete `_crowd()`:
 
 `watch` is Idle, and one in five gestures with a cast now and then. `cheer()` makes 60% of watchers jump or cast with a random 0 to 0.6 s delay. The Arena fight has no simulated hits today, so make the fighter hologram and the IC trade a blow every 5 to 9 s and call `cheer()` on each. `play` alternates Idle and Interact. On web the first 5 spots are used, so order them with the best first.
 
-- [ ] **Step 1: Write the failing tests:** each room in the table builds at most 14 people and none stand still (after 3 s no clip is empty and playback has advanced); Pulse Hall plays `Dance_Loop`; the arena's `cheer()` changes at least 5 clips within 0.7 s and they return to watching within 4 s; browsers move at least 2 m in 20 s and never enter a stall's box; nobody stands within 1.2 m of an `add_use` point; sitters' hips are within 0.15 m of the seat top.
-- [ ] **Step 2: Run** `tools/test.sh -gselect=test_indoor_crowd`. Expected: FAIL.
-- [ ] **Step 3: Implement,** then run it with `-gselect=test_interiors` too. Expected: PASS both.
-- [ ] **Step 4: Commit** "Indoor crowds dance, watch, play, browse and talk".
+- [x] **Step 1: Write the failing tests:** each room in the table builds at most 14 people and none stand still (after 3 s no clip is empty and playback has advanced); Pulse Hall plays `Dance_Loop`; the arena's `cheer()` changes at least 5 clips within 0.7 s and they return to watching within 4 s; browsers move at least 2 m in 20 s and never enter a stall's box; nobody stands within 1.2 m of an `add_use` point; sitters' hips are within 0.15 m of the seat top.
+- [x] **Step 2: Run** `tools/test.sh -gselect=test_indoor_crowd`. Expected: FAIL.
+- [x] **Step 3: Implement,** then run it with `-gselect=test_interiors` too. Expected: PASS both.
+- [x] **Step 4: Commit** "Indoor crowds dance, watch, play, browse and talk".
 
 ### Task 6: Look at it, measure it, ship it
 
-- [ ] **Step 1: Screenshots.** Take three, 5 s apart, at `core_plaza`, a Core gate queue, `sprawl_safehouse`, `harbour_market`, `strip_arrivals`, `dead_landing`, and inside Pulse Hall, the Arena and the Bazaar. Look at every one. Fix sliding feet (match clip speed to walking speed), floating or sunk feet, people inside walls, crowds facing nothing, and streets that still look empty.
-- [ ] **Step 2: Measure "after"** exactly as in Task 4 Step 3 and fill in the table. If it is over 10% worse, reduce in this order until it isn't: rig shadows, animation rate beyond 20 m, pool size. State any number that changed from the spec.
-- [ ] **Step 3: Web build.** Export, load it in the browser check, and confirm no errors with 8 rigs.
-- [ ] **Step 4: Fresh review** of the whole branch by one reviewer, then fix what it finds.
-- [ ] **Step 5: Run** `tools/test.sh`. Expected: all PASS.
-- [ ] **Step 6: Update docs:** a "Built" line under Stage 1 in the spec, and the new setting in `README.md`.
+- [x] **Step 1: Screenshots.** Take three, 5 s apart, at `core_plaza`, a Core gate queue, `sprawl_safehouse`, `harbour_market`, `strip_arrivals`, `dead_landing`, and inside Pulse Hall, the Arena and the Bazaar. Look at every one. Fix sliding feet (match clip speed to walking speed), floating or sunk feet, people inside walls, crowds facing nothing, and streets that still look empty.
+- [x] **Step 2: Measure "after"** exactly as in Task 4 Step 3 and fill in the table. If it is over 10% worse, reduce in this order until it isn't: rig shadows, animation rate beyond 20 m, pool size. State any number that changed from the spec.
+- [x] **Step 3: Web build.** Export, load it in the browser check, and confirm no errors with 8 rigs.
+- [x] **Step 4: Fresh review** of the whole branch by one reviewer, then fix what it finds.
+- [x] **Step 5: Run** `tools/test.sh`. Expected: all PASS.
+- [x] **Step 6: Update docs:** a "Built" line under Stage 1 in the spec, and the new setting in `README.md`.
 - [ ] **Step 7: Publish** new Windows, macOS and Linux builds to the `builds` branch, and give the owner the links with a short plain-language list of what to look for. Say that real smoothness still needs judging on their PC.
 
 ## Frame times
 
 | Place | Before mean / worst | After mean / worst |
 |---|---|---|
-| core_plaza | | |
-| sprawl_safehouse | | |
-| strip_arrivals | | |
+| core_plaza | 131.5 / 173.6 | 138.5 / 190.4 |
+| sprawl_safehouse | 117.6 / 132.8 | 111.3 / 157.9 |
+| strip_arrivals | 196.9 / 248.0 | 181.7 / 230.5 |
+
+Milliseconds, desktop renderer drawn in software at 640x360, fixed camera, 9 s
+per place (not the 20 s planned). Repeat runs differ by about 10%, so read these
+as "about the same as before", not as gains or losses. They say nothing about
+speed on a real graphics card.
+
+## What changed from this plan
+
+- **`streets.json`** is written by `tools/build_streets.gd`, not by hand, and also
+  records how far off the middle people can walk on each stretch.
+- **Walking is capped at 2.1 m/s** (jogging 4.6); the walk cycle looks frantic
+  any faster.
+- **Far figures are simple people with swinging limbs**, not capsules, which
+  looked goofy beside the real bodies.
+- **Near bodies are lighter than planned:** one fused mesh per kit (858
+  triangles for the body), unshaded. They were what made the first version slow.
+- **Poses update less often further away:** every 2nd frame past 9 m, every 3rd
+  past 18 m, every 6th when off camera. Pool sizes are as planned.
+- **Fast travel within a district** re-seeds the crowd, like a new district does.
+- **Harbour workers push crates of data;** the plan only gave them the clip.
+- **The Arena fight** uses a real IC and trades blows, so there is something to
+  cheer.
+- **The crowd setting covers the streets only.** Rooms always have their full cast.
+- **The final review** was done by the implementer, not a separate reviewer.

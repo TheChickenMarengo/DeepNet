@@ -21,6 +21,9 @@ lighter version; the "reduce flashes" setting is respected.
 
 ## Stage 1: The city moves
 
+**Built 2026-12-22.** Plan, frame times and what changed along the way:
+`docs/superpowers/plans/2026-12-22-living-city-stage-1.md`.
+
 ### What you see
 
 | Place | What people do |
