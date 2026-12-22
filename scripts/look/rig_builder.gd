@@ -32,6 +32,55 @@ static func animation_player(rig: Node) -> AnimationPlayer:
 	return found[0] if not found.is_empty() else null
 
 
+# --- citizens: cheap bodies for crowds ------------------------------------------------
+
+## A plain-suited body with a few pieces of gear, for the city's crowds (ten
+## meshes at most; no weapon, sigil or shaders). Colour it with dress_citizen.
+static func build_citizen(kit: StringName) -> Node3D:
+	var b := RigBuilder.new()
+	b._look = PersonaLook.default_look()
+	b._look.kit = kit
+	b._look.options = PersonaLook.default_options(kit)
+	b._look = b._look.clamped()
+	b._web = true
+	var root := Node3D.new()
+	root.name = "Citizen"
+	var body: Node3D = RIG.instantiate()
+	body.name = "Body"
+	root.add_child(body)
+	b._skel = body.find_children("*", "Skeleton3D", true, false)[0]
+	var suit: StandardMaterial3D = b._suit()
+	(body.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).material_override = suit
+	var glow := b._glow(Color.WHITE, 3.0)
+	var cloth := b._leather(Color.WHITE)
+	if kit == &"ghost":
+		b._attach("DEF-head", "Visor").add_child(b._box(Vector3(0.2, 0.045, 0.06), Vector3(0, 0.09, 0.09), glow))
+		var chest := b._attach("DEF-spine.003", "Coat")
+		chest.add_child(b._box(Vector3(0.4, 0.42, 0.04), Vector3(0, 0, -0.15), cloth))
+		chest.add_child(b._box(Vector3(0.02, 0.42, 0.045), Vector3(0, 0, -0.152), glow))
+		for side in ["L", "R"]:
+			b._attach("DEF-thigh.%s" % side, "Tail%s" % side).add_child(b._box(Vector3(0.2, 0.34, 0.025), Vector3(0, 0.15, 0.12), cloth, Vector3(9, 0, 0)))
+	else:
+		var crest := b._attach("DEF-head", "Crest")
+		for i in 3:
+			crest.add_child(b._cone(0.035, 0.2, Vector3(0, 0.27, 0.06 - i * 0.07), glow, Vector3(-10 - i * 12, 0, 0)))
+		b._attach("DEF-spine.003", "Collar").add_child(b._torus(0.09, 0.13, Vector3(0, 0.27, 0), cloth))
+		b._attach("DEF-hips", "Belt").add_child(b._torus(0.15, 0.175, Vector3(0, 0.08, 0), glow, Vector3(1, 1, 0.75)))
+	root.set_meta("suit", suit)
+	root.set_meta("glow", glow)
+	root.set_meta("cloth", cloth)
+	return root
+
+
+## Recolours a citizen's body for whoever is wearing it now.
+static func dress_citizen(rig: Node3D, primary: Color, accent: Color) -> void:
+	(rig.get_meta("suit") as StandardMaterial3D).emission = primary
+	var glow: StandardMaterial3D = rig.get_meta("glow")
+	glow.albedo_color = accent
+	glow.emission = accent
+	(rig.get_meta("cloth") as StandardMaterial3D).emission = accent
+
+
 func _build(deck: DeckDef) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Rig"

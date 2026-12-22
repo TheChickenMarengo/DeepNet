@@ -50,7 +50,9 @@ func setup(p_runner: Runner, p_rig: Node3D) -> void:
 
 
 func _play(clip: String, blend := 0.15, speed := 1.0) -> void:
-	var name := clip if ap.has_animation(clip) else clip.trim_suffix("_Loop")
+	var name := String(Clips.resolve(ap, clip))
+	if name == "":
+		return
 	if name == _current and ap.is_playing():
 		ap.speed_scale = speed * play_scale
 		return
