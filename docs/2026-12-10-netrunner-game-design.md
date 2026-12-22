@@ -272,6 +272,9 @@ Exact numbers are the builder's to tune, keeping these structures:
   old net (feral IC, rich paydata, old-net secrets, relic programs) and the
   Wire Saint's shrines; the Neon Strip (Arena bets, casino, arcade, concert,
   karaoke) plus venues scattered elsewhere.
+- Approved next (2026-12-22): the living city, in four stages: people with
+  purpose, sound, a city that notices you, people who talk to you. See
+  `docs/2026-12-22-living-city-design.md`.
 
 ### 6.6 Story
 
