@@ -14,7 +14,12 @@ func _rig(kit: StringName) -> Node3D:
 func test_bodies_are_light():
 	for kit in PersonaLook.KITS:
 		var r := _rig(kit)
-		assert_lte(r.find_children("*", "MeshInstance3D", true, false).size(), 10, kit)
+		assert_lte(r.find_children("*", "MeshInstance3D", true, false).size(), 1, "%s: one piece" % kit)
+		var skin: MeshInstance3D = r.find_children("*", "MeshInstance3D", true, false)[0]
+		var points := 0
+		for i in skin.mesh.get_surface_count():
+			points += skin.mesh.surface_get_array_len(i)
+		assert_lt(points, 900, "%s: %d points" % [kit, points])
 		assert_null(r.find_child("Weapon", true, false), kit)
 		assert_not_null(RigBuilder.animation_player(r), kit)
 
@@ -29,7 +34,7 @@ func test_dressing_recolours_without_adding_anything():
 	var nodes := a.find_children("*", "", true, false).size()
 	RigBuilder.dress_citizen(a, Color.WHITE, Color.CYAN)
 	assert_eq(a.get_meta("suit").get_shader_parameter("color"), Color.WHITE)
-	assert_eq(a.get_meta("glow").emission, Color.CYAN)
+	assert_eq(a.get_meta("glow").albedo_color, Color.CYAN.lightened(0.25))
 	assert_eq(a.find_children("*", "", true, false).size(), nodes)
 
 

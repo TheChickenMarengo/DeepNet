@@ -8,10 +8,15 @@ extends Node3D
 const NEAR := 32.0
 const FAR := 40.0
 const SWAP_TIME := 0.3
+## Bodies past these distances update their pose every 2nd and 3rd frame, and
+## those behind you every 6th: posing skeletons is most of what a crowd costs.
+const HALF_RATE := 9.0
+const THIRD_RATE := 18.0
 ## Metres a second each walk cycle covers when played at normal speed.
 const STRIDES := {&"Walk_Loop": 1.05, &"Walk_Formal_Loop": 1.05, &"Jog_Fwd_Loop": 5.0, &"Push_Loop": 0.8}
 ## INSTANCE_CUSTOM: solidity, how much they're walking, step phase, step rate.
 const BODY_SHADER := """shader_type spatial;
+render_mode unshaded;
 varying vec3 lp;
 varying float solid;
 uniform bool plain = false;
@@ -31,34 +36,30 @@ void fragment() {
 	// Logging on or off, or changing to a full body: scanlines eat the figure.
 	float cut = plain ? h(floor(FRAGCOORD.xy)) : fract(lp.y * 6.0 + h(vec2(floor(lp.y * 6.0), 3.0)));
 	if (cut >= solid) { discard; }
-	ALBEDO = vec3(0.05, 0.05, 0.07);
-	ROUGHNESS = 0.4;
 	float seam = step(0.93, fract(lp.y * 3.4)) * 0.5;
 	float rim = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.0);
-	EMISSION = COLOR.rgb * (0.06 + seam + rim * 1.4);
+	ALBEDO = vec3(0.012, 0.012, 0.018) + COLOR.rgb * (0.06 + seam + rim * 1.4);
 }
 """
 const HEAD_SHADER := """shader_type spatial;
+render_mode unshaded;
 varying vec3 lp;
 void vertex() { lp = VERTEX; VERTEX *= step(0.5, INSTANCE_CUSTOM.r); }
 void fragment() {
-	ALBEDO = vec3(0.05, 0.05, 0.07);
 	float visor = step(0.03, lp.z) * step(abs(lp.y - 0.02), 0.03);
 	float rim = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.0);
-	EMISSION = COLOR.rgb * (visor * 4.0 + rim * 1.4 + 0.06);
+	ALBEDO = vec3(0.012, 0.012, 0.018) + COLOR.rgb * (visor * 4.0 + rim * 1.4 + 0.06);
 }
 """
 const CRATE_SHADER := """shader_type spatial;
+render_mode unshaded;
 varying vec3 lp;
 void vertex() { lp = VERTEX; VERTEX *= INSTANCE_CUSTOM.r; }
 void fragment() {
 	vec3 a = step(vec3(0.41), abs(lp));
 	float edge = step(1.5, a.x + a.y + a.z);
-	ALBEDO = vec3(0.04, 0.05, 0.06);
-	METALLIC = 0.6;
-	ROUGHNESS = 0.4;
 	float rows = step(0.7, fract(lp.y * 9.0)) * step(0.4, fract(sin(floor(lp.y * 9.0) * 91.7 + floor(TIME * 3.0)) * 437.5));
-	EMISSION = COLOR.rgb * (edge * 3.0 + rows * 0.5);
+	ALBEDO = vec3(0.012, 0.012, 0.018) + COLOR.rgb * (edge * 3.0 + rows * 0.5);
 }
 """
 
@@ -79,6 +80,10 @@ var _heads: MultiMesh
 var _crates: MultiMesh
 var _body_mat: ShaderMaterial
 var _t := 0.0
+var _frame := 0
+var _owed: PackedFloat32Array = []  # pool index -> animation time not yet played
+var _count := 0                     # figures and crates in the batches this frame
+var _crate_count := 0
 
 
 func setup(pool_size: int) -> void:
@@ -90,7 +95,10 @@ func setup(pool_size: int) -> void:
 			(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(rig)
 		pool.append(rig)
-		_players.append(RigBuilder.animation_player(rig))
+		var ap := RigBuilder.animation_player(rig)
+		ap.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+		_players.append(ap)
+		_owed.append(0.0)
 		_kits.append(kit)
 		_wearer.append(-1)
 		_hide(i)
@@ -115,9 +123,9 @@ static func figure_mesh() -> ArrayMesh:
 			[0.045, 0.085, 0.04, 0.88, 0.085, 1.0, 1.0], [0.045, 0.085, 0.04, 0.88, -0.085, 1.0, -1.0],
 			[0.035, 0.055, 0.8, 1.43, 0.225, 1.0, -0.8], [0.035, 0.055, 0.8, 1.43, -0.225, 1.0, 0.8]]:
 		var pivot := Vector2(p[6], p[3])
-		for k in 8:
-			var a0 := TAU * k / 8.0
-			var a1 := TAU * (k + 1) / 8.0
+		for k in 6:
+			var a0 := TAU * k / 6.0
+			var a1 := TAU * (k + 1) / 6.0
 			var ring := func(r: float, y: float, a: float) -> Vector3: return Vector3(p[4] + cos(a) * r, y, sin(a) * r * p[5])
 			var lo0: Vector3 = ring.call(p[0], p[2], a0)
 			var lo1: Vector3 = ring.call(p[0], p[2], a1)
@@ -165,11 +173,7 @@ func show_sim(sim: CitizenSim) -> void:
 	_swap.fill(0.0)
 	for mm in [_bodies, _heads, _crates]:
 		mm.instance_count = n
-	if sim:
-		for c in sim.citizens:
-			_bodies.set_instance_color(c.id, c.primary)
-			_heads.set_instance_color(c.id, c.accent)
-			_crates.set_instance_color(c.id, c.accent)
+		mm.visible_instance_count = 0
 
 
 ## The body someone is wearing, or null if they're a far figure.
@@ -179,7 +183,6 @@ func rig_for(id: int) -> Node3D:
 
 func _hide(i: int) -> void:
 	pool[i].visible = false
-	_players[i].active = false
 
 
 func _take_off(i: int) -> void:
@@ -192,7 +195,6 @@ func _put_on(i: int, c: CitizenSim.Citizen) -> void:
 	_wearer[i] = c.id
 	_rig_of[c.id] = i
 	RigBuilder.dress_citizen(pool[i], c.primary, c.accent)
-	_players[i].active = true
 	_players[i].stop()
 	Clips.play(_players[i], c.clip, 0.0)
 	if _players[i].is_playing():
@@ -216,8 +218,15 @@ func draw(player: Vector3, delta: float) -> void:
 			wanting.append([d, c])
 	if not wanting.is_empty():
 		_hand_out(wanting, player)
+	_frame += 1
+	_count = 0
+	_crate_count = 0
+	var cam := get_viewport().get_camera_3d()
 	for c in _sim.citizens:
-		_draw_one(c, delta)
+		_draw_one(c, delta, player, cam)
+	_bodies.visible_instance_count = _count
+	_heads.visible_instance_count = _count
+	_crates.visible_instance_count = _crate_count
 
 
 ## Bodies go to the nearest first. When they run out, someone clearly nearer
@@ -244,7 +253,7 @@ func _hand_out(wanting: Array, player: Vector3) -> void:
 			_put_on(pick, c)
 
 
-func _draw_one(c: CitizenSim.Citizen, delta: float) -> void:
+func _draw_one(c: CitizenSim.Citizen, delta: float, player: Vector3, cam: Camera3D) -> void:
 	var rigged := _rig_of.has(c.id)
 	_swap[c.id] = move_toward(_swap[c.id], 1.0 if rigged else 0.0, delta / SWAP_TIME)
 	var k := _swap[c.id]
@@ -257,22 +266,29 @@ func _draw_one(c: CitizenSim.Citizen, delta: float) -> void:
 		rig.transform = Transform3D(Basis(Vector3.UP, c.yaw).scaled_local(Vector3(wide, 1.0, wide)), c.pos)
 		Clips.play(_players[i], c.clip)
 		_players[i].speed_scale = clampf(c.speed * (0.65 if c.cargo else 1.0) / float(STRIDES[c.clip]), 0.6, 2.1) if STRIDES.has(c.clip) else 1.0
+		_owed[i] += delta
+		var d := c.pos.distance_to(player)
+		var every := 1 if d < HALF_RATE else (2 if d < THIRD_RATE else 3)
+		if cam and d > 3.0 and not cam.is_position_in_frustum(c.pos + Vector3.UP):
+			every = 6
+		if (_frame + i) % every == 0:
+			_players[i].advance(_owed[i])
+			_owed[i] = 0.0
 	var solid := c.fade * (1.0 - k)
-	var hide := Transform3D(Basis.from_scale(Vector3.ZERO), c.pos)
-	if solid <= 0.01:
-		_bodies.set_instance_transform(c.id, hide)
-		_heads.set_instance_transform(c.id, hide)
-	else:
+	if solid > 0.01:
 		var b := Basis(Vector3.UP, c.yaw)
 		var moving := c.act == CitizenSim.Act.WALK or c.act == CitizenSim.Act.DANCE
 		var bob := absf(sin(_t * 7.0 + c.id)) * 0.05 if moving else 0.0
-		_bodies.set_instance_transform(c.id, Transform3D(b, c.pos + Vector3(0, bob, 0)))
-		_heads.set_instance_transform(c.id, Transform3D(b, c.pos + Vector3(0, 1.62 + bob, 0)))
-		_bodies.set_instance_custom_data(c.id, Color(solid, 1.0 if moving else 0.0, c.id * 1.7, TAU * c.speed / 1.4))
-		_heads.set_instance_custom_data(c.id, Color(solid, 0, 0))
+		_bodies.set_instance_transform(_count, Transform3D(b, c.pos + Vector3(0, bob, 0)))
+		_heads.set_instance_transform(_count, Transform3D(b, c.pos + Vector3(0, 1.62 + bob, 0)))
+		_bodies.set_instance_color(_count, c.primary)
+		_heads.set_instance_color(_count, c.accent)
+		_bodies.set_instance_custom_data(_count, Color(solid, 1.0 if moving else 0.0, c.id * 1.7, TAU * c.speed / 1.4))
+		_heads.set_instance_custom_data(_count, Color(solid, 0, 0))
+		_count += 1
 	if c.cargo and c.seen():
 		var fwd := Vector3(sin(c.yaw), 0, cos(c.yaw))
-		_crates.set_instance_transform(c.id, Transform3D(Basis(Vector3.UP, c.yaw), c.pos + fwd * 1.0 + Vector3(0, 0.5, 0)))
-		_crates.set_instance_custom_data(c.id, Color(c.fade, 0, 0))
-	else:
-		_crates.set_instance_transform(c.id, hide)
+		_crates.set_instance_transform(_crate_count, Transform3D(Basis(Vector3.UP, c.yaw), c.pos + fwd * 1.0 + Vector3(0, 0.5, 0)))
+		_crates.set_instance_color(_crate_count, c.accent)
+		_crates.set_instance_custom_data(_crate_count, Color(c.fade, 0, 0))
+		_crate_count += 1
